@@ -1,0 +1,22 @@
+# title: Sapaan keluarga
+# about: Kamus kecil berisi sebutan anggota keluarga, disusun dengan dua daftar.
+# source: Kamus Angkola Mandailing 2016, hlm. 8, 30, 31, 33, dan 56.
+
+baen hata = ["amang", "inang", "angkang", "anggi", "ompung"]
+baen arti = ["ayah", "ibu", "kakak", "adik", "kakek atau nenek"]
+
+karejo cari(kata)
+    baen i = 0
+    salolot i < ginjang(hata)
+        anggo hata[i] == kata
+            mulak arti[i]
+        sidung
+        i = i + 1
+    sidung
+    mulak "belum ada di kamus ini"
+sidung
+
+suratkon "amang: " + cari("amang")
+suratkon "anggi: " + cari("anggi")
+suratkon "ompung: " + cari("ompung")
+suratkon "tulang: " + cari("tulang")
