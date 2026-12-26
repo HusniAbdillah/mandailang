@@ -62,7 +62,7 @@ npm run wasm
 npm run dev
 ```
 
-`npm run build` menghasilkan situs statis di `web/dist` yang bisa ditaruh di hosting mana pun.
+`npm run build` menghasilkan situs statis di `web/dist` yang bisa ditaruh di hosting mana pun. Cloudflare Pages membangunnya dengan `scripts/build-site.sh`.
 
 ## Dokumentasi
 
