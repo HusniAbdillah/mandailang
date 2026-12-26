@@ -1,0 +1,194 @@
+/* Rice-field green holds the code, gold marks the one main action, and red is
+   reserved for errors. Atkinson Hyperlegible keeps 0/O and 1/l/I apart, which
+   matters to people typing their first program. */
+:root {
+  color-scheme: light;
+
+  --page: #eef4ee;
+  --paper: #ffffff;
+  --line: #d5e2d8;
+  --ink: #10231b;
+  --quiet: #4d6358;
+  --field: #0b4f3c;
+  --field-deep: #0a3b2e;
+  --field-deepest: #062a20;
+  --on-field: #eef6f0;
+  --on-field-quiet: #a9ccb9;
+  --gold: #f5b81f;
+  --gold-bright: #ffc93f;
+  --alarm: #a8201a;
+  --alarm-soft: #fdecea;
+
+  --sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --script: "Noto Sans Batak", sans-serif;
+
+  --panel-radius: 18px;
+  --control-radius: 10px;
+  --gutter: clamp(0.75rem, 1.8vw, 1.5rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 1.0625rem / 1.55 var(--sans);
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd,
+pre {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--field);
+  text-underline-offset: 0.15em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.button {
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--paper);
+  color: var(--field);
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 120ms, background-color 120ms;
+}
+
+.button:hover {
+  border-color: var(--field);
+}
+
+.button.primary {
+  border-color: var(--field);
+  background: var(--field);
+  color: var(--paper);
+}
+
+.button.primary:hover {
+  background: var(--field-deep);
+}
+
+/* Focus must stay visible on light surfaces, where gold alone is too faint. */
+.button:focus-visible,
+[role="tab"]:focus-visible,
+summary:focus-visible,
+a:focus-visible {
+  outline-color: var(--field);
+}
+
+.caption {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: var(--gutter) var(--gutter) 0;
+}
+
+.top-bar img {
+  display: block;
+}
+
+.brand h1 {
+  font-size: 1.5rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.brand p {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.top-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gutter);
+  padding: var(--gutter);
+}
+
+/* With enough room the page becomes one screen: the guide sits beside the
+   code, and the panes scroll instead of the page. */
+@media (min-width: 64rem) {
+  body {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100dvh;
+    min-height: 40rem;
+  }
+
+  main {
+    grid-template-columns: minmax(0, 1.55fr) minmax(22rem, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+
+.site-footer {
+  padding: 0 var(--gutter) var(--gutter);
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 40rem) {
+  .top-actions {
+    width: 100%;
+    margin: 0;
+  }
+
+  .top-actions .button {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
