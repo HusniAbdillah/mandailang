@@ -32,7 +32,7 @@ Catatan keputusan yang belum diatur PRD, atau yang menyimpang darinya.
 - **Instruksi gabungan.** Perbandingan yang diikuti lompatan dan `x = x + konstanta` masing-masing menjadi satu instruksi, karena muncul di hampir setiap perulangan.
 - **WebAssembly tanpa wasm-bindgen.** Antarmukanya sekitar sepuluh fungsi yang bertukar teks JSON. Pembungkus TypeScript-nya pendek dan tidak perlu alat tambahan saat build.
 - **File keluaran yang sama untuk semua platform.** `tests/expected` diperiksa oleh tes inti, tes CLI, dan tes WebAssembly. Itu cara memastikan komputer dan web berperilaku sama.
-- **Playground diterbitkan lewat GitHub Pages.** Situsnya statis dengan alamat relatif, jadi pindah ke hosting lain cukup dengan menyalin `web/dist`. Workflow-nya hanya jalan bila dipicu manual.
+- **Playground diterbitkan lewat Cloudflare Pages** di `mandailang.pages.dev`: gratis, kunjungan tanpa batas, dan alamatnya pendek. Cloudflare menjalankan `scripts/build-site.sh` setiap ada push ke `main`. Situsnya statis dengan alamat relatif, jadi pindah hosting cukup dengan menyalin `web/dist`.
 - **Mode terjemahan berupa arti di bawah kata**, bukan salinan program dalam bahasa Indonesia. Pembaca melihat kata Mandailing dan artinya sekaligus, dan programnya tetap bisa diubah.
 - **Nama paket.** Per 26 Desember 2026 `mandailang` belum terdaftar di crates.io dan npm, sedangkan `mdl` sudah dipakai di keduanya. Paketnya memakai nama `mandailang`; `mdl` hanya nama perintah.
 - **Perakitan rilis memakai GitHub Actions** karena macOS tidak bisa dibangun dari Windows.
