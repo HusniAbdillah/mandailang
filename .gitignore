@@ -1,7 +1,7 @@
 /target/
 node_modules/
 /web/dist/
-/web/public/*.wasm
+/web/src/engine/mandailang.wasm
 *.vsix
 .DS_Store
 # cache alat bantu lokal
