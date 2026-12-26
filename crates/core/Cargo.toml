@@ -1,0 +1,14 @@
+[package]
+name = "mandailang-core"
+description = "Core of the Mandailang programming language: parser, compiler, and virtual machine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[[bench]]
+name = "loops"
+harness = false
