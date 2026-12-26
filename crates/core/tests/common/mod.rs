@@ -1,0 +1,94 @@
+//! Runs programs through both engines with scripted input.
+
+// Each test file compiles this module separately and uses part of it.
+#![allow(dead_code)]
+
+use std::collections::VecDeque;
+
+use mandailang_core::diagnostics::Error;
+use mandailang_core::engine::tree::{Host, Interpreter};
+use mandailang_core::engine::{Status, Vm};
+use mandailang_core::syntax::{Program, parse};
+
+pub const SEED: u64 = 7;
+
+#[derive(Debug, PartialEq)]
+pub struct Outcome {
+    pub output: String,
+    pub error: Option<Error>,
+}
+
+struct Script<'a> {
+    output: String,
+    input: VecDeque<&'a str>,
+}
+
+impl Host for Script<'_> {
+    fn write(&mut self, text: &str) {
+        self.output.push_str(text);
+    }
+
+    fn read_line(&mut self) -> Option<String> {
+        self.input.pop_front().map(str::to_string)
+    }
+}
+
+pub fn run_tree(program: &Program, input: &str) -> Outcome {
+    let mut host = Script {
+        output: String::new(),
+        input: input.lines().collect(),
+    };
+    let error = Interpreter::new(&mut host, SEED).run(program).err();
+    Outcome {
+        output: host.output,
+        error,
+    }
+}
+
+/// `budget` controls how often the VM pauses, which must not affect results.
+pub fn run_vm(program: &Program, input: &str, budget: u32) -> Outcome {
+    let mut input = input.lines();
+    let mut vm = Vm::new(SEED);
+    vm.load(program);
+    let mut output = String::new();
+    let error = loop {
+        let status = vm.run(budget);
+        output += &vm.take_output();
+        match status {
+            Ok(Status::Done) => break None,
+            Ok(Status::Paused) => {}
+            Ok(Status::NeedsInput) => match input.next() {
+                Some(line) => vm.provide_input(line),
+                None => break Some(vm.abort(Error::input_exhausted())),
+            },
+            Err(e) => break Some(e),
+        }
+    };
+    Outcome { output, error }
+}
+
+/// Runs `source` on every engine, insists they agree, and returns the outcome.
+pub fn run(source: &str, input: &str) -> Outcome {
+    let program = match parse(source) {
+        Ok(p) => p,
+        Err(e) => {
+            return Outcome {
+                output: String::new(),
+                error: Some(e),
+            };
+        }
+    };
+    let expected = run_tree(&program, input);
+    for budget in [1, 3, u32::MAX] {
+        assert_eq!(run_vm(&program, input, budget), expected, "{source}");
+    }
+    expected
+}
+
+/// The tree walker recurses natively and debug frames are large.
+pub fn with_big_stack(test: impl FnOnce() + Send + 'static) {
+    let thread = std::thread::Builder::new().stack_size(512 << 20);
+    if let Err(panic) = thread.spawn(test).expect("thread starts").join() {
+        std::panic::resume_unwind(panic);
+    }
+}
