@@ -1,0 +1,57 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "MandaiLang",
+  "scopeName": "source.mandailang",
+  "patterns": [
+    { "name": "comment.line.number-sign.mandailang", "match": "#.*$" },
+    {
+      "name": "string.quoted.double.mandailang",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        { "name": "constant.character.escape.mandailang", "match": "\\\\[nt\"\\\\]" },
+        { "name": "invalid.illegal.escape.mandailang", "match": "\\\\." }
+      ]
+    },
+    {
+      "match": "^\\s*(karejo)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+      "captures": {
+        "1": { "name": "storage.type.function.mandailang" },
+        "2": { "name": "entity.name.function.mandailang" }
+      }
+    },
+    {
+      "name": "keyword.control.mandailang",
+      "match": "(?<![\\p{L}\\p{N}_])(anggo\\s+inda|anggo|inda|salolot|mulak|sidung)(?![\\p{L}\\p{N}_])"
+    },
+    {
+      "name": "storage.type.mandailang",
+      "match": "(?<![\\p{L}\\p{N}_])(baen|karejo)(?![\\p{L}\\p{N}_])"
+    },
+    {
+      "name": "support.function.mandailang",
+      "match": "(?<![\\p{L}\\p{N}_])(suratkon|sapai)(?![\\p{L}\\p{N}_])"
+    },
+    {
+      "name": "constant.language.boolean.mandailang",
+      "match": "(?<![\\p{L}\\p{N}_])(tutu|gabus)(?![\\p{L}\\p{N}_])"
+    },
+    {
+      "name": "keyword.operator.logical.mandailang",
+      "match": "(?<![\\p{L}\\p{N}_])(dohot|sanga)(?![\\p{L}\\p{N}_])"
+    },
+    {
+      "name": "support.function.builtin.mandailang",
+      "match": "(?<![\\p{L}\\p{N}_])(surat|angka|acak|ginjang|tamba)(?=\\s*\\()"
+    },
+    {
+      "name": "entity.name.function.call.mandailang",
+      "match": "(?<![\\p{L}\\p{N}_])[\\p{L}_][\\p{L}\\p{N}_]*(?=\\s*\\()"
+    },
+    {
+      "name": "constant.numeric.mandailang",
+      "match": "(?<![\\p{L}\\p{N}_.])\\d+(\\.\\d+)?(?![\\p{L}\\p{N}_.])"
+    },
+    { "name": "keyword.operator.mandailang", "match": "==|!=|<=|>=|[-+*/%=<>!]" }
+  ]
+}
