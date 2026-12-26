@@ -38,4 +38,5 @@ Catatan keputusan yang belum diatur PRD, atau yang menyimpang darinya.
 
 - Contoh Dalian Na Tolu sudah ditulis tetapi disimpan di `examples/pending-review/`, tidak tampil di playground, sampai tokoh adat meninjaunya.
 - Nama tiap gendang di Gordang Sambilan tidak dipakai karena sumbernya tidak sepakat.
-- Tiap contoh dan kartu cerita menampilkan sumber dan status tinjauannya.
+- Tiap contoh dan kartu cerita menampilkan sumbernya. Status tinjauan dicatat di [VOCABULARY.md](VOCABULARY.md), tidak di playground, atas permintaan pemilik.
+- Nama produk ditulis MandaiLang. Perintah, paket, dan repositori tetap huruf kecil.
