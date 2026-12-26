@@ -1,0 +1,17 @@
+baen i = 1
+salolot i <= 15
+    anggo i % 15 == 0
+        suratkon "FizzBuzz"
+    anggo inda
+        anggo i % 3 == 0
+            suratkon "Fizz"
+        anggo inda
+            anggo i % 5 == 0
+                suratkon "Buzz"
+            anggo inda
+                suratkon i
+            sidung
+        sidung
+    sidung
+    i = i + 1
+sidung
