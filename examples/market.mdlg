@@ -1,0 +1,20 @@
+# title: Belanja di poken
+# about: Menghitung total belanja dan kembalian di pasar.
+# source: Kamus Angkola Mandailing 2016: poken (pasar), arga (harga), hepeng (uang), manuk (ayam), eme (padi).
+
+baen barang = ["manuk", "eme", "lasiak"]
+baen arga = [65000, 12000, 8000]
+baen bahat = [1, 5, 2]
+
+baen total = 0
+baen i = 0
+salolot i < ginjang(barang)
+    baen jumlah = arga[i] * bahat[i]
+    suratkon barang[i] + " x " + surat(bahat[i]) + " = " + surat(jumlah)
+    total = total + jumlah
+    i = i + 1
+sidung
+
+baen hepeng = 150000
+suratkon "Total: " + surat(total)
+suratkon "Kembalian: " + surat(hepeng - total)
