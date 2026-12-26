@@ -1,0 +1,48 @@
+// Preview and download of the code card.
+
+import { type CardContent, drawCard } from "../share/card.ts";
+import { byId } from "./dom.ts";
+import { toast } from "./toast.ts";
+
+const FILE_NAME = "mandailang.png";
+
+export function setUpCardDialog(): (content: CardContent) => Promise<void> {
+  const dialog = byId("card-dialog", HTMLDialogElement);
+  const canvas = byId("card-canvas", HTMLCanvasElement);
+  const hint = byId("card-hint", HTMLParagraphElement);
+  const share = byId("card-share", HTMLButtonElement);
+
+  byId("card-close", HTMLButtonElement).addEventListener("click", () => dialog.close());
+  byId("card-download", HTMLButtonElement).addEventListener("click", async () => {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(await toBlob(canvas));
+    link.download = FILE_NAME;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  });
+  share.addEventListener("click", async () => {
+    try {
+      await navigator.share({ files: [await toFile(canvas)] });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      toast("Gambarnya tidak bisa dibagikan dari sini. Unduh dulu, lalu bagikan filenya.");
+    }
+  });
+
+  return async (content) => {
+    await drawCard(canvas, content);
+    hint.hidden = content.output !== "";
+    share.hidden = !navigator.canShare?.({ files: [await toFile(canvas)] });
+    dialog.showModal();
+  };
+}
+
+async function toFile(canvas: HTMLCanvasElement): Promise<File> {
+  return new File([await toBlob(canvas)], FILE_NAME, { type: "image/png" });
+}
+
+function toBlob(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The canvas is empty"))), "image/png");
+  });
+}
