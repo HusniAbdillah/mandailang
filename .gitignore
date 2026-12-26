@@ -1,0 +1,8 @@
+/target/
+node_modules/
+/web/dist/
+/web/public/*.wasm
+*.vsix
+.DS_Store
+# cache alat bantu lokal
+/graft/
