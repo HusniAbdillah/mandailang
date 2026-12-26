@@ -1,0 +1,22 @@
+# title: Tebak arti kata
+# about: Kuis kosakata Mandailing yang menghitung nilai pemain.
+# source: Kamus Angkola Mandailing 2016: aek, bagas, huta, horbo.
+
+baen hata = ["aek", "bagas", "huta", "horbo"]
+baen arti = ["air", "rumah", "kampung", "kerbau"]
+baen nilai = 0
+
+baen i = 0
+salolot i < ginjang(hata)
+    suratkon "Apa arti kata " + hata[i] + "?"
+    baen jawaban = sapai "> "
+    anggo jawaban == arti[i]
+        suratkon "Tutu!"
+        nilai = nilai + 1
+    anggo inda
+        suratkon "Belum tepat. " + hata[i] + " berarti " + arti[i] + "."
+    sidung
+    i = i + 1
+sidung
+
+suratkon "Nilaimu " + surat(nilai) + " dari " + surat(ginjang(hata))
