@@ -134,6 +134,13 @@ Daftar huruf Mandailing diambil dari UNI bagian 7.5, dicocokkan dengan tiga cont
 
 ## Daftar pertanyaan untuk peninjau
 
+Formulir siap kirim, tersedia dalam Word dan PDF:
+
+- Penutur asli (minimal 3 orang): [Word](review/speaker-review.docx), [PDF](review/speaker-review.pdf)
+- Tokoh adat (minimal 1 orang): [Word](review/culture-review.docx), [PDF](review/culture-review.pdf)
+
+Jawaban yang memuat nama atau nomor telepon peninjau tidak disimpan di repo ini. Cukup catat keputusannya di tabel di atas. Pertanyaan pokoknya:
+
 1. Apakah `sanga` wajar untuk "atau" di antara dua syarat?
 2. Apakah `gabus` (bohong) terasa pantas sebagai lawan `tutu`, atau ada kata lain untuk "salah" yang netral?
 3. Apakah `karejo` dimengerti sebagai "tugas/fungsi"?
