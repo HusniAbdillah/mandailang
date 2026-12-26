@@ -1,0 +1,17 @@
+# title: Poda Na Lima
+# about: Menampilkan lima nasihat dari sebuah daftar.
+# source: Nasution, Sembiring, dan Lubis (2018), Universitas Sumatera Utara.
+
+baen poda = [
+    "Paias rohamu: bersihkan hatimu",
+    "Paias pamatangmu: bersihkan badanmu",
+    "Paias parabitonmu: bersihkan pakaianmu",
+    "Paias bagasmu: bersihkan rumahmu",
+    "Paias pakaranganmu: bersihkan halamanmu"
+]
+
+baen i = 0
+salolot i < ginjang(poda)
+    suratkon surat(i + 1) + ". " + poda[i]
+    i = i + 1
+sidung
