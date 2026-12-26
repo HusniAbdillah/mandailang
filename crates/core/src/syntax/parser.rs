@@ -1,0 +1,708 @@
+//! Recursive-descent parser with precedence climbing for binary operators.
+
+use std::rc::Rc;
+
+use super::ast::{BinaryOp, Expr, ExprKind, Function, LogicalOp, Program, Stmt, StmtKind};
+use super::lexer::{Keyword, Token, TokenKind, tokenize};
+use crate::diagnostics::{Error, Result, suggest};
+use crate::runtime::Value;
+
+/// Limit on nested brackets and blocks; keeps the browser stack safe.
+const MAX_NESTING: usize = 100;
+/// Limit on operators in one statement, for the same reason.
+const MAX_OPERATORS: usize = 500;
+/// The bytecode stores argument counts in one byte.
+const MAX_ARGS: usize = 255;
+
+pub fn parse(source: &str) -> Result<Program> {
+    Parser::new(source)?.program()
+}
+
+/// Like [`parse`], but input that is a single expression prints its value.
+pub fn parse_repl(source: &str) -> Result<Program> {
+    if let Ok(mut p) = Parser::new(source)
+        && let Ok(e) = p.single_expr()
+    {
+        return Ok(vec![Stmt {
+            line: e.line,
+            kind: StmtKind::Show(e),
+        }]);
+    }
+    parse(source)
+}
+
+struct Parser {
+    tokens: Vec<Token>,
+    pos: usize,
+    depth: usize,
+    operators: usize,
+    functions: Vec<(Rc<str>, u32)>,
+    in_function: bool,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Opener {
+    Program,
+    If,
+    Else,
+    While,
+    Function,
+}
+
+impl Opener {
+    fn word(self) -> &'static str {
+        match self {
+            Opener::Program => "",
+            Opener::If => "anggo",
+            Opener::Else => "anggo inda",
+            Opener::While => "salolot",
+            Opener::Function => "karejo",
+        }
+    }
+}
+
+impl Parser {
+    fn new(source: &str) -> Result<Self> {
+        Ok(Parser {
+            tokens: tokenize(source)?,
+            pos: 0,
+            depth: 0,
+            operators: 0,
+            functions: Vec::new(),
+            in_function: false,
+        })
+    }
+
+    fn kind(&self) -> &TokenKind {
+        &self.tokens[self.pos].kind
+    }
+
+    fn line(&self) -> u32 {
+        self.tokens[self.pos].line
+    }
+
+    fn advance(&mut self) {
+        if self.pos + 1 < self.tokens.len() {
+            self.pos += 1;
+        }
+    }
+
+    fn symbol(&self) -> Option<&'static str> {
+        match self.kind() {
+            TokenKind::Symbol(s) => Some(s),
+            _ => None,
+        }
+    }
+
+    fn eat_symbol(&mut self, s: &str) -> bool {
+        let found = self.symbol() == Some(s);
+        if found {
+            self.advance();
+        }
+        found
+    }
+
+    fn at_else(&self) -> bool {
+        *self.kind() == TokenKind::Keyword(Keyword::If)
+            && self
+                .tokens
+                .get(self.pos + 1)
+                .is_some_and(|t| t.kind == TokenKind::Keyword(Keyword::Inda))
+    }
+
+    fn skip_newlines(&mut self) {
+        while *self.kind() == TokenKind::Newline {
+            self.advance();
+        }
+    }
+
+    fn describe(&self) -> String {
+        match self.kind() {
+            TokenKind::Number(n) => format!("angka {n}"),
+            TokenKind::Text(t) => format!("teks \"{t}\""),
+            TokenKind::Name(n) => format!("\"{n}\""),
+            TokenKind::Keyword(k) => format!("kata kunci {}", k.word()),
+            TokenKind::Symbol(s) => format!("tanda \"{s}\""),
+            TokenKind::Newline => "akhir baris".to_string(),
+            TokenKind::Eof => "akhir program".to_string(),
+        }
+    }
+
+    fn enter(&mut self) -> Result<()> {
+        self.depth += 1;
+        if self.depth > MAX_NESTING {
+            return Err(Error::syntax(
+                format!("kurung atau blok bersarang lebih dari {MAX_NESTING} tingkat"),
+                "Pecah menjadi beberapa variabel atau fungsi.",
+            )
+            .at(self.line()));
+        }
+        Ok(())
+    }
+
+    fn program(&mut self) -> Result<Program> {
+        self.block(Opener::Program, 0)
+    }
+
+    fn single_expr(&mut self) -> Result<Expr> {
+        self.skip_newlines();
+        let e = self.expr()?;
+        self.skip_newlines();
+        if *self.kind() == TokenKind::Eof {
+            Ok(e)
+        } else {
+            Err(self.unexpected())
+        }
+    }
+
+    /// Reads statements up to the block terminator, which is left unconsumed.
+    fn block(&mut self, opener: Opener, open_line: u32) -> Result<Vec<Stmt>> {
+        let mut items = Vec::new();
+        loop {
+            self.skip_newlines();
+            let line = self.line();
+            if *self.kind() == TokenKind::Eof {
+                if opener == Opener::Program {
+                    return Ok(items);
+                }
+                let mut error = Error::syntax(
+                    format!("blok {} belum ditutup", opener.word()),
+                    "Tambahkan sidung di akhir blok itu.",
+                );
+                error.message = "inda adong sidung".into();
+                return Err(error.at(open_line).incomplete());
+            }
+            if *self.kind() == TokenKind::Keyword(Keyword::End) {
+                if opener == Opener::Program {
+                    return Err(Error::syntax(
+                        "sidung ini tidak menutup blok apa pun",
+                        "Hapus sidung ini, atau periksa blok di atasnya.",
+                    )
+                    .at(line));
+                }
+                return Ok(items);
+            }
+            if self.at_else() {
+                if opener == Opener::If {
+                    return Ok(items);
+                }
+                let reason = if opener == Opener::Else {
+                    "satu anggo hanya boleh punya satu anggo inda"
+                } else {
+                    "anggo inda ini tidak punya anggo di atasnya"
+                };
+                return Err(Error::syntax(
+                    reason,
+                    "Tulis anggo inda di antara anggo dan sidung-nya.",
+                )
+                .at(line));
+            }
+            items.push(self.stmt()?);
+            if matches!(self.kind(), TokenKind::Newline | TokenKind::Eof) {
+                self.advance();
+            } else {
+                return Err(self.unexpected());
+            }
+        }
+    }
+
+    /// Something is left over after a complete construct.
+    fn unexpected(&self) -> Error {
+        let hint = match self.kind() {
+            TokenKind::Symbol("=") => "Untuk membandingkan, pakai == bukan =.".to_string(),
+            TokenKind::Symbol("==" | "!=" | "<" | "<=" | ">" | ">=") => {
+                "Satu perbandingan hanya punya dua sisi; sambung dengan dohot.".to_string()
+            }
+            TokenKind::Symbol(")" | "]") => "Hapus kurung penutup yang berlebih.".to_string(),
+            TokenKind::Name(n) => match suggest::keyword(n) {
+                Some(k) => format!("Mungkin maksudnya {k}?"),
+                None => "Satu baris hanya berisi satu perintah.".to_string(),
+            },
+            _ => "Satu baris hanya berisi satu perintah.".to_string(),
+        };
+        Error::syntax(
+            format!("ada {} yang tidak pada tempatnya", self.describe()),
+            hint,
+        )
+        .at(self.line())
+    }
+
+    fn expect_line_end(&mut self) -> Result<()> {
+        if matches!(self.kind(), TokenKind::Newline | TokenKind::Eof) {
+            Ok(())
+        } else {
+            Err(self.unexpected())
+        }
+    }
+
+    fn expect_end(&mut self) {
+        debug_assert_eq!(*self.kind(), TokenKind::Keyword(Keyword::End));
+        self.advance();
+    }
+
+    fn stmt(&mut self) -> Result<Stmt> {
+        self.operators = 0;
+        let line = self.line();
+        let kind = match self.kind().clone() {
+            TokenKind::Keyword(Keyword::Let) => {
+                self.advance();
+                let name = self.name("baen nama = nilai")?;
+                self.expect_assign(&name)?;
+                StmtKind::Let(name, self.expr()?)
+            }
+            TokenKind::Keyword(Keyword::Print) => {
+                self.advance();
+                StmtKind::Print(self.expr()?)
+            }
+            TokenKind::Keyword(Keyword::Return) => {
+                if !self.in_function {
+                    return Err(Error::syntax(
+                        "mulak hanya boleh di dalam karejo",
+                        "Untuk menampilkan nilai, pakai suratkon.",
+                    )
+                    .at(line));
+                }
+                self.advance();
+                if matches!(self.kind(), TokenKind::Newline | TokenKind::Eof) {
+                    return Err(Error::syntax(
+                        "mulak harus diikuti nilai",
+                        "Tulis nilainya, misalnya mulak hasil.",
+                    )
+                    .at(line));
+                }
+                StmtKind::Return(self.expr()?)
+            }
+            TokenKind::Keyword(Keyword::If) => self.if_stmt(line)?,
+            TokenKind::Keyword(Keyword::While) => {
+                self.advance();
+                let cond = self.expr()?;
+                self.expect_line_end()?;
+                let body = self.nested_block(Opener::While, line)?;
+                self.expect_end();
+                StmtKind::While { cond, body }
+            }
+            TokenKind::Keyword(Keyword::Function) => self.function(line)?,
+            TokenKind::Name(name) => self.name_stmt(&name)?,
+            _ => {
+                return Err(Error::syntax(
+                    format!("baris tidak bisa diawali {}", self.describe()),
+                    "Awali dengan perintah seperti baen, suratkon, anggo, atau salolot.",
+                )
+                .at(line));
+            }
+        };
+        Ok(Stmt { line, kind })
+    }
+
+    fn nested_block(&mut self, opener: Opener, line: u32) -> Result<Vec<Stmt>> {
+        self.enter()?;
+        let body = self.block(opener, line)?;
+        self.depth -= 1;
+        Ok(body)
+    }
+
+    fn if_stmt(&mut self, line: u32) -> Result<StmtKind> {
+        self.advance();
+        let cond = self.expr()?;
+        self.expect_line_end()?;
+        let then = self.nested_block(Opener::If, line)?;
+        let mut otherwise = Vec::new();
+        if self.at_else() {
+            let else_line = self.line();
+            self.advance();
+            self.advance();
+            if !matches!(self.kind(), TokenKind::Newline | TokenKind::Eof) {
+                return Err(Error::syntax(
+                    "anggo inda harus sendirian di barisnya",
+                    "Untuk syarat baru, tulis anggo di baris berikutnya.",
+                )
+                .at(else_line));
+            }
+            otherwise = self.nested_block(Opener::Else, else_line)?;
+        }
+        self.expect_end();
+        Ok(StmtKind::If {
+            cond,
+            then,
+            otherwise,
+        })
+    }
+
+    fn function(&mut self, line: u32) -> Result<StmtKind> {
+        if self.depth > 0 {
+            return Err(Error::syntax(
+                "karejo tidak boleh berada di dalam blok lain",
+                "Pindahkan karejo ke tingkat teratas program.",
+            )
+            .at(line));
+        }
+        self.advance();
+        let name = self.name("karejo nama(isian)")?;
+        if let Some((_, previous)) = self.functions.iter().find(|(n, _)| *n == name) {
+            return Err(Error::syntax(
+                format!("karejo {name} sudah dibuat di baris {previous}"),
+                "Pakai nama lain untuk salah satunya.",
+            )
+            .at(line));
+        }
+        self.functions.push((name.clone(), line));
+        let open_line = self.line();
+        if !self.eat_symbol("(") {
+            return Err(Error::syntax(
+                format!("setelah karejo {name} harus ada tanda kurung"),
+                format!("Tulis karejo {name}() atau karejo {name}(isian)."),
+            )
+            .at(line));
+        }
+        let mut params: Vec<Rc<str>> = Vec::new();
+        if self.symbol() != Some(")") {
+            loop {
+                let p = self.name("karejo nama(a, b)")?;
+                if params.contains(&p) {
+                    return Err(Error::syntax(
+                        format!("isian {p} ditulis dua kali"),
+                        "Beri nama berbeda untuk tiap isian.",
+                    )
+                    .at(line));
+                }
+                params.push(p);
+                if !self.eat_symbol(",") {
+                    break;
+                }
+            }
+        }
+        self.close(")", open_line)?;
+        self.expect_line_end()?;
+        self.in_function = true;
+        let body = self.nested_block(Opener::Function, line)?;
+        self.in_function = false;
+        self.expect_end();
+        Ok(StmtKind::Function(Rc::new(Function {
+            name,
+            params,
+            body,
+            line,
+        })))
+    }
+
+    fn name_stmt(&mut self, name: &str) -> Result<StmtKind> {
+        let line = self.line();
+        let next = &self.tokens[self.pos + 1].kind;
+        match next {
+            TokenKind::Symbol("=") => {
+                self.advance();
+                self.advance();
+                Ok(StmtKind::Assign(name.into(), self.expr()?))
+            }
+            TokenKind::Symbol("[") => {
+                let target = self.postfix()?;
+                if !self.eat_symbol("=") {
+                    return Err(Error::syntax(
+                        "nilai ini tidak dipakai untuk apa pun",
+                        format!("Tampilkan dengan suratkon, atau ubah dengan {name}[...] = nilai."),
+                    )
+                    .at(line));
+                }
+                let value = self.expr()?;
+                match target.kind {
+                    ExprKind::Index(list, index) => Ok(StmtKind::AssignIndex {
+                        list: *list,
+                        index: *index,
+                        value,
+                    }),
+                    _ => unreachable!("a name followed by [ always parses as an index"),
+                }
+            }
+            TokenKind::Symbol("(") => {
+                let e = self.postfix()?;
+                if matches!(e.kind, ExprKind::Call(..)) {
+                    Ok(StmtKind::Call(e))
+                } else {
+                    Err(Error::syntax(
+                        "nilai ini tidak dipakai untuk apa pun",
+                        "Simpan dengan baen atau tampilkan dengan suratkon.",
+                    )
+                    .at(line))
+                }
+            }
+            _ => {
+                let (reason, hint) = match suggest::keyword(name) {
+                    Some(k) => (
+                        format!("\"{name}\" bukan perintah Mandailang"),
+                        format!("Mungkin maksudnya {k}?"),
+                    ),
+                    None => (
+                        format!("\"{name}\" sendirian bukan perintah"),
+                        format!("Tulis {name} = nilai, atau suratkon {name}."),
+                    ),
+                };
+                Err(Error::syntax(reason, hint).at(line))
+            }
+        }
+    }
+
+    fn name(&mut self, shape: &str) -> Result<Rc<str>> {
+        let error = match self.kind() {
+            TokenKind::Name(n) => {
+                let n: Rc<str> = n.as_str().into();
+                self.advance();
+                return Ok(n);
+            }
+            TokenKind::Keyword(k) => Error::syntax(
+                format!(
+                    "\"{}\" adalah kata kunci, tidak bisa menjadi nama",
+                    k.word()
+                ),
+                format!("Pakai nama lain, misalnya {}_1.", k.word()),
+            ),
+            _ => Error::syntax(
+                format!("di sini perlu nama, tetapi ada {}", self.describe()),
+                format!("Bentuknya: {shape}."),
+            ),
+        };
+        Err(error.at(self.line()))
+    }
+
+    fn expect_assign(&mut self, name: &str) -> Result<()> {
+        if self.eat_symbol("=") {
+            return Ok(());
+        }
+        Err(Error::syntax(
+            format!("setelah {name} harus ada tanda ="),
+            format!("Tulis baen {name} = nilai."),
+        )
+        .at(self.line()))
+    }
+
+    fn close(&mut self, closer: &str, open_line: u32) -> Result<()> {
+        if self.eat_symbol(closer) {
+            return Ok(());
+        }
+        let at_end = *self.kind() == TokenKind::Eof;
+        // A forgotten bracket only surfaces on a later line, but the line to
+        // fix is the one that opened it.
+        if at_end || self.line() > open_line {
+            let opener = if closer == ")" { "(" } else { "[" };
+            let error = Error::syntax(
+                format!("kurung \"{opener}\" belum ditutup"),
+                format!("Tambahkan \"{closer}\" pasangannya."),
+            )
+            .at(open_line);
+            return Err(if at_end { error.incomplete() } else { error });
+        }
+        Err(self.unexpected())
+    }
+
+    fn expr(&mut self) -> Result<Expr> {
+        self.enter()?;
+        let e = self.level(0)?;
+        self.depth -= 1;
+        Ok(e)
+    }
+
+    /// Binding levels, loosest first:
+    /// 0 `sanga`, 1 `dohot`, 2 comparison, 3 `+ -`, 4 `* / %`.
+    fn level(&mut self, min_level: u8) -> Result<Expr> {
+        let mut left = self.unary()?;
+        loop {
+            let Some((op, level)) = self.peek_operator() else {
+                return Ok(left);
+            };
+            if level < min_level {
+                return Ok(left);
+            }
+            let line = self.line();
+            self.operators += 1;
+            if self.operators > MAX_OPERATORS {
+                return Err(Error::syntax(
+                    format!("satu perintah memuat lebih dari {MAX_OPERATORS} operator"),
+                    "Pecah hitungannya menjadi beberapa variabel.",
+                )
+                .at(line));
+            }
+            self.advance();
+            let right = self.level(level + 1)?;
+            let (lhs, right) = (Box::new(left), Box::new(right));
+            left = Expr {
+                line,
+                kind: match op {
+                    Operator::Logical(l) => ExprKind::Logical(l, lhs, right),
+                    Operator::Binary(b) => ExprKind::Binary(b, lhs, right),
+                },
+            };
+            // Comparisons do not chain: a < b < c is an error.
+            if level == 2 && self.peek_operator().is_some_and(|(_, t)| t == 2) {
+                return Err(self.unexpected());
+            }
+        }
+    }
+
+    fn peek_operator(&self) -> Option<(Operator, u8)> {
+        use Operator::{Binary as B, Logical as L};
+        Some(match self.kind() {
+            TokenKind::Keyword(Keyword::Or) => (L(LogicalOp::Or), 0),
+            TokenKind::Keyword(Keyword::And) => (L(LogicalOp::And), 1),
+            TokenKind::Symbol(s) => match *s {
+                "==" => (B(BinaryOp::Eq), 2),
+                "!=" => (B(BinaryOp::Ne), 2),
+                "<" => (B(BinaryOp::Lt), 2),
+                "<=" => (B(BinaryOp::Le), 2),
+                ">" => (B(BinaryOp::Gt), 2),
+                ">=" => (B(BinaryOp::Ge), 2),
+                "+" => (B(BinaryOp::Add), 3),
+                "-" => (B(BinaryOp::Sub), 3),
+                "*" => (B(BinaryOp::Mul), 4),
+                "/" => (B(BinaryOp::Div), 4),
+                "%" => (B(BinaryOp::Rem), 4),
+                _ => return None,
+            },
+            _ => return None,
+        })
+    }
+
+    fn unary(&mut self) -> Result<Expr> {
+        let line = self.line();
+        if self.eat_symbol("-") {
+            let e = Box::new(self.postfix()?);
+            return Ok(Expr {
+                line,
+                kind: ExprKind::Neg(e),
+            });
+        }
+        if self.eat_symbol("!") {
+            let e = Box::new(self.postfix()?);
+            return Ok(Expr {
+                line,
+                kind: ExprKind::Not(e),
+            });
+        }
+        self.postfix()
+    }
+
+    fn postfix(&mut self) -> Result<Expr> {
+        let mut e = self.primary()?;
+        while self.symbol() == Some("[") {
+            let line = self.line();
+            self.operators += 1;
+            if self.operators > MAX_OPERATORS {
+                return Err(self.unexpected());
+            }
+            self.advance();
+            let index = self.expr()?;
+            self.close("]", line)?;
+            e = Expr {
+                line,
+                kind: ExprKind::Index(Box::new(e), Box::new(index)),
+            };
+        }
+        Ok(e)
+    }
+
+    fn primary(&mut self) -> Result<Expr> {
+        let line = self.line();
+        let kind = match self.kind().clone() {
+            TokenKind::Number(n) => {
+                self.advance();
+                ExprKind::Literal(Value::Number(n))
+            }
+            TokenKind::Text(t) => {
+                self.advance();
+                ExprKind::Literal(Value::text(t))
+            }
+            TokenKind::Keyword(Keyword::True) => {
+                self.advance();
+                ExprKind::Literal(Value::Bool(true))
+            }
+            TokenKind::Keyword(Keyword::False) => {
+                self.advance();
+                ExprKind::Literal(Value::Bool(false))
+            }
+            TokenKind::Keyword(Keyword::Ask) => {
+                self.advance();
+                let TokenKind::Text(t) = self.kind().clone() else {
+                    return Err(Error::syntax(
+                        "sapai harus diikuti teks pertanyaan",
+                        "Contoh: baen nama = sapai \"Ise goarmu? \"",
+                    )
+                    .at(line));
+                };
+                self.advance();
+                ExprKind::Ask(Rc::new(t))
+            }
+            TokenKind::Name(n) => {
+                self.advance();
+                if self.symbol() == Some("(") {
+                    let open_line = self.line();
+                    self.advance();
+                    let args = self.expr_list(")", open_line)?;
+                    if args.len() > MAX_ARGS {
+                        return Err(Error::syntax(
+                            format!("panggilan {n}(...) memuat lebih dari {MAX_ARGS} isian"),
+                            "Kumpulkan isiannya dalam sebuah daftar.",
+                        )
+                        .at(line));
+                    }
+                    ExprKind::Call(n.into(), args)
+                } else {
+                    ExprKind::Name(n.into())
+                }
+            }
+            TokenKind::Symbol("(") => {
+                self.advance();
+                let e = self.expr()?;
+                self.close(")", line)?;
+                return Ok(e);
+            }
+            TokenKind::Symbol("[") => {
+                self.advance();
+                ExprKind::List(self.expr_list("]", line)?)
+            }
+            kind => {
+                let mut error = Error::syntax(
+                    format!("di sini perlu nilai, tetapi ada {}", self.describe()),
+                    match kind {
+                        TokenKind::Symbol("-" | "!") => "Taruh bagian kanannya di dalam kurung.",
+                        TokenKind::Keyword(Keyword::Inda) => "Untuk membalik benar/salah, pakai !.",
+                        _ => "Lengkapi dengan angka, teks, atau nama variabel.",
+                    },
+                )
+                .at(line);
+                error.incomplete = kind == TokenKind::Eof && self.has_open_bracket();
+                return Err(error);
+            }
+        };
+        Ok(Expr { line, kind })
+    }
+
+    fn has_open_bracket(&self) -> bool {
+        let mut n = 0i32;
+        for t in &self.tokens {
+            match t.kind {
+                TokenKind::Symbol("(" | "[") => n += 1,
+                TokenKind::Symbol(")" | "]") => n -= 1,
+                _ => {}
+            }
+        }
+        n > 0
+    }
+
+    /// Comma-separated expressions up to the closing bracket.
+    fn expr_list(&mut self, closer: &'static str, open_line: u32) -> Result<Vec<Expr>> {
+        let mut items = Vec::new();
+        if self.symbol() != Some(closer) {
+            loop {
+                items.push(self.expr()?);
+                if !self.eat_symbol(",") {
+                    break;
+                }
+            }
+        }
+        self.close(closer, open_line)?;
+        Ok(items)
+    }
+}
+
+enum Operator {
+    Binary(BinaryOp),
+    Logical(LogicalOp),
+}
