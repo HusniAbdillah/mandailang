@@ -1,0 +1,36 @@
+# Calls may precede the definition, and recursion returns through nested blocks.
+suratkon fakta(10)
+suratkon fib(15)
+suratkon genap(9)
+
+karejo fakta(n)
+    anggo n <= 1
+        mulak 1
+    sidung
+    mulak n * fakta(n - 1)
+sidung
+
+karejo fib(n)
+    anggo n < 2
+        mulak n
+    anggo inda
+        mulak fib(n - 1) + fib(n - 2)
+    sidung
+sidung
+
+karejo genap(n)
+    salolot tutu
+        anggo n == 0
+            mulak tutu
+        sidung
+        anggo n == 1
+            mulak gabus
+        sidung
+        n = n - 2
+    sidung
+sidung
+
+karejo turun(n)
+    mulak turun(n + 1)
+sidung
+turun(0)
