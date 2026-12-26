@@ -14,7 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          # The C runtime is linked in, so no Visual C++ package is needed.
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, flags: -C target-feature=+crt-static }
           - { os: macos-latest, target: aarch64-apple-darwin }
           - { os: macos-latest, target: x86_64-apple-darwin }
           # Statically linked, so it runs on any distribution.
@@ -27,13 +28,25 @@ jobs:
       - uses: actions/checkout@v4
       - run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
       - run: cargo build --release --package mandailang-cli --target ${{ matrix.target }}
+        env:
+          RUSTFLAGS: ${{ matrix.flags }}
       - name: Collect the package
         run: |
           mkdir package
           cp target/${{ matrix.target }}/release/{mdl,mandailang}* package/ 2>/dev/null || true
           rm -f package/*.d package/*.pdb
-          cp -r README.md LICENSE examples package/
+          mkdir package/examples
+          cp README.md LICENSE package/
+          # Examples in pending-review must not be handed out yet.
+          cp examples/*.mdlg package/examples/
           test -e package/mdl -o -e package/mdl.exe
+      # An artifact is a zip file without permissions; tar keeps mdl executable.
+      - name: Pack for macOS and Linux
+        if: runner.os != 'Windows'
+        run: |
+          mv package mandailang
+          mkdir package
+          tar -czf package/mandailang-${{ matrix.target }}.tar.gz mandailang
       - uses: actions/upload-artifact@v4
         with:
           name: mandailang-${{ matrix.target }}
