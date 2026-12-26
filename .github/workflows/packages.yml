@@ -1,0 +1,51 @@
+# Builds the downloadable packages. They are kept as artifacts of the run;
+# nothing is released automatically.
+name: Packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  command:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+          # Statically linked, so it runs on any distribution.
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
+      - run: cargo build --release --package mandailang-cli --target ${{ matrix.target }}
+      - name: Collect the package
+        run: |
+          mkdir package
+          cp target/${{ matrix.target }}/release/{mdl,mandailang}* package/ 2>/dev/null || true
+          rm -f package/*.d package/*.pdb
+          cp -r README.md LICENSE examples package/
+          test -e package/mdl -o -e package/mdl.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mandailang-${{ matrix.target }}
+          path: package
+
+  vscode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx --yes @vscode/vsce package
+        working-directory: editors/vscode
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mandailang-vscode
+          path: editors/vscode/*.vsix
