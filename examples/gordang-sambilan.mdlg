@@ -1,0 +1,13 @@
+# title: Gordang Sambilan
+# about: Perulangan 1 sampai 9 untuk ansambel sembilan gendang khas Mandailing.
+# source: Kamus Angkola Mandailing 2016, hlm. 110: gordang berarti gendang, sambilan berarti sembilan.
+
+karejo gordang(n)
+    baen i = 1
+    salolot i <= n
+        suratkon "Gordang " + surat(i)
+        i = i + 1
+    sidung
+sidung
+
+gordang(9)
