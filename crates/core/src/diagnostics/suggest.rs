@@ -1,0 +1,123 @@
+//! Guesses what the author meant by an unknown word.
+
+use crate::runtime::BUILTINS;
+use crate::syntax::KEYWORDS;
+
+/// Words from other languages, plus early names replaced by the vocabulary research.
+const EQUIVALENTS: [(&str, &str); 44] = [
+    ("manang", "sanga"),
+    ("atau", "sanga"),
+    ("or", "sanga"),
+    ("dan", "dohot"),
+    ("and", "dohot"),
+    ("teks", "surat"),
+    ("str", "surat"),
+    ("string", "surat"),
+    ("panjang", "ginjang"),
+    ("len", "ginjang"),
+    ("length", "ginjang"),
+    ("tambah", "tamba"),
+    ("push", "tamba"),
+    ("append", "tamba"),
+    ("int", "angka"),
+    ("float", "angka"),
+    ("random", "acak"),
+    ("buat", "baen"),
+    ("bahen", "baen"),
+    ("let", "baen"),
+    ("var", "baen"),
+    ("const", "baen"),
+    ("print", "suratkon"),
+    ("cetak", "suratkon"),
+    ("tampilkan", "suratkon"),
+    ("tulis", "suratkon"),
+    ("input", "sapai"),
+    ("tanya", "sapai"),
+    ("jika", "anggo"),
+    ("kalau", "anggo"),
+    ("if", "anggo"),
+    ("else", "anggo inda"),
+    ("lainnya", "anggo inda"),
+    ("selama", "salolot"),
+    ("while", "salolot"),
+    ("fungsi", "karejo"),
+    ("function", "karejo"),
+    ("def", "karejo"),
+    ("kembalikan", "mulak"),
+    ("return", "mulak"),
+    ("benar", "tutu"),
+    ("true", "tutu"),
+    ("false", "gabus"),
+    ("end", "sidung"),
+];
+
+fn equivalent(word: &str) -> Option<&'static str> {
+    let lower = word.to_lowercase();
+    EQUIVALENTS
+        .iter()
+        .find(|(foreign, _)| *foreign == lower)
+        .map(|(_, m)| *m)
+}
+
+/// The keyword probably meant, whether foreign or misspelled.
+pub fn keyword(word: &str) -> Option<&'static str> {
+    equivalent(word).or_else(|| closest(word, KEYWORDS.iter().map(|(k, _)| *k)))
+}
+
+/// Hint for an undefined name (MDL002).
+pub fn for_name<'a>(name: &str, declared: impl Iterator<Item = &'a str> + Clone) -> String {
+    if declared.clone().any(|d| d == name) {
+        return format!(
+            "{name} dibuat di blok lain atau di baris setelah ini; buat dulu di luar blok."
+        );
+    }
+    let guess = equivalent(name).or_else(|| {
+        let builtins = BUILTINS.iter().map(|(n, ..)| *n);
+        let keywords = KEYWORDS.iter().map(|(k, _)| *k);
+        closest(name, builtins.chain(keywords))
+    });
+    match closest(name, declared).or(guess) {
+        Some(g) => format!("Mungkin maksudnya {g}?"),
+        None => format!("Buat dulu sebelum dipakai: baen {name} = ..."),
+    }
+}
+
+fn closest<'a>(word: &str, candidates: impl Iterator<Item = &'a str>) -> Option<&'a str> {
+    let len = word.chars().count();
+    let limit = match len {
+        0..=2 => return None,
+        3..=5 => 1,
+        _ => 2,
+    };
+    candidates
+        .filter(|c| *c != word)
+        .map(|c| (distance(word, c), c))
+        .filter(|(j, _)| *j <= limit)
+        .min_by_key(|(j, _)| *j)
+        .map(|(_, c)| c)
+}
+
+/// Edit distance in which swapping two adjacent letters counts as one step.
+fn distance(a: &str, b: &str) -> usize {
+    let a: Vec<char> = a.to_lowercase().chars().collect();
+    let b: Vec<char> = b.to_lowercase().chars().collect();
+    if a.len().abs_diff(b.len()) > 2 {
+        return usize::MAX;
+    }
+    let mut t = vec![vec![0usize; b.len() + 1]; a.len() + 1];
+    for i in 0..=a.len() {
+        for j in 0..=b.len() {
+            t[i][j] = if i == 0 || j == 0 {
+                i + j
+            } else {
+                let substitute = t[i - 1][j - 1] + usize::from(a[i - 1] != b[j - 1]);
+                let mut n = substitute.min(t[i - 1][j] + 1).min(t[i][j - 1] + 1);
+                if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
+                    n = n.min(t[i - 2][j - 2] + 1);
+                }
+                n
+            };
+        }
+    }
+    t[a.len()][b.len()]
+}
