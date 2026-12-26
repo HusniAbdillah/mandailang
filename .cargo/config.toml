@@ -1,0 +1,4 @@
+# A runaway program must fail inside its own sandbox long before the browser
+# runs out of memory: 512 MB is the ceiling.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "link-arg=--max-memory=536870912"]
