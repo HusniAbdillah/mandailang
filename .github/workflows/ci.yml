@@ -24,19 +24,10 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
 
+  # A bare Node image, to prove that the site builds where Rust is missing.
   web:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
+    container: node:22-bookworm
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
-      - run: npm ci
-      - run: npm run build
-      - run: npm test
+      - run: bash scripts/build-site.sh
