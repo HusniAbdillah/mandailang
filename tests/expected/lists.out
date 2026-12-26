@@ -1,0 +1,11 @@
+["sada", "dua", tutu, [3, 4, 5]]
+5
+4
+tutu
+tutu
+gabus
+[[...]]
+--- error ---
+Sala [MDL006] baris 15: inda adong isi i indeks 4
+  Artinya: daftar berisi 4 nilai, tidak ada indeks 4.
+  Saran: Indeks mulai dari 0, jadi yang tersedia 0 sampai 3.

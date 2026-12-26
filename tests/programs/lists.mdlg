@@ -1,0 +1,15 @@
+# Lists are shared by reference, nest, and compare by content.
+baen a = [1, "dua", tutu, [3, 4]]
+baen b = a
+b[0] = "sada"
+tamba(b[3], 5)
+suratkon a
+suratkon a[3][2]
+suratkon ginjang(a)
+suratkon a == ["sada", "dua", tutu, [3, 4, 5]]
+suratkon [] == []
+suratkon [1] == [1, 2]
+baen lingkar = []
+tamba(lingkar, lingkar)
+suratkon lingkar
+suratkon a[4]
