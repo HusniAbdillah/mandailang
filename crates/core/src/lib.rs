@@ -7,7 +7,7 @@
 //! - [`syntax`]: lexer, syntax tree, and parser
 //! - [`engine`]: the bytecode compiler and virtual machine, plus a reference
 //!   tree-walking interpreter used to cross-check them
-//! - [`tooling`]: formatter, translator, and Batak script transliteration
+//! - [`tooling`]: formatter and Batak script transliteration
 //! - [`content`]: the glossary and cultural material
 
 pub mod content;

@@ -1,9 +1,9 @@
-//! Formatter, translator, transliteration, and glossary.
+//! Formatter, transliteration, and glossary.
 
 use mandailang_core::content::GLOSSARY;
 use mandailang_core::runtime::BUILTINS;
 use mandailang_core::syntax::KEYWORDS;
-use mandailang_core::tooling::{format, to_batak_script, translate};
+use mandailang_core::tooling::{format, to_batak_script};
 
 #[test]
 fn format_indents_blocks_and_keeps_everything_else() {
@@ -21,13 +21,6 @@ fn format_indents_blocks_and_keeps_everything_else() {
 #[test]
 fn format_refuses_broken_programs() {
     assert_eq!(format("anggo tutu").unwrap_err().line, 1);
-}
-
-#[test]
-fn translate_replaces_keywords_and_builtins_only() {
-    let source = "anggo tutu  # anggo\n  suratkon surat(baris) + \"anggo\"\nanggo inda\nsidung\nbaen surat = 1";
-    let indonesian = "jika benar  # anggo\n  tampilkan teks(baris) + \"anggo\"\njika tidak\nselesai\nbuat surat = 1";
-    assert_eq!(translate(source).unwrap(), indonesian);
 }
 
 /// Spellings shown in the Mandailing Wikipedia article "Uruf Tulak-tulak".

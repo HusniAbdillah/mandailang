@@ -7,7 +7,7 @@ pub enum Kind {
 pub struct Entry {
     pub word: &'static str,
     pub kind: Kind,
-    /// Replacement shown in translation mode.
+    /// Shown under the word in the playground.
     pub indonesian: &'static str,
     /// Meaning of the word in everyday Mandailing.
     pub literal: &'static str,
