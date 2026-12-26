@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds and tests the playground on a machine that may not have Rust, such as
-# the build servers of Cloudflare Pages. The site ends up in web/dist.
+# a bare Node.js container. The site ends up in web/dist.
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
