@@ -1,0 +1,11 @@
+# title: Bilangan
+# about: Berhitung satu sampai sepuluh dalam bahasa Mandailing.
+# source: Kamus BRIN dan Kamus Angkola Mandailing 2016.
+
+baen bilangan = ["sada", "dua", "tolu", "opat", "lima", "onom", "pitu", "salapan", "sambilan", "sapulu"]
+
+baen i = 0
+salolot i < ginjang(bilangan)
+    suratkon surat(i + 1) + " = " + bilangan[i]
+    i = i + 1
+sidung
