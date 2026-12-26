@@ -1,0 +1,134 @@
+/* Code in the editor and in lessons, with meanings set under the words the
+   way language textbooks do it. */
+.code .cm-editor {
+  color: var(--on-field);
+  font-size: 1.125rem;
+}
+
+.code .cm-editor.cm-focused {
+  outline: none;
+}
+
+.code .cm-scroller,
+.code-view {
+  font-family: var(--mono);
+  line-height: 1.6;
+}
+
+.with-gloss .cm-scroller,
+.code-view {
+  line-height: 2.5;
+}
+
+.token-keyword,
+.token-builtin {
+  position: relative;
+  color: var(--gold-bright);
+  font-weight: 700;
+}
+
+.token-text {
+  color: #ffc2a1;
+}
+
+.token-number {
+  color: #a5dcff;
+}
+
+.token-comment {
+  color: var(--on-field-quiet);
+}
+
+.with-gloss [data-gloss]::after,
+.code-view [data-gloss]::after {
+  content: attr(data-gloss);
+  position: absolute;
+  top: 1.75em;
+  left: 0;
+  color: var(--on-field-quiet);
+  font: 400 0.75em / 1 var(--sans);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.code .cm-gutters {
+  border: 0;
+  background: transparent;
+  color: #7fa893;
+}
+
+.code .cm-lineNumbers .cm-gutterElement {
+  padding: 0 0.75rem 0 1rem;
+}
+
+.code .cm-content {
+  padding: 0.5rem 0 1rem;
+  caret-color: var(--gold-bright);
+}
+
+.code .cm-cursor {
+  border-left: 2px solid var(--gold-bright);
+}
+
+.code .cm-activeLine,
+.code .cm-activeLineGutter {
+  background: transparent;
+}
+
+.code .cm-focused .cm-activeLine {
+  background: rgb(255 255 255 / 5%);
+}
+
+.code .cm-editor .cm-selectionBackground,
+.code .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background: rgb(245 184 31 / 28%);
+}
+
+.code .cm-line.error-line {
+  background: rgb(255 112 100 / 26%);
+}
+
+.code .cm-tooltip {
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgb(6 42 32 / 35%);
+}
+
+.code .cm-tooltip-autocomplete > ul {
+  font-family: var(--mono);
+}
+
+.code .cm-tooltip-autocomplete > ul > li {
+  padding: 0.35rem 0.75rem;
+}
+
+.code .cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background: var(--field);
+  color: var(--paper);
+}
+
+.code .cm-completionDetail {
+  font-family: var(--sans);
+  font-style: normal;
+  opacity: 0.85;
+}
+
+.code .cm-completionInfo {
+  padding: 0.5rem 0.75rem;
+}
+
+.code-view {
+  padding: 0.35rem 1rem 0.6rem;
+  border-radius: var(--control-radius);
+  background: var(--field-deep);
+  color: var(--on-field);
+  overflow-x: auto;
+}
+
+.code-line {
+  min-height: 1lh;
+  white-space: pre;
+}
