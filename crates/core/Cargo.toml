@@ -1,8 +1,9 @@
 [package]
 name = "mandailang-core"
-description = "Core of the Mandailang programming language: parser, compiler, and virtual machine"
+description = "Core of the MandaiLang programming language: parser, compiler, and virtual machine"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 

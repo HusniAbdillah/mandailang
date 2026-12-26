@@ -1,4 +1,4 @@
-# Belajar Mandailang
+# Belajar MandaiLang
 
 Sembilan langkah pendek dari nol. Setiap contoh bisa langsung dijalankan di playground, atau disimpan sebagai file `.mdlg` lalu dijalankan dengan `mdl nama-file.mdlg`.
 
@@ -158,7 +158,7 @@ sidung
 
 ## 9. Membaca pesan error
 
-Semua orang salah ketik. Mandailang menyebut barisnya, artinya dalam bahasa Indonesia, dan saran perbaikannya.
+Semua orang salah ketik. MandaiLang menyebut barisnya, artinya dalam bahasa Indonesia, dan saran perbaikannya.
 
 ```mandailang
 baen nama = "Rina"

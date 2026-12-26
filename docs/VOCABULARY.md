@@ -1,4 +1,4 @@
-# Kosakata Mandailang
+# Kosakata MandaiLang
 
 Hasil riset Tahap 0, 26 Desember 2026. Dokumen ini adalah dasar semua kata kunci, fungsi bawaan, pesan error, dan label antarmuka.
 

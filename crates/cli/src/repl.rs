@@ -14,7 +14,7 @@ pub fn start() -> CliResult {
     let interactive = io::stdin().is_terminal();
     let mut vm = Vm::new(seed());
     if interactive {
-        println!("Horas! Mandailang {VERSION}. Ketik keluar untuk berhenti.");
+        println!("Horas! MandaiLang {VERSION}. Ketik keluar untuk berhenti.");
     }
 
     while let Some(entry) = read_entry(&mut input, interactive) {

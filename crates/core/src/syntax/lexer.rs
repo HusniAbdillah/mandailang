@@ -147,7 +147,7 @@ pub fn tokenize(source: &str) -> Result<Vec<Token>> {
                     ")" | "]" => brackets = brackets.saturating_sub(1),
                     ";" => {
                         return Err(Error::syntax(
-                            "tanda \";\" tidak dipakai di Mandailang",
+                            "tanda \";\" tidak dipakai di MandaiLang",
                             "Hapus \";\" dan tulis satu perintah per baris.",
                         )
                         .at(line));

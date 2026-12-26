@@ -12,7 +12,7 @@ use mandailang_core::content::{PODA_NA_LIMA, PODA_NA_LIMA_SOURCE};
 use mandailang_core::{VERSION, tooling};
 
 const HELP: &str = "\
-Mandailang, bahasa pemrograman berkata kunci Mandailing
+MandaiLang, bahasa pemrograman berkata kunci Mandailing
 
 Pemakaian:
   mdl file.mdlg       menjalankan program

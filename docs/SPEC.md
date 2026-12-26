@@ -1,4 +1,4 @@
-# Spesifikasi Mandailang 0.1
+# Spesifikasi MandaiLang 0.1
 
 Dokumen ini menetapkan perilaku bahasa. Bila dokumen dan program berbeda, anggap itu bug dan laporkan. Arti dan sumber tiap kata ada di [VOCABULARY.md](VOCABULARY.md); alasan di balik keputusan ada di [DECISIONS.md](DECISIONS.md).
 

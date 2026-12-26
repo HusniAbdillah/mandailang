@@ -428,7 +428,7 @@ impl Parser {
             _ => {
                 let (reason, hint) = match suggest::keyword(name) {
                     Some(k) => (
-                        format!("\"{name}\" bukan perintah Mandailang"),
+                        format!("\"{name}\" bukan perintah MandaiLang"),
                         format!("Mungkin maksudnya {k}?"),
                     ),
                     None => (

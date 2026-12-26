@@ -1,8 +1,9 @@
 [package]
 name = "mandailang-cli"
-description = "Command-line interface for the Mandailang programming language"
+description = "Command-line interface for the MandaiLang programming language"
 version.workspace = true
 edition.workspace = true
+rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 

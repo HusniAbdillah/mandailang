@@ -1,4 +1,4 @@
-//! The Mandailang language core. It has no external dependencies.
+//! The MandaiLang language core. It has no external dependencies.
 //!
 //! Layers, from the bottom up; each one only depends on those above it here:
 //!
