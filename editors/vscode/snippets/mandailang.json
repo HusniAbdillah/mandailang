@@ -1,0 +1,32 @@
+{
+  "Buat variabel": {
+    "prefix": "baen",
+    "body": ["baen ${1:nama} = ${0:nilai}"],
+    "description": "baen: membuat variabel"
+  },
+  "Tanyakan": {
+    "prefix": "sapai",
+    "body": ["baen ${1:nama} = sapai \"${2:Ise goarmu? }\"", "$0"],
+    "description": "sapai: menanyakan sesuatu ke pengguna"
+  },
+  "Jika": {
+    "prefix": "anggo",
+    "body": ["anggo ${1:tutu}", "    $0", "sidung"],
+    "description": "anggo: jalankan blok jika syaratnya benar"
+  },
+  "Jika, jika tidak": {
+    "prefix": "anggo inda",
+    "body": ["anggo ${1:tutu}", "    $2", "anggo inda", "    $0", "sidung"],
+    "description": "anggo dan anggo inda: pilih salah satu dari dua blok"
+  },
+  "Selama": {
+    "prefix": "salolot",
+    "body": ["baen ${1:i} = ${2:1}", "salolot $1 <= ${3:9}", "    $0", "    $1 = $1 + 1", "sidung"],
+    "description": "salolot: ulangi blok sambil menghitung"
+  },
+  "Fungsi": {
+    "prefix": "karejo",
+    "body": ["karejo ${1:nama}(${2:isian})", "    mulak ${0:nilai}", "sidung"],
+    "description": "karejo: buat fungsi"
+  }
+}
