@@ -1,0 +1,34 @@
+{
+  "name": "mandailang",
+  "displayName": "MandaiLang",
+  "description": "Pewarnaan sintaks dan snippet untuk MandaiLang, bahasa pemrograman berkata kunci Mandailing",
+  "version": "0.1.0",
+  "publisher": "husniabdillah",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HusniAbdillah/mandailang.git",
+    "directory": "editors/vscode"
+  },
+  "engines": { "vscode": "^1.75.0" },
+  "categories": ["Programming Languages", "Snippets"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "mandailang",
+        "aliases": ["MandaiLang", "mandailang"],
+        "extensions": [".mdlg"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "mandailang",
+        "scopeName": "source.mandailang",
+        "path": "./syntaxes/mandailang.tmLanguage.json"
+      }
+    ],
+    "snippets": [{ "language": "mandailang", "path": "./snippets/mandailang.json" }]
+  }
+}
