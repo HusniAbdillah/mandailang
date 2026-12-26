@@ -1,0 +1,24 @@
+# title: Urutkan arga
+# about: Mengurutkan daftar harga dengan metode gelembung, untuk yang sudah mahir.
+# source: Kamus Angkola Mandailing 2016, hlm. 37: arga berarti harga.
+
+karejo urutkan(daftar)
+    baen batas = ginjang(daftar) - 1
+    salolot batas > 0
+        baen i = 0
+        salolot i < batas
+            anggo daftar[i] > daftar[i + 1]
+                baen simpan = daftar[i]
+                daftar[i] = daftar[i + 1]
+                daftar[i + 1] = simpan
+            sidung
+            i = i + 1
+        sidung
+        batas = batas - 1
+    sidung
+sidung
+
+baen arga = [65000, 12000, 8000, 30000, 15000]
+suratkon "Sebelum: " + surat(arga)
+urutkan(arga)
+suratkon "Sesudah: " + surat(arga)
