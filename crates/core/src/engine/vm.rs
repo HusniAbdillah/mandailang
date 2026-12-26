@@ -84,7 +84,7 @@ impl Vm {
         error.at(self.paused_line)
     }
 
-    /// Runs until the program ends, needs input, fails, or has made `budget`
+    /// Runs until the program ends, needs input, fails, or has used `budget`:
     /// loop iterations and calls.
     pub fn run(&mut self, budget: u32) -> Result<Status> {
         let result = self.execute(budget);
@@ -159,7 +159,11 @@ impl Vm {
                 let (left, right) = (&*$left, &*$right);
                 match number_op($op, left, right) {
                     Some(value) => value,
-                    None => check!(ops::binary($op, left, right)),
+                    None => {
+                        let value = check!(ops::binary($op, left, right));
+                        budget = budget.saturating_sub(text_cost(&value));
+                        value
+                    }
                 }
             }};
         }
@@ -329,6 +333,7 @@ impl Vm {
                 Op::CallBuiltin(builtin, args) => {
                     let first = self.stack.len() - args as usize;
                     let value = check!(builtin.call(&self.stack[first..], &mut self.rng));
+                    budget = budget.saturating_sub(text_cost(&value));
                     self.stack.truncate(first);
                     self.stack.push(value);
                 }
@@ -418,6 +423,16 @@ fn store(target: &mut Value, source: &mut Value) {
     match (&mut *target, &*source) {
         (Value::Number(t), Value::Number(s)) => *t = *s,
         _ => std::mem::swap(target, source),
+    }
+}
+
+/// Budget spent on building a text, so that a few huge ones cannot make a
+/// slice run for long. Copying this many bytes costs about one iteration.
+fn text_cost(value: &Value) -> u32 {
+    const BYTES_PER_UNIT: usize = 512;
+    match value {
+        Value::Text(text) => (text.len() / BYTES_PER_UNIT) as u32,
+        _ => 0,
     }
 }
 
