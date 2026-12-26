@@ -1,0 +1,228 @@
+.workspace {
+  color-scheme: dark;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--panel-radius);
+  background: var(--field-deep);
+  color: var(--on-field);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.75rem;
+}
+
+.tool {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--on-field-quiet);
+  cursor: pointer;
+  transition: background-color 120ms, color 120ms;
+}
+
+.tool:hover {
+  color: var(--on-field);
+}
+
+.tool[aria-pressed="true"] {
+  background: rgb(255 255 255 / 13%);
+  color: var(--on-field);
+  font-weight: 700;
+}
+
+.shortcut {
+  margin-left: auto;
+  padding-right: 0.75rem;
+  color: var(--on-field-quiet);
+  font-size: 0.875rem;
+}
+
+kbd {
+  font-family: var(--mono);
+}
+
+.run {
+  min-width: 9.5rem;
+  min-height: 3.25rem;
+  padding: 0.3rem 1.25rem;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 120ms, transform 120ms;
+}
+
+.run:hover:not(:disabled) {
+  background: var(--gold-bright);
+}
+
+.run:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.run:focus-visible {
+  outline-color: var(--paper);
+}
+
+.run:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.run.stop {
+  background: var(--on-field);
+}
+
+.companion {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.code .cm-scroller,
+.script {
+  min-height: 14rem;
+  max-height: min(60vh, 40rem);
+  overflow: auto;
+}
+
+.script {
+  padding: 0.5rem 1.25rem 1rem;
+  font: 1.375rem / 2 var(--script), var(--mono);
+  white-space: pre-wrap;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  background: var(--field-deepest);
+}
+
+.results h2 {
+  padding: 0.85rem 1.25rem 0;
+  color: var(--on-field-quiet);
+  font-size: 1rem;
+}
+
+.output {
+  min-height: 9rem;
+  max-height: 24rem;
+  padding: 0.35rem 1.25rem 1.25rem;
+  overflow: auto;
+}
+
+.output:focus-visible {
+  outline-offset: -3px;
+}
+
+.output-text {
+  font-family: var(--mono);
+  font-size: 1.0625rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.output-note {
+  color: var(--on-field-quiet);
+}
+
+.output-error {
+  margin-top: 0.5rem;
+  padding: 0.85rem 1rem 1rem;
+  border-radius: var(--control-radius);
+  background: var(--alarm-soft);
+  color: var(--ink);
+}
+
+.output-error .error-title {
+  color: var(--alarm);
+  font-weight: 700;
+}
+
+.output-error .button {
+  margin-top: 0.75rem;
+}
+
+.answer {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.answer-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.85rem;
+  border: 2px solid var(--gold);
+  border-radius: var(--control-radius);
+  background: var(--field-deep);
+  color: var(--on-field);
+  font-family: var(--mono);
+}
+
+.answer .button {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--ink);
+}
+
+/* Touch devices have no Ctrl key to press. */
+@media (pointer: coarse) {
+  .shortcut {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 40rem) {
+  .shortcut {
+    display: none;
+  }
+
+  /* A full-width button within reach of the thumb. */
+  .run {
+    order: 1;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .code,
+  .script {
+    flex: 3;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .code .cm-editor {
+    height: 100%;
+  }
+
+  .code .cm-scroller {
+    min-height: 0;
+    max-height: none;
+  }
+
+  .results {
+    flex: 2;
+    min-height: 0;
+  }
+
+  .output {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+}
