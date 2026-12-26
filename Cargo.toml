@@ -7,7 +7,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
-repository = "https://github.com/HusniAbdillah/mandailang"
+repository = "https://github.com/mandailang/mandailang"
 
 [workspace.dependencies]
 mandailang-core = { path = "crates/core" }
