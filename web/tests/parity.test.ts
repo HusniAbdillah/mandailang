@@ -67,6 +67,23 @@ test("a time limit stops an endless loop on its own line", () => {
   assert.ok(error.line >= 2 && error.line <= 4);
 });
 
+test("huge texts cannot stretch a slice", () => {
+  const engine = new Engine(module);
+  const source = 'baen t = "xxxxxxxx"\nsalolot ginjang(t) < 4000000\n    t = t + t\nsidung\nsalolot tutu\n    baen u = t + t\nsidung';
+  engine.load(source, SEED);
+  while (engine.run(10_000).status === "paused") {
+    const started = performance.now();
+    engine.run(10_000);
+    assert.ok(performance.now() - started < 250);
+    if (performance.now() > 5000) break;
+  }
+});
+
+test("a program cannot use up the device's memory", () => {
+  const { memory } = new WebAssembly.Instance(module).exports as { memory: WebAssembly.Memory };
+  assert.throws(() => memory.grow(16_384), RangeError);
+});
+
 test("deep recursion fails with an error instead of a crash", () => {
   const engine = new Engine(module);
   engine.load("karejo f(n)\n    mulak f(n + 1)\nsidung\nsuratkon f(0)", SEED);
