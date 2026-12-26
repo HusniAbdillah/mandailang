@@ -1,0 +1,19 @@
+[package]
+name = "mandailang-cli"
+description = "Command-line interface for the Mandailang programming language"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "mdl"
+
+[[bin]]
+name = "mandailang"
+
+[dependencies]
+mandailang-core.workspace = true
+
+[lints]
+workspace = true
