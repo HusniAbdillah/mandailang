@@ -8,7 +8,7 @@
   "icon": "images/icon.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mandailang/mandailang.git",
+    "url": "https://github.com/mandailang/mandailang.github.io.git",
     "directory": "editors/vscode"
   },
   "engines": { "vscode": "^1.75.0" },
