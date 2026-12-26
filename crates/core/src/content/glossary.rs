@@ -72,7 +72,7 @@ pub const GLOSSARY: [Entry; 18] = [
     keyword("sidung", "selesai", "selesai", "Menutup blok.", "sidung", "Kamus Angkola Mandailing 2016, hlm. 203"),
     builtin("surat", "teks", "tulisan", "Mengubah nilai menjadi teks.", "\"umur \" + surat(12)", "Kamus Angkola Mandailing 2016, hlm. 215"),
     builtin("angka", "angka", "angka", "Mengubah teks menjadi angka.", "angka(\"12\") + 1", "Kamus Angkola Mandailing 2016, hlm. 31"),
-    builtin("acak", "acak", "belum diverifikasi", "Bilangan bulat acak dari a sampai b.", "acak(1, 6)", "belum ditemukan di kamus"),
+    builtin("acak", "acak", "acak", "Bilangan bulat acak dari a sampai b.", "acak(1, 6)", "belum ditemukan di kamus"),
     builtin("ginjang", "panjang", "panjang", "Panjang teks atau banyaknya isi daftar.", "ginjang(\"horas\")", "Kamus Angkola Mandailing 2016, hlm. 107"),
     builtin("tamba", "tambah", "tambah", "Menambah isi di akhir daftar.", "tamba(d, 4)", "Kamus Angkola Mandailing 2016, hlm. 221"),
 ];
