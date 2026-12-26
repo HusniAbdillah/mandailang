@@ -1,0 +1,22 @@
+# Precedence, short-circuiting, and number display.
+suratkon 1 + 2 * 3 - 4 / 2
+suratkon (1 + 2) * 3 % 5
+suratkon -3 + 1
+suratkon 7 % -3
+suratkon -7 % 3
+suratkon 0.1 + 0.2
+suratkon 10 / 4
+suratkon 5 / 1
+suratkon -0 * 1
+suratkon 1 == "1"
+suratkon 1 != "1"
+suratkon "aek" < "bagas"
+suratkon tutu sanga 1 / 0 == 1
+suratkon gabus dohot 1 / 0 == 1
+suratkon !(1 > 2) dohot tutu
+suratkon gabus sanga tutu dohot gabus
+suratkon "kutip \" garis \\ tab \t."
+suratkon surat(tutu) + surat(1.50)
+suratkon angka(" -3.5 ") + angka(1)
+suratkon ginjang("ᯄᯬᯒᯚ᯲") + ginjang("horas")
+suratkon 1 + "2"

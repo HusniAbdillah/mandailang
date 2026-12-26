@@ -1,0 +1,24 @@
+5
+4
+-2
+1
+-1
+0.30000000000000004
+2.5
+5
+0
+gabus
+tutu
+tutu
+tutu
+gabus
+tutu
+gabus
+kutip " garis \ tab 	.
+tutu1.5
+-2.5
+10
+--- error ---
+Sala [MDL003] baris 22: inda sarupo jenis na
+  Artinya: tanda + tidak bisa dipakai untuk angka dan teks.
+  Saran: Ubah dulu ke teks dengan surat(...), misalnya "umur " + surat(12).
