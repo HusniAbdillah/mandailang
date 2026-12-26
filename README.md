@@ -6,8 +6,6 @@
 
 Bahasa pemrograman dengan kata kunci bahasa Mandailing, untuk pemula sampai developer ahli. Tujuannya mengenalkan bahasa Mandailing lewat ngoding.
 
-Coba langsung di browser: <https://mandailang.github.io/>
-
 *A programming language whose keywords are in Mandailing, a language of North Sumatra, Indonesia. Errors come in Mandailing with an Indonesian translation.*
 
 ```
@@ -64,7 +62,7 @@ npm run wasm
 npm run dev
 ```
 
-`npm run build` menghasilkan situs statis di `web/dist` yang bisa ditaruh di hosting mana pun. Di mesin tanpa Rust, jalankan `scripts/build-site.sh` dari akar repo.
+`npm run build` menghasilkan situs statis di `web/dist` yang bisa ditaruh di hosting mana pun. Cloudflare Pages membangunnya dengan `scripts/build-site.sh`.
 
 ## Dokumentasi
 
