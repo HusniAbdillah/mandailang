@@ -1,0 +1,30 @@
+# title: Tangga Bagas Godang
+# about: Menggambar tujuh atau sembilan anak tangga dengan perulangan bersarang.
+# source: Wikipedia bahasa Mandailing, artikel Bagas Godang: "pitu sanga sambilan anak ni tangga".
+
+karejo ulangi(teks, kali)
+    baen hasil = ""
+    salolot kali > 0
+        hasil = hasil + teks
+        kali = kali - 1
+    sidung
+    mulak hasil
+sidung
+
+karejo tangga(jumlah)
+    anggo jumlah != 7 dohot jumlah != 9
+        suratkon "Bagas Godang bertangga pitu (7) sanga sambilan (9)."
+        mulak gabus
+    sidung
+    baen i = 1
+    salolot i <= jumlah
+        suratkon ulangi("  ", jumlah - i) + ulangi("##", i)
+        i = i + 1
+    sidung
+    mulak tutu
+sidung
+
+anggo tangga(7)
+    suratkon "Pitu anak tangga."
+sidung
+tangga(8)
