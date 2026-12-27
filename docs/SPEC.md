@@ -1,6 +1,6 @@
 # Spesifikasi MandaiLang 0.1
 
-Dokumen ini menetapkan perilaku bahasa. Bila dokumen dan program berbeda, anggap itu bug dan laporkan. Arti dan sumber tiap kata ada di [VOCABULARY.md](VOCABULARY.md); alasan di balik keputusan ada di [DECISIONS.md](DECISIONS.md).
+Dokumen ini menetapkan perilaku bahasa. Bila dokumen dan program berbeda, anggap itu bug dan laporkan. Arti dan sumber tiap kata ada di [VOCABULARY.md](VOCABULARY.md), sedangkan alasan di balik keputusan ada di [DECISIONS.md](DECISIONS.md).
 
 ## Contoh
 
@@ -77,24 +77,24 @@ isi        = ekspresi ":" ekspresi ;
 panggilan  = akhiran argumen ;
 ```
 
-Tiap pernyataan diakhiri baris baru; begitu juga syarat `anggo`, syarat `salolot`, dan kepala `satiop` serta `karejo`. Urutan `OPERATOR` ada di bagian [Operator](#operator).
+Tiap pernyataan diakhiri baris baru. Begitu juga syarat `anggo`, syarat `salolot`, dan kepala `satiop` serta `karejo`. Urutan `OPERATOR` ada di bagian [Operator](#operator).
 
-`anggo inda` berarti "jika tidak". `inda` tidak punya arti lain; negasi hanya `!` dan `!=`. `anggo sala` di dalam `cubo` menangani error; di tempat lain artinya syarat yang selalu salah.
+`anggo inda` berarti "jika tidak". `inda` tidak punya arti lain. Negasi hanya `!` dan `!=`. `anggo sala` di dalam `cubo` menangani error. Di tempat lain artinya syarat yang selalu salah.
 
 ## Nilai
 
 | Jenis | Contoh | Catatan |
 |---|---|---|
 | angka | `12`, `3.5` | bilangan bulat 64-bit yang tepat, atau pecahan 64-bit |
-| big | `big("123456789012345678901")` | bilangan bulat sampai 100.000 angka; lihat [Bilangan besar](#bilangan-besar) |
+| big | `big("123456789012345678901")` | bilangan bulat sampai 100.000 angka, lihat [Bilangan besar](#bilangan-besar) |
 | teks | `"horas"` | Unicode, tidak bisa diubah isinya |
 | benar/salah | `botul`, `sala` | |
-| kosong | `kosong` | tidak ada isinya; hanya sama dengan `kosong` |
+| kosong | `kosong` | tidak ada isinya, dan hanya sama dengan `kosong` |
 | list | `[1, "dua", [3]]` | berurutan, isinya boleh campur |
 | map | `{"aek": 3, "dolok": 5}` | pasangan kunci dan nilai, selalu urut menurut kunci |
-| lugut | `{3, 5}` | himpunan (*set*): tiap isi hanya sekali, selalu urut; yang kosong ditulis `lugut()` |
+| lugut | `{3, 5}` | himpunan (*set*): tiap isi hanya sekali, selalu urut. Yang kosong ditulis `lugut()` |
 | multiset | `multiset([3, 5, 3])` | seperti lugut, tetapi isi yang sama boleh berulang |
-| heap | `heap([5, 3])` | antrean prioritas; yang terkecil keluar lebih dulu |
+| heap | `heap([5, 3])` | antrean prioritas, yang terkecil keluar lebih dulu |
 | bontuk | `Titik(3, 4)` | nilai dengan nama untuk tiap isinya |
 | karejo | `karejo(x): x * 2` | fungsi juga sebuah nilai |
 
@@ -122,23 +122,23 @@ Dari yang paling lemah sampai paling kuat:
 
 | Operator | Berlaku untuk |
 |---|---|
-| `sanga` | benar/salah; berhenti jika sisi kiri `botul` |
-| `dohot` | benar/salah; berhenti jika sisi kiri `sala` |
-| `==` `!=` | semua jenis; jenis berbeda berarti tidak sama; list dan sejenisnya dibandingkan isinya |
+| `sanga` | benar/salah, berhenti jika sisi kiri `botul` |
+| `dohot` | benar/salah, berhenti jika sisi kiri `sala` |
+| `==` `!=` | semua jenis. Jenis berbeda berarti tidak sama, sedangkan list dan sejenisnya dibandingkan isinya |
 | `<` `<=` `>` `>=` | dua angka, dua teks (menurut kode Unicode), dua list, atau dua bontuk yang sama |
-| `\|` | bit atau; gabungan dua lugut |
-| `^` | bit yang berbeda; isi yang hanya ada di salah satu lugut |
-| `&` | bit dan; irisan dua lugut |
+| `\|` | bit atau, gabungan dua lugut |
+| `^` | bit yang berbeda, isi yang hanya ada di salah satu lugut |
+| `&` | bit dan, irisan dua lugut |
 | `<<` `>>` | menggeser bit sejauh 0 sampai 63 |
-| `+` `-` | dua angka; `+` juga menyambung dua teks atau dua list; `-` juga selisih dua lugut |
-| `*` `/` `//` `%` | dua angka; `[0] * 5` mengulang isi list |
-| `-` `!` `~` di depan | angka untuk `-`; benar/salah untuk `!`; bilangan bulat untuk `~` |
+| `+` `-` | dua angka. `+` juga menyambung dua teks atau dua list, dan `-` juga selisih dua lugut |
+| `*` `/` `//` `%` | dua angka. `[0] * 5` mengulang isi list |
+| `-` `!` `~` di depan | angka untuk `-`, benar/salah untuk `!`, bilangan bulat untuk `~` |
 | `**` | pangkat, dihitung dari kanan: `2 ** 3 ** 2` adalah 512 |
 
 - `/` memberi pecahan kalau tidak habis dibagi. `//` membuang pecahannya, dan `%` memberi sisanya dengan tanda angka yang dibagi: `-7 // 2` adalah `-3` dan `-7 % 2` adalah `-1`.
 - `-2 ** 2` adalah `-4`, karena pangkat lebih kuat.
 - Perbandingan tidak bisa dirangkai: tulis `0 < x dohot x < 10`, bukan `0 < x < 10`.
-- Angka dan teks tidak digabung otomatis; pakai `tulisan(...)` atau `\(...)`.
+- Angka dan teks tidak digabung otomatis. Pakai `tulisan(...)` atau `\(...)`.
 
 ## Perintah
 
@@ -146,7 +146,7 @@ Dari yang paling lemah sampai paling kuat:
 - `sapai "..."` menampilkan pertanyaan tanpa pindah baris, lalu menunggu satu baris jawaban. `sapai` tanpa teks langsung menunggu. Hasilnya selalu teks.
 - `anggo` dan `salolot` memerlukan syarat bernilai benar/salah.
 - `satiop x : d` mengulang untuk tiap isi list, huruf teks, kunci map, atau isi lugut, multiset, dan heap. `satiop k, v : m` mengambil kunci dan nilai map sekaligus, dan memecah isi list berupa list.
-- `satiop i : a..b` menghitung dari `a` sampai sebelum `b`; `a..=b` sampai `b`. Rentang yang terbalik tidak diulang sama sekali.
+- `satiop i : a..b` menghitung dari `a` sampai sebelum `b`, dan `a..=b` sampai `b`. Rentang yang terbalik tidak diulang sama sekali.
 - `honti` keluar dari perulangan terdalam, dan `torus` langsung ke putaran berikutnya.
 
 Isi yang ditambahkan ke list selama `satiop` berjalan ikut dikunjungi. Untuk map, lugut, multiset, dan heap, yang dikunjungi adalah isinya saat perulangan dimulai.
@@ -155,11 +155,11 @@ Isi yang ditambahkan ke list selama `satiop` berjalan ikut dikunjungi. Untuk map
 
 - `karejo nama(...)` hanya boleh di luar blok dan bisa dipanggil sebelum baris definisinya. Nama fungsi tidak boleh dibuat dua kali.
 - Fungsi bisa membaca dan mengubah variabel global, tetapi tidak variabel milik pemanggilnya.
-- `mulak nilai` menghentikan fungsi dan mengembalikan nilai; `mulak a, b` mengembalikan list. `mulak` tanpa nilai adalah MDL001.
+- `mulak nilai` menghentikan fungsi dan mengembalikan nilai. `mulak a, b` mengembalikan list. `mulak` tanpa nilai adalah MDL001.
 - Fungsi yang selesai tanpa `mulak` hanya bisa dipanggil sebagai perintah. Memakai hasilnya adalah MDL003.
 - Fungsi buatan sendiri boleh memakai nama fungsi bawaan dan menggantikannya.
 - Nama fungsi tanpa kurung adalah nilai, jadi `susun(d, bahat)` mengurutkan menurut panjangnya.
-- `karejo(x): x * 2` adalah fungsi tanpa nama yang isinya satu ekspresi. Fungsi ini mengingat nilai variabel di sekitarnya saat dibuat; variabel global dibaca saat dipanggil.
+- `karejo(x): x * 2` adalah fungsi tanpa nama yang isinya satu ekspresi. Fungsi ini mengingat nilai variabel di sekitarnya saat dibuat, sedangkan variabel global dibaca saat dipanggil.
 - Nama fungsi dan nama variabel terpisah, jadi keduanya boleh sama. Kalau variabelnya berisi fungsi, variabel itu yang dipanggil.
 - `x.f(a)` sama dengan `f(x, a)`, sehingga pekerjaan bisa dirangkai: `t.trim().sarak()`.
 
@@ -189,10 +189,10 @@ Dua bontuk sama kalau jenis dan semua isinya sama. Urutannya mengikuti isi perta
 
 | Bentuk | Hasil |
 |---|---|
-| `d[i]` | isi di indeks `i`, mulai dari 0; di luar itu MDL006 |
+| `d[i]` | isi di indeks `i`, mulai dari 0. Di luar itu MDL006 |
 | `d[a..b]`, `d[a..=b]` | potongan baru dari `a` sampai sebelum `b`, atau sampai `b` |
 | `d[a..]`, `d[..b]` | potongan sampai akhir, atau dari awal |
-| `d[i] = x` | mengubah isi list; huruf di dalam teks tidak bisa diubah |
+| `d[i] = x` | mengubah isi list. Huruf di dalam teks tidak bisa diubah |
 
 `tamba` dan `buat` di kedua ujung list sama cepatnya, jadi satu list bisa menjadi tumpukan maupun antrean:
 
@@ -260,7 +260,7 @@ tuliskon a > 5, big(5) == 5, gcd(a, 30)
 botul botul 30
 ```
 
-- Hasil hitungan yang melibatkan `big` tetap `big`. Pasangannya boleh `big` lain atau bilangan bulat biasa; dengan pecahan menjadi MDL003.
+- Hasil hitungan yang melibatkan `big` tetap `big`. Pasangannya boleh `big` lain atau bilangan bulat biasa. Dengan pecahan menjadi MDL003.
 - `/` hanya untuk pembagian yang habis. Selain itu pakai `//` dan `%`.
 - Operator bit tidak tersedia. `angko(a)` mengubahnya ke angka biasa, atau MDL007 kalau tidak muat.
 - Angka biasa tidak pernah berubah menjadi `big` dengan sendirinya. Hasil yang tidak muat tetap MDL007, supaya kesalahan hitung cepat terlihat.
@@ -271,9 +271,9 @@ botul botul 30
 
 | Fungsi | Hasil |
 |---|---|
-| `tulisan(x)` | `x` sebagai teks; `tulisan(x, n)` dengan `n` angka di belakang koma |
-| `angko(t)` | teks menjadi angka, atau seluruh isi list; MDL008 jika tidak bisa |
-| `big(x)` | teks atau bilangan bulat menjadi bilangan besar, atau seluruh isi list; MDL008 jika tidak bisa |
+| `tulisan(x)` | `x` sebagai teks. `tulisan(x, n)` dengan `n` angka di belakang koma |
+| `angko(t)` | teks menjadi angka, atau seluruh isi list. MDL008 jika tidak bisa |
+| `big(x)` | teks atau bilangan bulat menjadi bilangan besar, atau seluruh isi list. MDL008 jika tidak bisa |
 | `jenis(x)` | nama jenisnya, misalnya `"angka"` atau `"list"` |
 | `tiru(x)` | salinan sampai ke isi terdalam |
 | `tolak(pesan)` | menghentikan program dengan MDL009 dan pesan itu |
@@ -282,29 +282,29 @@ botul botul 30
 
 | Fungsi | Hasil |
 |---|---|
-| `bahat(x)` | banyaknya huruf atau isi; `bahat(x, k)` berapa kali `k` ada di list, teks, atau multiset |
-| `tamba(d, x)` | menambah di akhir list, atau ke lugut, multiset, dan heap; `tamba(d, i, x)` menyisipkan di indeks `i` |
-| `buat(d)` | mengeluarkan isi terakhir list, atau yang terkecil dari heap; `buat(d, i)` isi di indeks atau kunci `i` |
-| `apus(m, k)` | menghapus dari map atau lugut, atau satu saja dari multiset; `botul` jika tadinya ada |
+| `bahat(x)` | banyaknya huruf atau isi. `bahat(x, k)` menghitung berapa kali `k` ada di list, teks, atau multiset |
+| `tamba(d, x)` | menambah di akhir list, atau ke lugut, multiset, dan heap. `tamba(d, i, x)` menyisipkan di indeks `i` |
+| `buat(d)` | mengeluarkan isi terakhir list, atau yang terkecil dari heap. `buat(d, i)` mengeluarkan isi di indeks atau kunci `i` |
+| `apus(m, k)` | menghapus dari map atau lugut, atau satu saja dari multiset. Hasilnya `botul` jika tadinya ada |
 | `adong(x, k)` | apakah kunci, isi, atau bagian teks itu ada |
 | `isi(x, k, lain)` | `x[k]`, atau `lain` jika tidak ada |
 | `jalaki(x, k)` | indeks pertama di list atau teks, atau -1 |
-| `susun(d)` | mengurutkan list itu sendiri; `susun(d, f)` menurut hasil `f` |
-| `gonti(d, f)` | list baru berisi hasil `f` untuk tiap isi; `gonti(t, lama, baru)` mengganti bagian teks |
+| `susun(d)` | mengurutkan list itu sendiri. `susun(d, f)` mengurutkan menurut hasil `f` |
+| `gonti(d, f)` | list baru berisi hasil `f` untuk tiap isi. `gonti(t, lama, baru)` mengganti bagian teks |
 | `pili(d, f)` | list baru berisi yang membuat `f` bernilai `botul` |
 | `etong(d)` | jumlah semua isi |
-| `menek(d)`, `godang(d)` | isi terkecil dan terbesar; juga `menek(a, b, ...)` |
-| `itoru(s, x)`, `iginjang(s, x)` | di lugut, multiset, dan map: isi terbesar yang tidak lebih dari `x`, dan isi terkecil yang tidak kurang dari `x`, atau `kosong`; di list yang urut: indeksnya |
-| `list(x)`, `map(d)`, `lugut(x)`, `multiset(x)`, `heap(x)` | koleksi baru dari isi `x`; tanpa argumen berarti kosong; `map` memerlukan list pasangan |
+| `menek(d)`, `godang(d)` | isi terkecil dan terbesar, juga `menek(a, b, ...)` |
+| `itoru(s, x)`, `iginjang(s, x)` | di lugut, multiset, dan map: isi terbesar yang tidak lebih dari `x`, dan isi terkecil yang tidak kurang dari `x`, atau `kosong`. Di list yang urut, hasilnya indeks |
+| `list(x)`, `map(d)`, `lugut(x)`, `multiset(x)`, `heap(x)` | koleksi baru dari isi `x`. Tanpa argumen berarti kosong, dan `map` memerlukan list pasangan |
 | `balik(x)` | teks atau list yang dibalik |
-| `next_permutation(d)` | mengubah list itu ke urutan berikutnya; `sala` jika sudah yang terakhir, dan listnya kembali ke urutan pertama |
-| `permutations(x)` | list berisi semua urutan isi `x`, mulai dari yang terkecil; urutan yang sama hanya sekali |
+| `next_permutation(d)` | mengubah list itu ke urutan berikutnya. Hasilnya `sala` jika sudah yang terakhir, dan listnya kembali ke urutan pertama |
+| `permutations(x)` | list berisi semua urutan isi `x`, mulai dari yang terkecil. Urutan yang sama hanya sekali |
 
 ### Teks
 
 | Fungsi | Hasil |
 |---|---|
-| `sarak(t)` | list kata, dipisah di spasi; `sarak(t, p)` dipisah di `p`; `sarak(t, "")` per huruf |
+| `sarak(t)` | list kata, dipisah di spasi. `sarak(t, p)` memisah di `p`, dan `sarak(t, "")` per huruf |
 | `padomu(d, p)` | isi list disambung menjadi teks dengan `p` di antaranya |
 | `upper(t)`, `lower(t)`, `trim(t)` | huruf besar, huruf kecil, tanpa spasi di tepi |
 | `ord(h)`, `chr(n)` | huruf menjadi nomor Unicode, dan sebaliknya |
@@ -315,7 +315,7 @@ botul botul 30
 |---|---|
 | `abs(x)`, `sqrt(x)`, `exp(x)`, `log(x)` | nilai mutlak, akar, pangkat dari *e*, logaritma natural |
 | `hibul(x)`, `floor(x)`, `ceil(x)` | dibulatkan ke yang terdekat, ke bawah, ke atas |
-| `gcd(a, b, ...)`, `lcm(a, b, ...)` | FPB dan KPK bilangan bulat, atau isi satu list; tidak pernah negatif, dan `gcd(0, 0)` adalah 0 |
+| `gcd(a, b, ...)`, `lcm(a, b, ...)` | FPB dan KPK bilangan bulat, atau isi satu list. Hasilnya tidak pernah negatif, dan `gcd(0, 0)` adalah 0 |
 | `sin(x)`, `cos(x)`, `atan2(y, x)` | dalam radian |
 | `parbaeni(a, b)` | bilangan bulat acak dari `a` sampai `b`, keduanya ikut |
 
@@ -326,7 +326,7 @@ botul botul 30
 | `sannari()` | detik sejak 1 Januari 1970 |
 | `ari(s)` | map berisi `tahun`, `bulan`, `tanggal`, `hari`, `jam`, `menit`, `detik` menurut UTC |
 | `json(x)`, `parse_json(t)` | nilai menjadi teks JSON, dan sebaliknya |
-| `baca(nama)`, `simpan(nama, x)` | membaca dan menulis file teks; hanya di `mdl` |
+| `baca(nama)`, `simpan(nama, x)` | membaca dan menulis file teks, hanya di `mdl` |
 | `args()` | list kata setelah nama program di perintah `mdl` |
 
 ## Menangani error
@@ -398,29 +398,29 @@ MDL001 ditemukan sebelum program berjalan. Error lain muncul saat barisnya dijal
 
 | Perintah | Fungsi |
 |---|---|
-| `mdl file.mdlg` | menjalankan program; kata setelahnya menjadi `args()` |
-| `mdl` | mode interaktif; ketik `keluar` untuk berhenti |
+| `mdl file.mdlg` | menjalankan program. Kata setelahnya menjadi `args()` |
+| `mdl` | mode interaktif. Ketik `keluar` untuk berhenti |
 | `mdl uji file.mdlg` | mencocokkan program dengan contoh `file1.in` dan `file1.out`, `file2.in`, dan seterusnya |
 | `mdl cpp file.mdlg` | menampilkan program itu sebagai satu file C++ |
-| `mdl fmt file.mdlg` | merapikan indentasi; isi baris tidak diubah |
+| `mdl fmt file.mdlg` | merapikan indentasi tanpa mengubah isi baris |
 | `mdl poda` | menampilkan Poda Na Lima |
 | `mdl --version` | menampilkan versi |
 
 `mandailang` adalah nama lain untuk `mdl`. Kode keluar: 0 berhasil, 1 error program atau contoh yang tidak cocok, 2 salah pemakaian (termasuk file tidak ada atau bukan UTF-8). Output program masuk ke stdout, error ke stderr. Variabel lingkungan `MANDAILANG_SEED` membuat hasil `parbaeni` sama di setiap jalan.
 
-Di mode interaktif, ekspresi tanpa perintah langsung ditampilkan nilainya. Blok yang belum ditutup menunggu baris berikutnya; dua baris kosong berturut-turut membatalkannya.
+Di mode interaktif, ekspresi tanpa perintah langsung ditampilkan nilainya. Blok yang belum ditutup menunggu baris berikutnya. Dua baris kosong berturut-turut membatalkannya.
 
 ## Ekspor ke C++
 
 `mdl cpp soal.mdlg > soal.cpp` menghasilkan satu file untuk GCC atau Clang dengan C++17. Hasil, urutan hitung, dan pesan errornya sama dengan aslinya. Ukurannya di bawah 64 KB untuk program soal biasa, sesuai batas Codeforces.
 
-`baca`, `simpan`, `ari`, `json`, `parse_json`, dan `args` tidak tersedia di sana; ekspornya berhenti dengan MDL010. `upper` dan `lower` hanya mengenal huruf Latin dasar dan Eropa Barat.
+`baca`, `simpan`, `ari`, `json`, `parse_json`, dan `args` tidak tersedia di sana. Ekspornya berhenti dengan MDL010. `upper` dan `lower` hanya mengenal huruf Latin dasar dan Eropa Barat.
 
 Periksa aturan lombanya dulu: ada lomba yang membatasi kode buatan alat.
 
 ## Aksara
 
-Playground bisa menampilkan program dalam aksara Batak bentuk Mandailing. Ini tampilan saja; program tetap ditulis dengan huruf Latin.
+Playground bisa menampilkan program dalam aksara Batak bentuk Mandailing. Ini tampilan saja. Program tetap ditulis dengan huruf Latin.
 
 | Latin | Aksara | Latin | Aksara | Latin | Aksara |
 |---|---|---|---|---|---|
@@ -432,4 +432,4 @@ Playground bisa menampilkan program dalam aksara Batak bentuk Mandailing. Ini ta
 | sa | ᯚ | ca | ᯚ᯦ | ya | ᯛ |
 | nga | ᯝ | la | ᯞ | nya | ᯠ |
 
-Tanda vokal: *e* ◌ᯩ, *i* ◌ᯪ, *o* ◌ᯬ, *u* ◌ᯮ. Bunyi *-ng* di akhir suku kata ditulis ◌ᯰ, dan ◌᯲ mematikan vokal. Tanda ◌᯦ (*tompi*) membedakan *ka* dari *ha* dan *ca* dari *sa*; sebagian naskah tidak memakainya, termasuk untuk *k* di akhir suku kata. Di sini tanda itu selalu ditulis supaya bacaannya tidak ganda. Bunyi serapan memakai huruf terdekat: *f* dan *v* menjadi *p*, *z* menjadi *j*, *q* menjadi *k*, *x* menjadi *ks*. Angka dan tanda baca tidak diubah.
+Tanda vokal: *e* ◌ᯩ, *i* ◌ᯪ, *o* ◌ᯬ, *u* ◌ᯮ. Bunyi *-ng* di akhir suku kata ditulis ◌ᯰ, dan ◌᯲ mematikan vokal. Tanda ◌᯦ (*tompi*) membedakan *ka* dari *ha* dan *ca* dari *sa*. Sebagian naskah tidak memakainya, termasuk untuk *k* di akhir suku kata. Di sini tanda itu selalu ditulis supaya bacaannya tidak ganda. Bunyi serapan memakai huruf terdekat: *f* dan *v* menjadi *p*, *z* menjadi *j*, *q* menjadi *k*, *x* menjadi *ks*. Angka dan tanda baca tidak diubah.
