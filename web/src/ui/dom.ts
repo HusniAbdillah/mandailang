@@ -29,9 +29,9 @@ export function externalLink(label: string, url: string): HTMLAnchorElement {
   return node;
 }
 
-/** Finds an element that `index.html` is known to contain. */
+/** Finds an element that the page is known to contain. */
 export function byId<T extends HTMLElement>(id: string, type: new () => T): T {
   const node = document.getElementById(id);
-  if (!(node instanceof type)) throw new Error(`index.html has no ${type.name} with id "${id}"`);
+  if (!(node instanceof type)) throw new Error(`This page has no ${type.name} with id "${id}"`);
   return node;
 }
