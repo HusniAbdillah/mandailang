@@ -73,6 +73,8 @@ Tiap pernyataan diakhiri baris baru; begitu juga syarat `anggo`, syarat `salolot
 | benar/salah | `botul`, `sala` | |
 | list | `[1, "dua", [3]]` | isinya boleh campur; dibagi, bukan disalin |
 
+Bilangan bulat tepat sampai 9.007.199.254.740.992. Di atas itu hasilnya dibulatkan, jadi perkalian dua angka besar bisa meleset.
+
 Dua variabel bisa menunjuk list yang sama: setelah `baen b = a`, mengubah `b[0]` juga mengubah `a[0]`.
 
 ## Variabel dan blok
