@@ -14,7 +14,7 @@ fn read(file: &str) -> String {
 #[test]
 fn grammar_knows_every_word() {
     let grammar = read("syntaxes/mandailang.tmLanguage.json");
-    let words = grammar.split(|c: char| !c.is_alphanumeric());
+    let words = grammar.split(|c: char| c != '_' && !c.is_alphanumeric());
     let words: Vec<&str> = words.collect();
     for word in KEYWORDS
         .iter()
