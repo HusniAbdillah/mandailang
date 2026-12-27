@@ -1,8 +1,8 @@
 # title: Siapa satu kelompok
 # about: Menggabungkan pasangan teman menjadi kelompok dengan disjoint set.
 
-baen orang = ["Lokot", "Butet", "Togu", "Taing", "Rina", "Husni"]
-baen teman = [["Lokot", "Butet"], ["Togu", "Taing"], ["Butet", "Taing"], ["Rina", "Husni"]]
+baen orang = ["Lokot", "Butet", "Togu", "Taing", "Rina", "Rahmat"]
+baen teman = [["Lokot", "Butet"], ["Togu", "Taing"], ["Butet", "Taing"], ["Rina", "Rahmat"]]
 
 baen ketua = {}
 ganop nama : orang
