@@ -2,7 +2,7 @@
 
 use std::collections::hash_map::RandomState;
 use std::hash::{BuildHasher, Hasher};
-use std::io::{self, BufRead, Write};
+use std::io::{self, BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 use std::{env, fs};
@@ -26,7 +26,7 @@ pub enum Stop {
 pub fn run_file(file: &str, args: &[&str]) -> CliResult {
     let mut vm = load(file)?;
     vm.world.args = args.iter().map(ToString::to_string).collect();
-    let (mut input, mut output) = (io::stdin().lock(), io::stdout().lock());
+    let (mut input, mut output) = (terminal(), io::stdout().lock());
     match drive(&mut vm, &mut input, &mut output, None) {
         Ok(()) | Err(Stop::OutputClosed) => Ok(()),
         Err(Stop::Program(e)) => Err(Failure::Program(e.to_string())),
@@ -57,20 +57,30 @@ pub fn directory(file: &str) -> PathBuf {
     }
 }
 
+/// Standard input with a buffer large enough for the input of a contest.
+pub fn terminal() -> BufReader<impl Read> {
+    BufReader::with_capacity(1 << 16, io::stdin().lock())
+}
+
 /// Runs the loaded program to its end, serving output and `sapai`.
 pub fn drive(
     vm: &mut Vm,
-    input: &mut impl BufRead,
+    input: &mut BufReader<impl Read>,
     output: &mut impl Write,
     limit: Option<Duration>,
 ) -> Result<(), Stop> {
     let start = Instant::now();
     loop {
         let status = vm.run(BUDGET);
-        output
-            .write_all(vm.take_output().as_bytes())
-            .and_then(|()| output.flush())
-            .map_err(|_| Stop::OutputClosed)?;
+        // Whoever types the next line has to see the output first. If that line
+        // is already here, writing can wait, which makes long inputs fast.
+        let asks = matches!(status, Ok(Status::NeedsInput));
+        if !(asks && input.buffer().contains(&b'\n')) {
+            output
+                .write_all(vm.take_output().as_bytes())
+                .and_then(|()| output.flush())
+                .map_err(|_| Stop::OutputClosed)?;
+        }
         match status.map_err(Stop::Program)? {
             Status::Done => return Ok(()),
             Status::Paused => {}

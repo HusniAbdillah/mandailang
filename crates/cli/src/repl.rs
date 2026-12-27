@@ -7,10 +7,10 @@ use mandailang_core::VERSION;
 use mandailang_core::syntax::{Sources, parse_repl};
 
 use crate::CliResult;
-use crate::runner::{Stop, drive, new_vm, read_line};
+use crate::runner::{Stop, drive, new_vm, read_line, terminal};
 
 pub fn start() -> CliResult {
-    let mut input = io::stdin().lock();
+    let mut input = terminal();
     let interactive = io::stdin().is_terminal();
     let mut vm = new_vm();
     if interactive {

@@ -1,6 +1,7 @@
 //! Checks a program against sample input and output, as contests give them.
 
 use std::fmt::Write;
+use std::io::BufReader;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 use std::{fs, io};
@@ -22,7 +23,12 @@ pub fn check(file: &str, folder: Option<&str>) -> CliResult {
         let mut vm = load(file)?;
         let mut output = Vec::new();
         let start = Instant::now();
-        let result = drive(&mut vm, &mut input.as_bytes(), &mut output, Some(LIMIT));
+        let result = drive(
+            &mut vm,
+            &mut BufReader::new(input.as_bytes()),
+            &mut output,
+            Some(LIMIT),
+        );
         let time = start.elapsed().as_millis();
         let output = String::from_utf8_lossy(&output);
 
