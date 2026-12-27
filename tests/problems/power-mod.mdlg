@@ -1,0 +1,12 @@
+# Pangkat besar dengan sisa bagi.
+baen a, n, m = angko(sarak(sapai))
+baen hasil = 1
+a %= m
+salolot n > 0
+    anggo n % 2 == 1
+        hasil = hasil * a % m
+    sidung
+    a = a * a % m
+    n //= 2
+sidung
+tuliskon hasil

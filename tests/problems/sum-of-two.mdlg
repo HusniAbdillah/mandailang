@@ -1,0 +1,3 @@
+# Jumlah dua angka dalam satu baris.
+baen a, b = angko(sarak(sapai))
+tuliskon a + b

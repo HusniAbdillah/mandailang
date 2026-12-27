@@ -1,0 +1,11 @@
+# FPB dan KPK.
+karejo fpb(a, b)
+    anggo b == 0
+        mulak a
+    sidung
+    mulak fpb(b, a % b)
+sidung
+
+baen a, b = angko(sarak(sapai))
+baen f = fpb(a, b)
+tuliskon padomu([f, a // f * b], " ")

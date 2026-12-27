@@ -1,0 +1,3 @@
+# Luas dan keliling persegi panjang.
+baen p, l = angko(sarak(sapai))
+tuliskon padomu([p * l, 2 * (p + l)], " ")

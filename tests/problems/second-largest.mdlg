@@ -1,0 +1,12 @@
+# Nilai terbesar kedua yang berbeda.
+baen d = angko(sarak(sapai))
+susun(d)
+baen i = bahat(d) - 1
+salolot i >= 0 dohot d[i] == d[bahat(d) - 1]
+    i -= 1
+sidung
+anggo i < 0
+    tuliskon "tidak ada"
+anggo inda
+    tuliskon d[i]
+sidung

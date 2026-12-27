@@ -1,0 +1,17 @@
+# Kegiatan terbanyak yang waktunya tidak bertabrakan.
+baen n = angko(sapai)
+baen kegiatan = []
+ganop i : 0..n
+    baen mulai, akhir = angko(sarak(sapai))
+    tamba(kegiatan, [akhir, mulai])
+sidung
+susun(kegiatan)
+baen bebas = 0
+baen banyak = 0
+ganop k : kegiatan
+    anggo k[1] >= bebas
+        banyak += 1
+        bebas = k[0]
+    sidung
+sidung
+tuliskon banyak

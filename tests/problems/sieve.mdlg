@@ -1,0 +1,16 @@
+# Banyaknya bilangan prima sampai n.
+baen n = angko(sapai)
+baen prima = [botul] * (n + 1)
+baen banyak = 0
+ganop i : 2..=n
+    anggo !prima[i]
+        torus
+    sidung
+    banyak += 1
+    baen j = i * i
+    salolot j <= n
+        prima[j] = sala
+        j += i
+    sidung
+sidung
+tuliskon banyak

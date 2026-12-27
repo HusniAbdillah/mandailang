@@ -1,0 +1,22 @@
+# Cari posisi angka di list yang sudah urut.
+karejo cari(d, x)
+    baen kiri = 0
+    baen kanan = bahat(d) - 1
+    salolot kiri <= kanan
+        baen tengah = (kiri + kanan) // 2
+        anggo d[tengah] == x
+            mulak tengah
+        anggo inda anggo d[tengah] < x
+            kiri = tengah + 1
+        anggo inda
+            kanan = tengah - 1
+        sidung
+    sidung
+    mulak -1
+sidung
+
+baen n = angko(sapai)
+baen d = angko(sarak(sapai))
+ganop x : angko(sarak(sapai))
+    tuliskon cari(d, x)
+sidung

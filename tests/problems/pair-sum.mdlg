@@ -1,0 +1,20 @@
+# Banyaknya pasangan yang jumlahnya t, dengan dua penunjuk.
+baen n, t = angko(sarak(sapai))
+baen d = angko(sarak(sapai))
+susun(d)
+baen kiri = 0
+baen kanan = n - 1
+baen banyak = 0
+salolot kiri < kanan
+    baen jumlah = d[kiri] + d[kanan]
+    anggo jumlah == t
+        banyak += 1
+        kiri += 1
+        kanan -= 1
+    anggo inda anggo jumlah < t
+        kiri += 1
+    anggo inda
+        kanan -= 1
+    sidung
+sidung
+tuliskon banyak

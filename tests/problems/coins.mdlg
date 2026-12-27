@@ -1,0 +1,14 @@
+# Koin paling sedikit untuk sebuah jumlah.
+baen jumlah = angko(sapai)
+baen koin = angko(sarak(sapai))
+baen banyak = 1000000000
+baen dp = [banyak] * (jumlah + 1)
+dp[0] = 0
+ganop i : 1..=jumlah
+    ganop k : koin
+        anggo k <= i
+            dp[i] = menek(dp[i], dp[i - k] + 1)
+        sidung
+    sidung
+sidung
+tuliskon dp[jumlah]

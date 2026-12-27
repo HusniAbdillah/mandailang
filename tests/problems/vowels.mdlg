@@ -1,0 +1,17 @@
+# Banyaknya huruf vokal.
+karejo ada(huruf, teks)
+    ganop h : teks
+        anggo h == huruf
+            mulak botul
+        sidung
+    sidung
+    mulak sala
+sidung
+
+baen n = 0
+ganop huruf : sapai
+    anggo ada(huruf, "aiueo")
+        n += 1
+    sidung
+sidung
+tuliskon n

@@ -1,0 +1,24 @@
+# Apakah kurungnya berpasangan, dengan list sebagai tumpukan.
+karejo berpasangan(t)
+    baen tumpukan = []
+    ganop c : t
+        anggo c == "(" sanga c == "["
+            tamba(tumpukan, c)
+            torus
+        sidung
+        baen akhir = bahat(tumpukan) - 1
+        anggo akhir < 0
+            mulak sala
+        sidung
+        baen pasangan = tumpukan[akhir] + c
+        anggo pasangan != "()" dohot pasangan != "[]"
+            mulak sala
+        sidung
+        tumpukan = tumpukan[..akhir]
+    sidung
+    mulak bahat(tumpukan) == 0
+sidung
+
+ganop t : sarak(sapai)
+    tuliskon berpasangan(t)
+sidung

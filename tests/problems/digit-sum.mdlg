@@ -1,0 +1,6 @@
+# Jumlah angka-angka penyusun sebuah bilangan yang sangat panjang.
+baen total = 0
+ganop huruf : sapai
+    total += angko(huruf)
+sidung
+tuliskon total

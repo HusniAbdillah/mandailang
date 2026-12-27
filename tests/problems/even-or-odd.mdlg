@@ -1,0 +1,10 @@
+# Genap atau ganjil, untuk beberapa angka.
+baen n = angko(sapai)
+ganop i : 0..n
+    baen x = angko(sapai)
+    anggo x % 2 == 0
+        tuliskon "genap"
+    anggo inda
+        tuliskon "ganjil"
+    sidung
+sidung

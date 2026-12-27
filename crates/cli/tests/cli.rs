@@ -48,7 +48,7 @@ fn programs_match_their_expected_output() {
 
 fn check_program(expected: &Path) {
     let name = expected.file_stem().unwrap().to_str().unwrap();
-    let program = ["examples", "tests/programs"]
+    let program = ["examples", "tests/programs", "tests/problems"]
         .iter()
         .map(|d| root().join(d).join(format!("{name}.mdlg")))
         .find(|p| p.exists())

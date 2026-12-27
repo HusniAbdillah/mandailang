@@ -1,0 +1,12 @@
+# Tukar baris dan kolom sebuah tabel.
+baen baris, kolom = angko(sarak(sapai))
+baen hasil = [[0] * baris] * kolom
+ganop i : 0..baris
+    baen d = angko(sarak(sapai))
+    ganop j : 0..kolom
+        hasil[j][i] = d[j]
+    sidung
+sidung
+ganop d : hasil
+    tuliskon padomu(d, " ")
+sidung

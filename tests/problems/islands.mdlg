@@ -1,0 +1,27 @@
+# Banyaknya petak yang terhubung, dengan rekursi.
+baen baris, kolom = angko(sarak(sapai))
+baen peta = []
+ganop i : 0..baris
+    tamba(peta, sarak(sapai, ""))
+sidung
+
+karejo hapus(i, j)
+    anggo i < 0 sanga i >= baris sanga j < 0 sanga j >= kolom
+        mulak 0
+    sidung
+    anggo peta[i][j] != "#"
+        mulak 0
+    sidung
+    peta[i][j] = "."
+    mulak 1 + hapus(i + 1, j) + hapus(i - 1, j) + hapus(i, j + 1) + hapus(i, j - 1)
+sidung
+
+baen banyak = 0
+ganop i : 0..baris
+    ganop j : 0..kolom
+        anggo hapus(i, j) > 0
+            banyak += 1
+        sidung
+    sidung
+sidung
+tuliskon banyak

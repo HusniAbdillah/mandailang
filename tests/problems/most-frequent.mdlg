@@ -1,0 +1,18 @@
+# Angka yang paling sering muncul; pilih yang terkecil jika sama.
+baen d = angko(sarak(sapai))
+susun(d)
+baen terbaik = 0
+baen jawaban = d[0]
+baen berturut = 0
+ganop i : 0..bahat(d)
+    anggo i > 0 dohot d[i] == d[i - 1]
+        berturut += 1
+    anggo inda
+        berturut = 1
+    sidung
+    anggo berturut > terbaik
+        terbaik = berturut
+        jawaban = d[i]
+    sidung
+sidung
+tuliskon padomu([jawaban, terbaik], " ")

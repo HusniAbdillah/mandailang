@@ -1,0 +1,15 @@
+# Faktor prima.
+baen n = angko(sapai)
+baen faktor = []
+baen i = 2
+salolot i * i <= n
+    salolot n % i == 0
+        tamba(faktor, i)
+        n //= i
+    sidung
+    i += 1
+sidung
+anggo n > 1
+    tamba(faktor, n)
+sidung
+tuliskon padomu(faktor, " x ")

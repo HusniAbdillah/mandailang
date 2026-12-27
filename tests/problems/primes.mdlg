@@ -1,0 +1,18 @@
+# Periksa bilangan prima dengan mencoba pembagi.
+karejo prima(n)
+    anggo n < 2
+        mulak sala
+    sidung
+    baen i = 2
+    salolot i * i <= n
+        anggo n % i == 0
+            mulak sala
+        sidung
+        i += 1
+    sidung
+    mulak botul
+sidung
+
+ganop n : angko(sarak(sapai))
+    tuliskon prima(n)
+sidung

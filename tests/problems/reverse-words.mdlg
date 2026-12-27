@@ -1,0 +1,12 @@
+# Balik urutan kata dan huruf.
+karejo balik(d)
+    baen hasil = []
+    ganop i : 1..=bahat(d)
+        tamba(hasil, d[bahat(d) - i])
+    sidung
+    mulak hasil
+sidung
+
+baen kalimat = sapai
+tuliskon padomu(balik(sarak(kalimat)), " ")
+tuliskon padomu(balik(sarak(kalimat, "")))

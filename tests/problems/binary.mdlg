@@ -1,0 +1,8 @@
+# Ubah bilangan ke biner.
+baen n = angko(sapai)
+baen biner = ""
+salolot n > 0
+    biner = tulisan(n % 2) + biner
+    n //= 2
+sidung
+tuliskon biner

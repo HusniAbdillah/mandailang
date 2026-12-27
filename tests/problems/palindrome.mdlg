@@ -1,0 +1,14 @@
+# Apakah kata terbaca sama dari belakang.
+karejo palindrom(t)
+    baen n = bahat(t)
+    ganop i : 0..n // 2
+        anggo t[i] != t[n - 1 - i]
+            mulak sala
+        sidung
+    sidung
+    mulak botul
+sidung
+
+ganop kata : sarak(sapai)
+    tuliskon palindrom(kata)
+sidung

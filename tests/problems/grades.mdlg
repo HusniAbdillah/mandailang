@@ -1,0 +1,12 @@
+# Nilai huruf dari nilai angka.
+ganop nilai : angko(sarak(sapai))
+    anggo nilai >= 85
+        tuliskon "A"
+    anggo inda anggo nilai >= 70
+        tuliskon "B"
+    anggo inda anggo nilai >= 55
+        tuliskon "C"
+    anggo inda
+        tuliskon "D"
+    sidung
+sidung

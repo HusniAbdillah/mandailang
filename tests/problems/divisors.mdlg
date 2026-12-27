@@ -1,0 +1,15 @@
+# Semua pembagi, dari yang terkecil.
+baen n = angko(sapai)
+baen pembagi = []
+baen i = 1
+salolot i * i <= n
+    anggo n % i == 0
+        tamba(pembagi, i)
+        anggo i != n // i
+            tamba(pembagi, n // i)
+        sidung
+    sidung
+    i += 1
+sidung
+susun(pembagi)
+tuliskon padomu(pembagi, " ")

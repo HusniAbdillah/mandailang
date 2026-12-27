@@ -1,4 +1,4 @@
-//! Golden tests over `examples/` and `tests/programs/`.
+//! Golden tests over `examples/`, `tests/programs/`, and `tests/problems/`.
 //!
 //! The CLI and WebAssembly tests check the same expected files, which is how
 //! we know every platform behaves alike. After an intended change, run with
@@ -17,7 +17,7 @@ fn root() -> PathBuf {
 
 fn programs() -> Vec<PathBuf> {
     let mut files = Vec::new();
-    for dir in ["examples", "tests/programs"] {
+    for dir in ["examples", "tests/programs", "tests/problems"] {
         for entry in fs::read_dir(root().join(dir)).unwrap() {
             let path = entry.unwrap().path();
             if path.extension().is_some_and(|e| e == "mdlg") {
@@ -52,7 +52,7 @@ fn programs_match_their_expected_output() {
             assert_eq!(actual, expected, "{name}");
             checked += 1;
         }
-        assert!(checked >= 15, "only {checked} programs found");
+        assert!(checked >= 58, "only {checked} programs found");
     });
 }
 

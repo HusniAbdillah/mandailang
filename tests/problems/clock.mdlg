@@ -1,0 +1,5 @@
+# Ubah detik menjadi jam, menit, dan detik.
+baen detik = angko(sapai)
+baen jam = detik // 3600
+baen menit = detik % 3600 // 60
+tuliskon padomu([jam, menit, detik % 60], ":")

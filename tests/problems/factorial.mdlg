@@ -1,0 +1,7 @@
+# Faktorial, yang terbesar masih muat di 64 bit.
+baen n = angko(sapai)
+baen hasil = 1
+ganop i : 2..=n
+    hasil *= i
+sidung
+tuliskon hasil
