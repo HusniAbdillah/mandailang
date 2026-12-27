@@ -8,8 +8,8 @@
 
 .tabs {
   display: flex;
-  gap: 0.25rem;
-  padding: 0.75rem 0.75rem 0;
+  padding: 0.5rem 0.75rem 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .tabs [role="tab"] {
@@ -17,7 +17,7 @@
   min-height: 2.75rem;
   padding: 0.4rem 0.5rem;
   border: 0;
-  border-radius: var(--control-radius);
+  border-radius: 0;
   background: transparent;
   color: var(--quiet);
   cursor: pointer;
@@ -29,8 +29,8 @@
 }
 
 .tabs [role="tab"][aria-selected="true"] {
-  background: var(--page);
-  color: var(--field);
+  background: linear-gradient(var(--rara), var(--rara)) bottom / 100% 3px no-repeat;
+  color: var(--ink);
   font-weight: 700;
 }
 
@@ -167,7 +167,7 @@
 
 .words dt {
   padding-right: 1.25rem;
-  color: var(--field);
+  color: var(--rara-deep);
   font-family: var(--mono);
   font-weight: 700;
 }

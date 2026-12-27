@@ -3,9 +3,10 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  scroll-margin-top: var(--gutter);
   border-radius: var(--panel-radius);
-  background: var(--field-deep);
-  color: var(--on-field);
+  background: var(--lomlom);
+  color: var(--on-dark);
 }
 
 .toolbar {
@@ -22,25 +23,25 @@
   border: 0;
   border-radius: var(--control-radius);
   background: transparent;
-  color: var(--on-field-quiet);
+  color: var(--on-dark-quiet);
   cursor: pointer;
   transition: background-color 120ms, color 120ms;
 }
 
 .tool:hover {
-  color: var(--on-field);
+  color: var(--on-dark);
 }
 
 .tool[aria-pressed="true"] {
-  background: rgb(255 255 255 / 13%);
-  color: var(--on-field);
+  background: rgb(255 250 243 / 14%);
+  color: var(--on-dark);
   font-weight: 700;
 }
 
 .shortcut {
   margin-left: auto;
   padding-right: 0.75rem;
-  color: var(--on-field-quiet);
+  color: var(--on-dark-quiet);
   font-size: 0.875rem;
 }
 
@@ -49,13 +50,13 @@ kbd {
 }
 
 .run {
-  min-width: 9.5rem;
+  min-width: 10rem;
   min-height: 3.25rem;
   padding: 0.3rem 1.25rem;
   border: 0;
   border-radius: var(--control-radius);
-  background: var(--gold);
-  color: var(--ink);
+  background: var(--rara);
+  color: var(--bontar);
   font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.2;
@@ -64,7 +65,7 @@ kbd {
 }
 
 .run:hover:not(:disabled) {
-  background: var(--gold-bright);
+  background: var(--rara-deep);
 }
 
 .run:active:not(:disabled) {
@@ -80,8 +81,13 @@ kbd {
   cursor: progress;
 }
 
+.run.stop:hover:not(:disabled) {
+  background: var(--page);
+}
+
 .run.stop {
-  background: var(--on-field);
+  background: var(--bontar);
+  color: var(--ink);
 }
 
 .companion {
@@ -106,12 +112,28 @@ kbd {
 .results {
   display: flex;
   flex-direction: column;
-  background: var(--field-deepest);
+  background: var(--lomlom-deep);
+}
+
+.results-bar {
+  display: flex;
+  align-items: center;
+  padding: 0.35rem 0.35rem 0 1.25rem;
+}
+
+.results-bar .tool {
+  white-space: nowrap;
+}
+
+@media (max-width: 30rem) {
+  .results-bar .tool {
+    padding-inline: 0.5rem;
+  }
 }
 
 .results h2 {
-  padding: 0.85rem 1.25rem 0;
-  color: var(--on-field-quiet);
+  margin-right: auto;
+  color: var(--on-dark-quiet);
   font-size: 1rem;
 }
 
@@ -134,7 +156,7 @@ kbd {
 }
 
 .output-note {
-  color: var(--on-field-quiet);
+  color: var(--on-dark-quiet);
 }
 
 .output-error {
@@ -146,7 +168,7 @@ kbd {
 }
 
 .output-error .error-title {
-  color: var(--alarm);
+  color: var(--rara-deep);
   font-weight: 700;
 }
 
@@ -165,16 +187,16 @@ kbd {
   min-width: 0;
   min-height: 2.75rem;
   padding: 0.4rem 0.85rem;
-  border: 2px solid var(--gold);
+  border: 2px solid var(--omas);
   border-radius: var(--control-radius);
-  background: var(--field-deep);
-  color: var(--on-field);
+  background: var(--lomlom);
+  color: var(--on-dark);
   font-family: var(--mono);
 }
 
 .answer .button {
-  border-color: var(--gold);
-  background: var(--gold);
+  border-color: var(--omas);
+  background: var(--omas);
   color: var(--ink);
 }
 

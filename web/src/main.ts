@@ -7,8 +7,10 @@ import wasmUrl from "./engine/mandailang.wasm?url";
 import type { FromWorker } from "./engine/protocol.ts";
 import { Runner } from "./engine/runner.ts";
 import { Engine } from "./engine/wasm.ts";
+import { band, gable } from "./ornament/draw.ts";
 import { renderGallery } from "./panels/gallery.ts";
 import { renderGlossary } from "./panels/glossary.ts";
+import { renderMotifs } from "./panels/motifs.ts";
 import { renderStories } from "./panels/stories.ts";
 import { renderTutorial } from "./panels/tutorial.ts";
 import { loadDraft, saveDraft } from "./share/draft.ts";
@@ -21,6 +23,14 @@ import { setUpTabs } from "./ui/tabs.ts";
 import { toast } from "./ui/toast.ts";
 
 const UPGRADED = "Kata-kata di program ini sudah disesuaikan dengan MandaiLang terbaru.";
+
+function decorate(): void {
+  byId("gable", HTMLElement).append(gable());
+  for (const frieze of document.querySelectorAll("[data-frieze]")) {
+    frieze.append(band("bindu", 20), band("sancangDuri", 40), band("bindu", 20));
+  }
+  renderMotifs(byId("motifs", HTMLElement), byId("dyes", HTMLElement), byId("bolang-sources", HTMLElement));
+}
 
 async function start(): Promise<void> {
   const response = await fetch(wasmUrl);
@@ -182,8 +192,11 @@ async function start(): Promise<void> {
   setUpTabs(byId("tabs", HTMLElement));
   showGloss(true);
   runButton.disabled = false;
+  // Someone who follows a shared link came for the program.
+  if (linked !== undefined) workspace.scrollIntoView({ block: "start" });
 }
 
+decorate();
 start().catch((error: unknown) => {
   console.error(error);
   byId("output", HTMLElement).textContent =

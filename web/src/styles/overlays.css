@@ -31,11 +31,11 @@
 .toast .button {
   border-color: transparent;
   background: transparent;
-  color: var(--gold-bright);
+  color: var(--omas-bright);
 }
 
 .toast .button:hover {
-  border-color: var(--gold-bright);
+  border-color: var(--omas-bright);
 }
 
 .card-dialog {
@@ -49,7 +49,7 @@
 }
 
 .card-dialog::backdrop {
-  background: rgb(6 42 32 / 70%);
+  background: rgb(13 9 8 / 75%);
 }
 
 .card-dialog h2 {

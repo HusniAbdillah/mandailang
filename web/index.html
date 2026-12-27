@@ -19,21 +19,30 @@
     <meta property="og:image" content="https://mandailang.pages.dev/social.png" />
     <meta property="og:locale" content="id_ID" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#eef4ee" />
-    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#17110f" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   </head>
   <body>
-    <header class="top-bar">
-      <img src="./icon.svg" alt="" width="44" height="44" />
-      <div class="brand">
-        <h1>MandaiLang</h1>
-        <p>Belajar ngoding dengan bahasa Mandailing</p>
+    <header class="hero">
+      <div class="top-bar">
+        <img class="logo" src="./logo.svg" alt="MandaiLang" width="224" height="58" />
+        <nav aria-label="Halaman">
+          <a href="#workspace">Tulis program</a>
+          <a href="#bolang">Arti motif</a>
+        </nav>
       </div>
-      <div class="top-actions">
-        <button id="share" type="button" class="button">Salin tautan</button>
-        <button id="card" type="button" class="button">Jadikan gambar</button>
+      <div class="hero-text">
+        <h1>Ngoding dalam bahasa Mandailing</h1>
+        <p>
+          Tulis program pertamamu dengan kata seperti <code>baen</code>, <code>tuliskon</code>, dan <code>sidung</code>.
+          Langsung jalan di peramban, tanpa instalasi dan tanpa akun.
+        </p>
+        <a class="button primary" href="#workspace">Mulai menulis</a>
       </div>
+      <div id="gable" class="hero-gable"></div>
     </header>
+    <div class="frieze" data-frieze></div>
 
     <main>
       <section id="workspace" class="workspace" aria-label="Playground">
@@ -52,7 +61,11 @@
         <div id="code" class="code"></div>
         <pre id="script" class="script" lang="btm-Batk" hidden></pre>
         <div class="results">
-          <h2>Hasil</h2>
+          <div class="results-bar">
+            <h2>Hasil</h2>
+            <button id="share" type="button" class="tool">Salin tautan</button>
+            <button id="card" type="button" class="tool">Jadikan gambar</button>
+          </div>
           <div id="output" class="output" role="log" aria-label="Hasil program" tabindex="0">
             <p class="output-note">Tekan Jalankan untuk melihat hasilnya di sini.</p>
           </div>
@@ -81,8 +94,27 @@
       </section>
     </main>
 
+    <section id="bolang" class="bolang" aria-labelledby="bolang-title">
+      <div class="bolang-intro">
+        <h2 id="bolang-title">Arti motif di halaman ini</h2>
+        <p>
+          Orang Mandailing menyebut motif ini bolang. Bolang umumnya dianyam dari bambu dan dipasang di tutup ari, bagian depan
+          atap Bagas Godang dan Sopo Godang. Warnanya tiga.
+        </p>
+        <ul id="dyes" class="dyes"></ul>
+        <p id="bolang-sources" class="caption"></p>
+      </div>
+      <ul id="motifs" class="motifs"></ul>
+    </section>
+
     <footer class="site-footer">
-      <p>Programmu berjalan di perangkatmu sendiri dan tidak dikirim ke mana pun. MandaiLang <span id="version"></span>, berlisensi MIT.</p>
+      <div class="frieze" data-frieze></div>
+      <p>Programmu berjalan di perangkatmu sendiri dan tidak dikirim ke mana pun.</p>
+      <p>
+        MandaiLang <span id="version"></span>, berlisensi MIT.
+        <a href="https://github.com/mandailang/mandailang" target="_blank" rel="noopener">Kode sumber</a>
+        <a href="https://github.com/mandailang/mandailang/issues" target="_blank" rel="noopener">Laporkan kata yang keliru</a>
+      </p>
     </footer>
 
     <div id="toast" class="toast-region" role="status"></div>
