@@ -50,7 +50,7 @@ impl Value {
             Value::Number(_) => "angka",
             Value::Text(_) => "teks",
             Value::Bool(_) => "benar/salah",
-            Value::List(_) => "daftar",
+            Value::List(_) => "list",
             Value::Nothing => "kosong",
         }
     }

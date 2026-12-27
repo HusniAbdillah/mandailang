@@ -7,5 +7,5 @@ sala
 [[...]]
 --- error ---
 Sala [MDL006] baris 15: inda adong isi i indeks 4
-  Artinya: daftar berisi 4 nilai, tidak ada indeks 4.
+  Artinya: list berisi 4 nilai, tidak ada indeks 4.
   Saran: Indeks mulai dari 0, jadi yang tersedia 0 sampai 3.

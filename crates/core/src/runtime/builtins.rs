@@ -74,7 +74,7 @@ impl Builtin {
                 Value::List(d) => Ok(Value::Number(d.0.borrow().len() as f64)),
                 n => Err(Error::type_mismatch(
                     format!(
-                        "bahat(...) memerlukan teks atau daftar, bukan {}",
+                        "bahat(...) memerlukan teks atau list, bukan {}",
                         n.type_name()
                     ),
                     "Contoh: bahat(\"horas\") atau bahat([1, 2, 3]).",
@@ -85,16 +85,16 @@ impl Builtin {
                     let mut d = d.0.borrow_mut();
                     if d.len() >= MAX_SIZE {
                         return Err(Error::limit(
-                            "isi daftarnya terlalu banyak",
-                            "Periksa perulangan yang terus menambah isi daftar.",
+                            "isi listnya terlalu banyak",
+                            "Periksa perulangan yang terus menambah isi list.",
                         ));
                     }
                     d.push(args[1].clone());
                     Ok(Value::Nothing)
                 }
                 n => Err(Error::type_mismatch(
-                    format!("tamba(...) memerlukan daftar, bukan {}", n.type_name()),
-                    "Contoh: tamba(d, 4), dengan d sebuah daftar.",
+                    format!("tamba(...) memerlukan list, bukan {}", n.type_name()),
+                    "Contoh: tamba(d, 4), dengan d sebuah list.",
                 )),
             },
         }

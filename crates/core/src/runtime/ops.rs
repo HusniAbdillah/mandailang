@@ -56,7 +56,7 @@ fn type_mismatch(op: BinaryOp, a: &Value, b: &Value) -> Error {
                 (Value::Text(_), _) | (_, Value::Text(_)) => {
                     "Ubah dulu ke teks dengan tulisan(...), misalnya \"umur \" + tulisan(12)."
                 }
-                (Value::List(_), _) => "Untuk menambah isi daftar, pakai tamba(daftar, nilai).",
+                (Value::List(_), _) => "Untuk menambah isi list, pakai tamba(list, nilai).",
                 _ => "Tanda + hanya untuk angka dengan angka, atau teks dengan teks.",
             },
         ),
@@ -93,7 +93,7 @@ fn equals(a: &Value, b: &Value, depth: usize) -> Result<bool> {
             }
             if depth >= 200 {
                 return Err(Error::limit(
-                    "daftar yang dibandingkan bersarang terlalu dalam",
+                    "list yang dibandingkan bertingkat terlalu dalam",
                     "Bandingkan isinya satu per satu.",
                 ));
             }
@@ -154,13 +154,13 @@ pub fn missing_value(function: &str) -> Error {
 fn position(index: &Value, len: usize) -> Result<usize> {
     let Value::Number(n) = index else {
         return Err(Error::type_mismatch(
-            format!("indeks daftar harus angka, bukan {}", index.type_name()),
+            format!("indeks list harus angka, bukan {}", index.type_name()),
             "Tulis misalnya d[0] untuk isi pertama.",
         ));
     };
     if *n != n.trunc() {
         return Err(Error::type_mismatch(
-            format!("indeks daftar harus bilangan bulat, bukan {index}"),
+            format!("indeks list harus bilangan bulat, bukan {index}"),
             "Tulis misalnya d[0] untuk isi pertama.",
         ));
     }
@@ -172,8 +172,8 @@ fn position(index: &Value, len: usize) -> Result<usize> {
 
 fn not_a_list(n: &Value) -> Error {
     Error::type_mismatch(
-        format!("tanda [ ] hanya untuk daftar, bukan {}", n.type_name()),
-        "Buat daftar dengan kurung siku, misalnya baen d = [1, 2, 3].",
+        format!("tanda [ ] hanya untuk list, bukan {}", n.type_name()),
+        "Buat list dengan kurung siku, misalnya baen d = [1, 2, 3].",
     )
 }
 

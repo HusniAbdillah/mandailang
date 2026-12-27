@@ -73,6 +73,6 @@ pub const GLOSSARY: [Entry; 18] = [
     builtin("tulisan", "teks", "tulisan", "Mengubah nilai menjadi teks.", "\"umur \" + tulisan(12)", "Kamus Angkola Mandailing 2016, hlm. 233"),
     builtin("angko", "angka", "angka", "Mengubah teks menjadi angka.", "angko(\"12\") + 1", "Wikipedia bahasa Mandailing"),
     builtin("parbaeni", "acak", "acak", "Bilangan bulat acak dari a sampai b.", "parbaeni(1, 6)", "Tinjauan pemilik proyek, 2026"),
-    builtin("bahat", "banyaknya", "banyak", "Banyaknya huruf dalam teks atau isi daftar.", "bahat(\"horas\")", "Kamus Angkola Mandailing 2016, hlm. 46"),
-    builtin("tamba", "tambah", "tambah", "Menambah isi di akhir daftar.", "tamba(d, 4)", "Kamus Angkola Mandailing 2016, hlm. 221"),
+    builtin("bahat", "banyaknya", "banyak", "Banyaknya huruf dalam teks atau isi list.", "bahat(\"horas\")", "Kamus Angkola Mandailing 2016, hlm. 46"),
+    builtin("tamba", "tambah", "tambah", "Menambah isi di akhir list.", "tamba(d, 4)", "Kamus Angkola Mandailing 2016, hlm. 221"),
 ];
