@@ -51,7 +51,7 @@ void write(Str& out, const V& v, std::vector<Object*>& parents) {
         case LIST: open = "[", close = "]"; break;
         case SET:
             if (set_of(v).empty()) {
-                out += "set()";
+                out += "lugut()";
                 return;
             }
             break;

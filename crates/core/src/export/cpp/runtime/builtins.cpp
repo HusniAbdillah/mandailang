@@ -24,7 +24,7 @@ double need_real(const char* name, const V& v, int at) {
 std::vector<V> every(const char* name, const V& v, int at) {
     if (v.kind == LIST) return items_of(v).all();
     if (v.kind == TEXT) return characters(text_of(v).s);
-    if (v.kind != MAP && v.kind != SET && v.kind != MULTISET && v.kind != HEAP) wrong_type(at, name, "list, teks, map, atau set", v, Str(name) + "([3, 1, 2])");
+    if (v.kind != MAP && v.kind != SET && v.kind != MULTISET && v.kind != HEAP) wrong_type(at, name, "list, teks, map, atau lugut", v, Str(name) + "([3, 1, 2])");
     return snapshot(v, false);
 }
 
@@ -168,8 +168,8 @@ V run_remove(V* a, int, int at) {
         m.size--;
         return V(true);
     }
-    if (a[0].kind == LIST) wrong(at, "apus(...) hanya untuk map, set, dan multiset", "Untuk menghapus isi list di indeks i, pakai buat(d, i).");
-    wrong_type(at, "apus", "map, set, atau multiset", a[0], "apus(m, \"kunci\")");
+    if (a[0].kind == LIST) wrong(at, "apus(...) hanya untuk map, lugut, dan multiset", "Untuk menghapus isi list di indeks i, pakai buat(d, i).");
+    wrong_type(at, "apus", "map, lugut, atau multiset", a[0], "apus(m, \"kunci\")");
 }
 Int find_in(const char* name, const V& target, const V& item, int at) {
     if (target.kind == TEXT) {
@@ -261,7 +261,7 @@ V neighbour(const char* name, V* a, bool below, int at) {
     if (a[0].kind == MULTISET) return nearest(multiset_of(a[0]).counts, a[1], below, [](auto& entry) { return entry.first; });
     if (a[0].kind == MAP) return nearest(map_of(a[0]), a[1], below, [](auto& entry) { return entry.first; });
     if (a[0].kind != LIST)
-        wrong(at, Str(name) + "(...) memerlukan set, map, atau list yang urut, bukan " + type_name(a[0]), Str("Contoh: ") + name + "(set([1, 5, 9]), 6).");
+        wrong(at, Str(name) + "(...) memerlukan lugut, map, atau list yang urut, bukan " + type_name(a[0]), Str("Contoh: ") + name + "(lugut([1, 5, 9]), 6).");
     size_t low = 0, high = items_of(a[0]).size();
     bool mixed = false;
     while (low < high) {
@@ -365,7 +365,7 @@ V run_map(V* a, int count, int at) {
 }
 V run_set(V* a, int count, int at) {
     if (!count) return set_from({});
-    std::vector<V> items = every("set", a[0], at);
+    std::vector<V> items = every("lugut", a[0], at);
     return set_with(items.data(), items.size(), at);
 }
 V run_multiset(V* a, int count, int at) {
@@ -382,7 +382,7 @@ V run_heap(V* a, int count, int at) {
 }
 V run_copy(V* a, int, int at) { return copy(a[0], at); }
 V run_reverse(V* a, int, int at) {
-    std::vector<V> items = every("reverse", a[0], at);
+    std::vector<V> items = every("balik", a[0], at);
     std::reverse(items.begin(), items.end());
     return a[0].kind == TEXT ? concat(items.data(), items.size(), at) : list(std::move(items));
 }
@@ -410,7 +410,7 @@ V run_sqrt(V* a, int, int at) {
     if (n < 0) outside("sqrt", a[0], "0 atau lebih", at);
     return finite(std::sqrt(n), at);
 }
-V run_round(V* a, int, int at) { return a[0].kind == INT || a[0].kind == BIG ? a[0] : finite(std::round(need_real("round", a[0], at)), at); }
+V run_round(V* a, int, int at) { return a[0].kind == INT || a[0].kind == BIG ? a[0] : finite(std::round(need_real("hibul", a[0], at)), at); }
 V run_floor(V* a, int, int at) { return a[0].kind == INT || a[0].kind == BIG ? a[0] : finite(std::floor(need_real("floor", a[0], at)), at); }
 V run_ceil(V* a, int, int at) { return a[0].kind == INT || a[0].kind == BIG ? a[0] : finite(std::ceil(need_real("ceil", a[0], at)), at); }
 V run_sin(V* a, int, int at) { return finite(std::sin(need_real("sin", a[0], at)), at); }

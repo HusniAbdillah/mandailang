@@ -41,7 +41,7 @@ void check_key(const V& v, int depth, int at) {
         else
             for (const V& field : record_of(v).fields) check_key(field, depth + 1, at);
     } else if (v.kind > TEXT) {
-        wrong(at, Str(type_name(v)) + " tidak bisa menjadi kunci atau isi set dan heap",
+        wrong(at, Str(type_name(v)) + " tidak bisa menjadi kunci atau isi lugut dan heap",
               "Pakai angka, teks, atau list yang berisi angka dan teks.");
     }
 }

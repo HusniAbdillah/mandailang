@@ -130,7 +130,7 @@ V multiply_big(const V& a, const V& b, int at) {
 V calculate_with_big(int op, const V& a, const V& b, int at) {
     if (is_comparison(Op(op))) return V(accepts(Op(op), compare_big_values(a, b)));
     if (a.kind == FLOAT || b.kind == FLOAT)
-        wrong(at, Str("tanda ") + SYMBOLS[op] + " untuk big memerlukan bilangan bulat", "Bulatkan dulu dengan round(...), atau pakai // 1.");
+        wrong(at, Str("tanda ") + SYMBOLS[op] + " untuk big memerlukan bilangan bulat", "Bulatkan dulu dengan hibul(...), atau pakai // 1.");
     V u = big_value(a), v = big_value(b);
     const Big &x = big_of(u), &y = big_of(v);
     switch (op) {
@@ -163,7 +163,7 @@ V calculate_with_big(int op, const V& a, const V& b, int at) {
 }
 V to_big(const V& v, int at) {
     if (v.kind == BIG || v.kind == INT) return big_value(v);
-    if (v.kind == FLOAT) wrong(at, "big(...) memerlukan bilangan bulat, bukan " + show(v), "Bulatkan dulu dengan round(...), atau pakai // 1.");
+    if (v.kind == FLOAT) wrong(at, "big(...) memerlukan bilangan bulat, bukan " + show(v), "Bulatkan dulu dengan hibul(...), atau pakai // 1.");
     if (v.kind != TEXT) wrong_type(at, "big", "teks atau bilangan bulat", v, "big(\"123456789012345678901234567890\")");
     Str s = trimmed(text_of(v).s);
     bool negative = s[0] == '-';

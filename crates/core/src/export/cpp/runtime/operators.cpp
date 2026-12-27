@@ -106,7 +106,7 @@ bool arithmetic(Op op, const V& a, const V& b, V& out) {
     if (!is_number(a) || !is_number(b)) mismatch(op, a, b, at);
     bool both = a.kind == INT && b.kind == INT;
     if (op >= BitAnd) {
-        if (!both) wrong(at, Str("tanda ") + SYMBOLS[op] + " hanya untuk bilangan bulat", "Bulatkan dulu dengan round(...), atau pakai // 1.");
+        if (!both) wrong(at, Str("tanda ") + SYMBOLS[op] + " hanya untuk bilangan bulat", "Bulatkan dulu dengan hibul(...), atau pakai // 1.");
         if (b.i < 0 || b.i > 63) wrong(at, "bit tidak bisa digeser sejauh " + show(b), "Geser sejauh 0 sampai 63.");
         too_large(at);
     }

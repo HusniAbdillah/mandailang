@@ -234,7 +234,7 @@ V function(const Shape& shape) {
 
 const char* type_name(const V& v) {
     static const char* const names[] = {"", "tanpa nilai", "kosong", "benar/salah", "angka", "angka", "big", "teks",
-                                        "list", "map", "set", "multiset", "heap", "bontuk", "karejo"};
+                                        "list", "map", "lugut", "multiset", "heap", "bontuk", "karejo"};
     return names[v.kind];
 }
 

@@ -134,7 +134,7 @@ struct Walk {
     Walk(V v, bool pairs, int line) : source(std::move(v)) {
         if (source.kind == MAP || source.kind == SET || source.kind == MULTISET || source.kind == HEAP) source = list(snapshot(source, pairs));
         else if (source.kind != LIST && source.kind != TEXT)
-            wrong(line, Str("ganop memerlukan list, teks, map, set, atau rentang, bukan ") + type_name(source),
+            wrong(line, Str("ganop memerlukan list, teks, map, lugut, atau rentang, bukan ") + type_name(source),
                   "Untuk menghitung dari 0 sampai sebelum n, tulis ganop i : 0..n.");
     }
     bool next() {
