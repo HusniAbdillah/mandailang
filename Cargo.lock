@@ -4,18 +4,18 @@ version = 4
 
 [[package]]
 name = "mandailang-cli"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "mandailang-core",
 ]
 
 [[package]]
 name = "mandailang-core"
-version = "0.1.0"
+version = "1.0.0"
 
 [[package]]
 name = "mandailang-wasm"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "mandailang-core",
 ]

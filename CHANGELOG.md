@@ -1,10 +1,10 @@
 # Catatan perubahan
 
-Perubahan penting di tiap versi MandaiLang. Formatnya mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan nomor versinya mengikuti [Semantic Versioning](https://semver.org/lang/id/). Selama masih 0.x, kata kunci dan aturan bahasa bisa berubah di versi minor.
+Perubahan penting di tiap versi MandaiLang. Formatnya mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan nomor versinya mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
-## 0.1.0 (belum dirilis)
+## 1.0.0 (2026-12-28)
 
-Versi pertama.
+Rilis pertama.
 
 ### Bahasa
 
