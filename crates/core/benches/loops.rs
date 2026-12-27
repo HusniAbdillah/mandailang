@@ -12,19 +12,19 @@ const ROUNDS: usize = 7;
 const PROGRAMS: [(&str, &str); 4] = [
     (
         "global loop",
-        "baen i = 0\nbaen total = 0\nsalolot i < 1000000\ntotal = total + i % 7\ni = i + 1\nsidung\nsuratkon total",
+        "baen i = 0\nbaen total = 0\nsalolot i < 1000000\ntotal = total + i % 7\ni = i + 1\nsidung\ntuliskon total",
     ),
     (
         "nested loop in a function",
-        "karejo f(n)\nbaen total = 0\nbaen i = 0\nsalolot i < n\nbaen j = 0\nsalolot j < n\ntotal = total + i * j\nj = j + 1\nsidung\ni = i + 1\nsidung\nmulak total\nsidung\nsuratkon f(1000)",
+        "karejo f(n)\nbaen total = 0\nbaen i = 0\nsalolot i < n\nbaen j = 0\nsalolot j < n\ntotal = total + i * j\nj = j + 1\nsidung\ni = i + 1\nsidung\nmulak total\nsidung\ntuliskon f(1000)",
     ),
     (
         "loop with branches",
-        "karejo f(n)\nbaen i = 0\nbaen c = 0\nsalolot i < n\nanggo i % 3 == 0 sanga i % 5 == 0\nc = c + 1\nanggo inda\nc = c - 1\nsidung\ni = i + 1\nsidung\nmulak c\nsidung\nsuratkon f(1000000)",
+        "karejo f(n)\nbaen i = 0\nbaen c = 0\nsalolot i < n\nanggo i % 3 == 0 sanga i % 5 == 0\nc = c + 1\nanggo inda\nc = c - 1\nsidung\ni = i + 1\nsidung\nmulak c\nsidung\ntuliskon f(1000000)",
     ),
     (
         "recursive calls",
-        "karejo fib(n)\nanggo n < 2\nmulak n\nsidung\nmulak fib(n - 1) + fib(n - 2)\nsidung\nsuratkon fib(24)",
+        "karejo fib(n)\nanggo n < 2\nmulak n\nsidung\nmulak fib(n - 1) + fib(n - 2)\nsidung\ntuliskon fib(24)",
     ),
 ];
 
