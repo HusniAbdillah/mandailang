@@ -35,6 +35,20 @@ Skala keyakinan: **tinggi** = tercatat di kamus dengan arti yang sama; **sedang*
 | atau | manang | **`sanga`** | atau | lihat di bawah | tinggi |
 | akhir blok | sidung | `sidung` | selesai | KAM 203 *sidung* "selesai"; WIKI 155 | tinggi |
 
+### Kata kunci versi 0.2 sampai 0.5
+
+Kata di tabel ini dipilih dari sumber tertulis dan **menunggu keputusan pemilik proyek**.
+
+| Konsep | Terpilih | Arti | Sumber | Keyakinan |
+|---|---|---|---|---|
+| ulangi untuk tiap isi | `ganop` | tiap, setiap | KAM 105 *ganop* "1 tiap; setiap" | tinggi |
+| keluar dari perulangan | `honti` | berhenti | BRIN 111 (`Mdl honti`) "Ulang honti marsapa". TPP memilih *so* untuk tombol Henti, jadi *so* bisa menjadi pilihan lain | tinggi |
+| ke putaran berikutnya | `torus` | terus | BRIN 279 (`Mdl torus`); KAM 164 "torus maridi au" | tinggi |
+| jenis nilai buatan sendiri | `bontuk` | bentuk | KAM 69; BRIN 46 | tinggi |
+| menangani error | `cubo` | coba | KAM 84 *cubo* "coba" | tinggi |
+| memakai file lain | `pake` | pakai | KAM 175 *pake* "pakai" | tinggi |
+| tidak ada isinya | `kosong` | kosong | BRIN 142 (`Mdl kosong`) "Tong kosong" | tinggi |
+
 ### Mengapa `manang` diganti `sanga`
 
 PRD meminta agar Mandailing tidak disamakan dengan Batak Toba tanpa bukti. Buktinya justru menunjuk ke arah sebaliknya:
@@ -56,11 +70,40 @@ Yang perlu ditanyakan ke penutur: BRIN 36 menulis `Mdl pala` untuk "atau", tetap
 | banyaknya isi | panjang | **`bahat`** | banyak | TPP; KAM 46 *bahat* "banyak"; BRIN 47 "sajia bahat" = berapa banyak; WIKI 348 | tinggi |
 | tambah ke list | tambah | **`tamba`** | tambah | KAM 221 *tamba* "tambah" | tinggi |
 
+### Fungsi bawaan versi 0.2 sampai 0.5
+
+Juga **menunggu keputusan pemilik proyek**.
+
+| Konsep | Terpilih | Arti | Sumber | Keyakinan |
+|---|---|---|---|---|
+| urutkan | `susun` | susun, atur | KAM 216 | tinggi |
+| terkecil | `menek` | kecil | KAM 157; BRIN 135 | sedang: "kecil" dipakai sebagai "terkecil" |
+| terbesar | `godang` | besar | KAM 108; BRIN 52 | sedang: "besar" dipakai sebagai "terbesar" |
+| pecah teks | `sarak` | pisah | KAM 197 | tinggi |
+| gabung menjadi teks | `padomu` | satukan | KAM 95 | tinggi |
+| keluarkan isi | `buat` | ambil | KAM 73. Bukan "buat" bahasa Indonesia, yang di sini `baen` | tinggi |
+| hapus | `apus` | hapus | KAM 36 (`Mdl`) | tinggi |
+| apakah ada | `adong` | ada | KAM 7; BRIN 30 | tinggi |
+| isi | `isi` | isi | KAM 129 | tinggi |
+| cari | `jalaki` | cari | KAM 132 | tinggi |
+| ganti | `gonti` | ganti | KAM 110 | tinggi |
+| saring | `pili` | pilih | KAM 179 | tinggi |
+| jumlahkan | `etong` | hitung | KAM 100 | sedang: "hitung" dipakai sebagai "jumlahkan" |
+| terbesar di bawah nilai | `itoru` | di bawah | BRIN 44 | tinggi |
+| terkecil di atas nilai | `iginjang` | di atas | BRIN 36; KAM 107 *ginjang* "atas" | tinggi |
+| jenis nilai | `jenis` | jenis | WIKI 80 (serapan) | sedang |
+| gagal dengan pesan | `tolak` | tolak | BRIN 282 (`Mdl tolak`) | tinggi |
+| baca file | `baca` | baca | BRIN 38 (`Mdl baca`) | tinggi |
+| tulis file | `simpan` | simpan | BRIN 260 (`Mdl simpan`) | tinggi |
+| waktu sekarang | `sannari` | sekarang | KAM 197 | tinggi |
+
+Istilah yang dipakai programmer di mana pun tidak diterjemahkan, supaya pengetahuannya terbawa ke bahasa lain: `list`, `map`, `set`, `heap`, `copy`, `reverse`, `upper`, `lower`, `trim`, `ord`, `chr`, `abs`, `sqrt`, `round`, `floor`, `ceil`, `sin`, `cos`, `atan2`, `log`, `exp`, `date`, `json`, `parse_json`, dan `args`.
+
 Semua nama lama (`manang`, `suratkon`, `tutu`, `gabus`, `teks`, `surat`, `angka`, `acak`, `panjang`, `ginjang`, `tambah`) tetap dikenali pesan error, yang lalu menyarankan kata barunya. Link program yang dibagikan sebelum kosakata berubah jadi mudah diperbaiki.
 
 ## Pesan error
 
-Setiap kalimat disusun dari kata yang tercatat di sumber. Susunannya buatan pelaksana dan sudah diterima dalam TPP, dengan dua koreksi: *tulisan* menggantikan *surat* dan *angko* menggantikan *angka*.
+MDL009 menampilkan pesan yang ditulis pemrogram di `tolak(...)`, jadi tidak punya kalimat sendiri. Setiap kalimat disusun dari kata yang tercatat di sumber. Susunannya buatan pelaksana dan sudah diterima dalam TPP, dengan dua koreksi: *tulisan* menggantikan *surat* dan *angko* menggantikan *angka*.
 
 | Kode | Kalimat Mandailing | Arti | Dasar kata |
 |---|---|---|---|
@@ -72,9 +115,12 @@ Setiap kalimat disusun dari kata yang tercatat di sumber. Susunannya buatan pela
 | MDL004 | inda bisa mambagi tu nol | tidak bisa membagi dengan nol | BRIN 54 *inda bisa*; *mambagi* WIKI 6, *nol* WIKI 4 (serapan) |
 | MDL005 | inda sarupo etongan ni isi na | hitungan isinya tidak sama | KAM 100 *etongan* "hitungan"; KAM 129 *isi* |
 | MDL006 | inda adong isi i indeks 5 | tidak ada isi di indeks 5 | *indeks* WIKI 32 (serapan) |
+| MDL006 | inda adong isi na | tidak ada isinya (list kosong) | BRIN 30 *adong*; KAM 129 *isi* |
 | MDL007 | madung malewati batas | sudah melewati batas | KAM *madung* "sudah"; BRIN 122 *malewati*, 43 *batas* |
 | MDL008 | inda bisa manjadi angko | tidak bisa menjadi angka | BRIN 54; *manjadi* WIKI 1.398; TPP |
 | MDL008 | inda adong isi na | tidak ada isinya (input habis) | BRIN 30 *adong*; KAM 129 *isi* |
+| MDL010 | inda bisa mambuka "x" | tidak bisa membuka "x" | BRIN 54 *inda bisa*; KAM 192 "ise mambuka pintu on"; menunggu keputusan |
+| MDL010 | inda bisa di son | tidak bisa di sini | KAM 208 "ambil kayu bakar: di son mada"; BRIN 261 *son*; menunggu keputusan |
 
 ## Antarmuka web
 
@@ -114,6 +160,8 @@ Label utama memakai bahasa Indonesia agar pemula tidak tersesat; padanan Mandail
 | lasiak | cabai | BRIN 61 (`Mdl lasiak`) |
 | bahat | banyak | KAM 46; BRIN 41 |
 | dongan, ari | teman, hari | KAM 95, 37 |
+| dolok | gunung, bukit | KAM 94 |
+| milas, ngali | panas, dingin | KAM 158, 163; BRIN 80 |
 
 PRD menulis "Ise goarmu? "; bentuk itu dipertahankan. KAM menyisipkan partikel penegas *de* ("ise de goarmu").
 
