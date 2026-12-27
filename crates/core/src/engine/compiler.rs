@@ -3,36 +3,42 @@
 
 use std::rc::Rc;
 
-use super::bytecode::{Entry, Image, Op, SliceEnd};
+use super::bytecode::{Definition, Entry, FunctionSlot, Image, Op, SliceEnd};
 use crate::runtime::{Builtin, Value};
 use crate::syntax::{
-    BinaryOp, Expr, ExprKind, LogicalOp, Range, Sequence, Stmt, StmtKind, declared_names,
+    BinaryOp, Expr, ExprKind, Function, LogicalOp, Range, Sequence, Stmt, StmtKind, declared_names,
 };
 
 /// Appends `program` to `image` and returns the address where it starts.
 pub fn compile(program: &[Stmt], image: &mut Image) -> u32 {
-    let functions: Vec<_> = program
-        .iter()
-        .filter_map(|s| match &s.kind {
-            StmtKind::Function(f) => Some(f),
-            _ => None,
-        })
-        .collect();
-
     // Register every function first so calls may precede definitions.
-    for f in &functions {
-        let slot = image.function(&f.name) as usize;
-        image.functions[slot].entry = Some(Entry {
-            address: 0,
-            params: f.params.len() as u32,
-        });
+    let mut functions = Vec::new();
+    for stmt in program {
+        match &stmt.kind {
+            StmtKind::Function(f) => {
+                let slot = image.function(&f.name) as usize;
+                image.functions[slot].definition = Some(Definition::Code(Entry {
+                    address: 0,
+                    params: f.params.len() as u32,
+                }));
+                functions.push((slot, f));
+            }
+            StmtKind::Shape(shape) => {
+                let slot = image.function(&shape.name) as usize;
+                image.functions[slot].definition = Some(Definition::Shape(shape.clone()));
+            }
+            StmtKind::Let(name, _) => {
+                image.variables.insert(name.clone());
+            }
+            StmtKind::LetMany(names, _) => image.variables.extend(names.iter().cloned()),
+            _ => {}
+        }
     }
     declared_names(program, &mut image.declared);
 
-    for f in &functions {
+    for (slot, f) in functions {
         let address = image.code.len() as u32;
-        let slot = image.function(&f.name) as usize;
-        if let Some(entry) = &mut image.functions[slot].entry {
+        if let Some(Definition::Code(entry)) = &mut image.functions[slot].definition {
             entry.address = address;
         }
         let mut compiler = Compiler::new(image, f.params.clone(), 1);
@@ -54,6 +60,8 @@ struct Loop {
     start: u32,
     /// How many locals stay alive between rounds.
     locals: usize,
+    /// How many `cubo` are around it.
+    tries: u32,
     /// Jumps that leave the loop, still without a target.
     exits: Vec<usize>,
 }
@@ -67,6 +75,8 @@ struct Compiler<'a> {
     /// 0 at the top level, where `baen` creates globals.
     depth: usize,
     loops: Vec<Loop>,
+    /// How many `cubo` are around the current statement.
+    tries: u32,
 }
 
 impl<'a> Compiler<'a> {
@@ -77,6 +87,7 @@ impl<'a> Compiler<'a> {
             block_start: 0,
             depth,
             loops: Vec::new(),
+            tries: 0,
         }
     }
 
@@ -102,7 +113,9 @@ impl<'a> Compiler<'a> {
             | Op::AndThen(t)
             | Op::OrElse(t)
             | Op::NextInRange(_, t)
-            | Op::NextItem(_, t) => *t = here,
+            | Op::NextItem(_, t)
+            | Op::NextPair(_, t)
+            | Op::Try(t) => *t = here,
             op => unreachable!("cannot patch {op:?}"),
         }
     }
@@ -126,13 +139,13 @@ impl<'a> Compiler<'a> {
     }
 
     fn block(&mut self, stmts: &[Stmt], line: u32) {
-        self.block_with(None, stmts, line);
+        self.block_with(&[], stmts, line);
     }
 
-    /// `first` names a value that is on the stack when the block begins.
-    fn block_with(&mut self, first: Option<&Rc<str>>, stmts: &[Stmt], line: u32) {
+    /// `first` names the values that are on the stack when the block begins.
+    fn block_with(&mut self, first: &[Rc<str>], stmts: &[Stmt], line: u32) {
         let outer = std::mem::replace(&mut self.block_start, self.locals.len());
-        self.locals.extend(first.cloned());
+        self.locals.extend_from_slice(first);
         self.depth += 1;
         self.stmts(stmts);
         self.depth -= 1;
@@ -183,6 +196,24 @@ impl<'a> Compiler<'a> {
                 self.expr(value);
                 self.emit(op.map_or(Op::SetIndex, Op::UpdateIndex), line);
             }
+            StmtKind::AssignField {
+                target,
+                name,
+                op,
+                value,
+            } => {
+                self.expr(target);
+                self.expr(value);
+                let name = self.image.name(name);
+                self.emit(
+                    match op {
+                        Some(op) => Op::UpdateField(*op, name),
+                        None => Op::SetField(name),
+                    },
+                    line,
+                );
+            }
+            StmtKind::Block(stmts) => self.block(stmts, line),
             StmtKind::Print(value) => {
                 self.expr(value);
                 self.emit(Op::Print, line);
@@ -214,10 +245,10 @@ impl<'a> Compiler<'a> {
                 self.end_loop();
             }
             StmtKind::For {
-                name,
+                names,
                 sequence,
                 body,
-            } => self.for_loop(name, sequence, body, line),
+            } => self.for_loop(names, sequence, body, line),
             StmtKind::Break => {
                 self.drop_loop_locals(line);
                 let exit = self.emit(Op::Jump(0), line);
@@ -228,10 +259,31 @@ impl<'a> Compiler<'a> {
                 let start = self.current_loop().start;
                 self.emit(Op::Loop(start), line);
             }
+            StmtKind::Try {
+                body,
+                error,
+                rescue,
+            } => {
+                let handler = self.emit(Op::Try(0), line);
+                self.tries += 1;
+                self.block(body, line);
+                self.tries -= 1;
+                self.emit(Op::EndTry(1), line);
+                let done = self.emit(Op::Jump(0), line);
+                self.patch(handler);
+                self.block_with(std::slice::from_ref(error), rescue, line);
+                self.patch(done);
+            }
             // Compiled up front by `compile`.
-            StmtKind::Function(_) => {}
+            StmtKind::Function(_) | StmtKind::Shape(_) => {}
+            StmtKind::Use(_) => unreachable!("the linker replaces these"),
             StmtKind::Return(value) => {
                 self.expr(value);
+                self.end_tries(self.tries, line);
+                self.emit(Op::Return, line);
+            }
+            StmtKind::Yield(value) => {
+                self.expr_or_call(value);
                 self.emit(Op::Return, line);
             }
             StmtKind::Call(call) => {
@@ -239,13 +291,24 @@ impl<'a> Compiler<'a> {
                 self.emit(Op::Pop(1), line);
             }
             StmtKind::Show(value) => {
-                if matches!(value.kind, ExprKind::Call(..)) {
-                    self.call(value);
-                } else {
-                    self.expr(value);
-                }
+                self.expr_or_call(value);
                 self.emit(Op::Show, line);
             }
+        }
+    }
+
+    /// Emits an expression. If it is a call, it need not return a value.
+    fn expr_or_call(&mut self, expr: &Expr) {
+        if expr.callee().is_some() {
+            self.call(expr);
+        } else {
+            self.expr(expr);
+        }
+    }
+
+    fn end_tries(&mut self, count: u32, line: u32) {
+        if count > 0 {
+            self.emit(Op::EndTry(count), line);
         }
     }
 
@@ -281,6 +344,20 @@ impl<'a> Compiler<'a> {
             }
             return;
         }
+        // The values can stay where they are computed if every name is new.
+        if let ExprKind::List(items) = &value.kind
+            && items.len() == names.len()
+            && names.iter().all(|n| self.local_in_block(n).is_none())
+        {
+            let first = self.locals.len();
+            for item in items {
+                self.expr(item);
+                self.locals.push("".into());
+            }
+            self.locals.truncate(first);
+            self.locals.extend_from_slice(names);
+            return;
+        }
         // Reserve room below the value for the names that are new. They stay
         // unnamed until the value, which may use outer variables, is computed.
         let mut reserved = Vec::new();
@@ -303,7 +380,7 @@ impl<'a> Compiler<'a> {
 
     /// The loop keeps two unnamed locals: its state, as described at
     /// [`Op::NextInRange`] and [`Op::NextItem`].
-    fn for_loop(&mut self, name: &Rc<str>, sequence: &Sequence, body: &[Stmt], line: u32) {
+    fn for_loop(&mut self, names: &[Rc<str>], sequence: &Sequence, body: &[Stmt], line: u32) {
         let state = self.locals.len() as u32;
         let next = match sequence {
             Sequence::Range(Range {
@@ -320,13 +397,20 @@ impl<'a> Compiler<'a> {
                 self.expr(items);
                 let c = self.constant(Value::Int(0));
                 self.emit(Op::Const(c), line);
-                Op::NextItem(state, 0)
+                if names.len() > 1 {
+                    Op::NextPair(state, 0)
+                } else {
+                    Op::NextItem(state, 0)
+                }
             }
         };
         self.locals.extend(["".into(), "".into()]);
         let start = self.begin_loop();
         let exit = self.emit(next, line);
-        self.block_with(Some(name), body, line);
+        if names.len() > 1 {
+            self.emit(Op::Unpack(names.len() as u32), line);
+        }
+        self.block_with(names, body, line);
         self.emit(Op::Loop(start), line);
         self.patch(exit);
         self.end_loop();
@@ -339,6 +423,7 @@ impl<'a> Compiler<'a> {
         self.loops.push(Loop {
             start,
             locals: self.locals.len(),
+            tries: self.tries,
             exits: Vec::new(),
         });
         start
@@ -360,6 +445,8 @@ impl<'a> Compiler<'a> {
     /// Drops what this round created. The compiler still counts those locals,
     /// since the code after a jump is compiled as if there were none.
     fn drop_loop_locals(&mut self, line: u32) {
+        let tries = self.tries - self.current_loop().tries;
+        self.end_tries(tries, line);
         let created = self.locals.len() - self.current_loop().locals;
         if created > 0 {
             self.emit(Op::Pop(created as u32), line);
@@ -421,21 +508,93 @@ impl<'a> Compiler<'a> {
 
     /// Emits a call without requiring that it returns a value.
     fn call(&mut self, call: &Expr) {
-        let ExprKind::Call(name, args) = &call.kind else {
-            unreachable!("the parser only builds call statements from calls");
+        let line = call.line;
+        let (name, args) = match &call.kind {
+            ExprKind::Call(name, args) => (name, args),
+            ExprKind::CallValue(callee, args) => {
+                self.expr(callee);
+                self.exprs(args);
+                self.emit(Op::CallValue(args.len() as u8), line);
+                return;
+            }
+            _ => unreachable!("the parser only builds call statements from calls"),
         };
-        for a in args {
-            self.expr(a);
-        }
         let count = args.len() as u8;
-        let op = match Builtin::from_name(name) {
-            Some(b) if !self.image.has_function(name) => Op::CallBuiltin(b, count),
-            _ => Op::Call {
-                function: self.image.function(name),
+        // Only the prelude has no lines.
+        if line == 0
+            && let Some(builtin) = Builtin::internal(name)
+        {
+            self.exprs(args);
+            self.emit(Op::CallBuiltin(builtin, count), line);
+            return;
+        }
+        let defined = self.image.defined(name).map(|(slot, _)| slot);
+        let builtin = Builtin::from_name(name);
+        let is_variable = self.local(name).is_some() || self.image.variables.contains(name);
+        if is_variable || defined.is_none() && builtin.is_none() {
+            let load = match self.local(name) {
+                Some(slot) => Op::LoadLocal(slot),
+                None => Op::LoadCallee(self.image.global(name)),
+            };
+            self.emit(load, line);
+            self.exprs(args);
+            let function = self.image.function(name);
+            self.emit(
+                Op::CallNamed {
+                    function,
+                    args: count,
+                },
+                line,
+            );
+            return;
+        }
+        self.exprs(args);
+        let function = defined.or_else(|| internal(builtin?, args.len()));
+        let op = match (function, builtin) {
+            (Some(function), _) => Op::Call {
+                function,
                 args: count,
             },
+            (None, builtin) => Op::CallBuiltin(builtin.expect("one of them exists"), count),
         };
-        self.emit(op, call.line);
+        self.emit(op, line);
+    }
+
+    fn exprs(&mut self, exprs: &[Expr]) {
+        for e in exprs {
+            self.expr(e);
+        }
+    }
+
+    /// Emits the code of an unnamed function, a jump over it, and what makes
+    /// a value of it.
+    fn lambda(&mut self, f: &Function, line: u32) {
+        let skip = self.emit(Op::Jump(0), line);
+        let address = self.here();
+        let captured: Vec<_> = f
+            .outer
+            .iter()
+            .filter(|name| self.local(name).is_some())
+            .cloned()
+            .collect();
+        let locals = [f.params.as_slice(), &captured].concat();
+        Compiler::new(self.image, locals, 1).stmts(&f.body);
+        self.patch(skip);
+
+        let function = self.image.functions.len() as u32;
+        self.image.functions.push(FunctionSlot {
+            name: f.name.clone(),
+            definition: Some(Definition::Code(Entry {
+                address,
+                params: f.params.len() as u32,
+            })),
+        });
+        for name in &captured {
+            let slot = self.local(name).expect("only locals are captured");
+            self.emit(Op::LoadLocal(slot), line);
+        }
+        let captured = captured.len() as u32;
+        self.emit(Op::MakeFunction { function, captured }, line);
     }
 
     fn expr(&mut self, expr: &Expr) {
@@ -453,11 +612,30 @@ impl<'a> Compiler<'a> {
                 self.emit(op, line);
             }
             ExprKind::List(items) => {
-                for i in items {
-                    self.expr(i);
-                }
+                self.exprs(items);
                 self.emit(Op::MakeList(items.len() as u32), line);
             }
+            ExprKind::Map(entries) => {
+                for (key, value) in entries {
+                    self.expr(key);
+                    self.expr(value);
+                }
+                self.emit(Op::MakeMap(entries.len() as u32), line);
+            }
+            ExprKind::Set(items) => {
+                self.exprs(items);
+                self.emit(Op::MakeSet(items.len() as u32), line);
+            }
+            ExprKind::Template(parts) => {
+                self.exprs(parts);
+                self.emit(Op::Concat(parts.len() as u32), line);
+            }
+            ExprKind::Field(target, name) => {
+                self.expr(target);
+                let name = self.image.name(name);
+                self.emit(Op::GetField(name), line);
+            }
+            ExprKind::Lambda(function) => self.lambda(function, line),
             ExprKind::Index(list, index) => {
                 self.expr(list);
                 self.expr(index);
@@ -479,14 +657,19 @@ impl<'a> Compiler<'a> {
                 };
                 self.emit(Op::Slice(end), line);
             }
-            ExprKind::Call(name, _) => {
+            ExprKind::Call(..) | ExprKind::CallValue(..) => {
                 self.call(expr);
-                let c = self.constant(Value::text(&**name));
+                let name = expr.callee().expect("this is a call");
+                let c = self.constant(Value::text(name));
                 self.emit(Op::RequireValue(c), line);
             }
             ExprKind::Ask(prompt) => {
-                let c = self.constant(Value::Text(prompt.clone()));
-                self.emit(Op::Ask(c), line);
+                self.expr(prompt);
+                self.emit(Op::Ask, line);
+            }
+            ExprKind::Invert(e) => {
+                self.expr(e);
+                self.emit(Op::Invert, line);
             }
             ExprKind::Neg(e) => {
                 self.expr(e);
@@ -516,6 +699,17 @@ impl<'a> Compiler<'a> {
                 self.patch(skip);
             }
         }
+    }
+}
+
+/// The prelude function that does the work of a built-in one, if any. The
+/// numbers follow the order in `prelude.mdlg`.
+pub fn internal(builtin: Builtin, args: usize) -> Option<u32> {
+    match (builtin, args) {
+        (Builtin::Sort, 2) => Some(0),
+        (Builtin::Replace, 2) => Some(1),
+        (Builtin::Filter, 2) => Some(2),
+        _ => None,
     }
 }
 
