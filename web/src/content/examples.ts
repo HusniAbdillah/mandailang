@@ -1,5 +1,4 @@
-// Example programs from examples/ at the repository root. Files in
-// examples/pending-review/ are left out until a cultural reviewer agrees.
+// Example programs from examples/ at the repository root.
 
 export interface Example {
   title: string;
@@ -18,7 +17,10 @@ const ORDER = [
   "village-map",
   "market",
   "rice-field",
+  "work-exchange",
+  "river-harvest",
   "family-terms",
+  "dalihan-na-tolu",
   "vocabulary-quiz",
   "guess-number",
   "house-stairs",
