@@ -47,6 +47,7 @@ pub fn apply(op: BinaryOp, a: &Value, b: &Value) -> Option<Value> {
         BinaryOp::FloorDiv => ((x - x % y) / y).round(),
         BinaryOp::Rem => x % y,
         BinaryOp::Pow => power(x, y),
+        _ if op.is_bitwise() => return None,
         _ => return compare(a, b).map(|order| Value::Bool(op.accepts(order))),
     };
     from_float(result)
@@ -62,6 +63,11 @@ pub fn integers(op: BinaryOp, x: i64, y: i64) -> Option<Value> {
         BinaryOp::Rem => Value::Int(remainder(x, y)?),
         BinaryOp::FloorDiv => Value::Int(quotient(x, y)?),
         BinaryOp::Div | BinaryOp::Pow => return uncommon(op, x, y),
+        BinaryOp::BitAnd => Value::Int(x & y),
+        BinaryOp::BitOr => Value::Int(x | y),
+        BinaryOp::BitXor => Value::Int(x ^ y),
+        BinaryOp::ShiftLeft => Value::Int(shift_left(x, y)?),
+        BinaryOp::ShiftRight => Value::Int(x >> shift(y)?),
         BinaryOp::Eq => Value::Bool(x == y),
         BinaryOp::Ne => Value::Bool(x != y),
         BinaryOp::Lt => Value::Bool(x < y),
@@ -69,6 +75,20 @@ pub fn integers(op: BinaryOp, x: i64, y: i64) -> Option<Value> {
         BinaryOp::Gt => Value::Bool(x > y),
         BinaryOp::Ge => Value::Bool(x >= y),
     })
+}
+
+/// How far to shift, if a 64-bit number can be shifted that far.
+#[inline(always)]
+fn shift(by: i64) -> Option<u32> {
+    u32::try_from(by).ok().filter(|by| *by < 64)
+}
+
+/// Fails if bits would be lost, as `x * 2 ** by` does.
+#[inline(always)]
+fn shift_left(x: i64, by: i64) -> Option<i64> {
+    let by = shift(by)?;
+    let shifted = x << by;
+    (shifted >> by == x).then_some(shifted)
 }
 
 fn uncommon(op: BinaryOp, x: i64, y: i64) -> Option<Value> {
