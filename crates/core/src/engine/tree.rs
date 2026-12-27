@@ -9,8 +9,10 @@ use std::rc::Rc;
 
 use crate::MAX_CALL_DEPTH;
 use crate::diagnostics::{Error, Result, suggest};
-use crate::runtime::{BUILTINS, Builtin, Rng, Value, ops};
-use crate::syntax::{Expr, ExprKind, Function, LogicalOp, Program, Stmt, StmtKind, declared_names};
+use crate::runtime::{BUILTINS, Builtin, Rng, Value, ops, sequence};
+use crate::syntax::{
+    Expr, ExprKind, Function, LogicalOp, Program, Range, Sequence, Stmt, StmtKind, declared_names,
+};
 
 /// What the interpreter needs from its surroundings.
 pub trait Host {
@@ -23,6 +25,8 @@ type Scope = HashMap<Rc<str>, Value>;
 
 enum Flow {
     Next,
+    Break,
+    Continue,
     Return(Value),
 }
 
@@ -34,6 +38,9 @@ pub struct Interpreter<'h> {
     functions: HashMap<Rc<str>, Rc<Function>>,
     declared: Vec<Rc<str>>,
     depth: usize,
+    /// Calls nest on the native stack here, so the tests lower this from
+    /// [`MAX_CALL_DEPTH`], in both engines alike.
+    pub max_depth: usize,
     rng: Rng,
 }
 
@@ -46,6 +53,7 @@ impl<'h> Interpreter<'h> {
             functions: HashMap::new(),
             declared: Vec::new(),
             depth: 0,
+            max_depth: MAX_CALL_DEPTH,
             rng: Rng::new(seed),
         }
     }
@@ -62,15 +70,20 @@ impl<'h> Interpreter<'h> {
 
     fn stmts(&mut self, stmts: &[Stmt]) -> Result<Flow> {
         for s in stmts {
-            if let Flow::Return(v) = self.stmt(s)? {
-                return Ok(Flow::Return(v));
+            match self.stmt(s)? {
+                Flow::Next => {}
+                flow => return Ok(flow),
             }
         }
         Ok(Flow::Next)
     }
 
     fn block(&mut self, stmts: &[Stmt]) -> Result<Flow> {
-        self.scopes.push(Scope::new());
+        self.block_with(Scope::new(), stmts)
+    }
+
+    fn block_with(&mut self, scope: Scope, stmts: &[Stmt]) -> Result<Flow> {
+        self.scopes.push(scope);
         let flow = self.stmts(stmts);
         self.scopes.pop();
         flow
@@ -112,6 +125,19 @@ impl<'h> Interpreter<'h> {
                 let scope = self.scopes.last_mut().unwrap_or(&mut self.globals);
                 scope.insert(name.clone(), v);
             }
+            StmtKind::LetMany(names, value) => {
+                let list = self.expr(value)?;
+                let items = sequence::unpack(&list, names.len()).map_err(|e| e.at(stmt.line))?;
+                let scope = self.scopes.last_mut().unwrap_or(&mut self.globals);
+                scope.extend(names.iter().cloned().zip(items));
+            }
+            StmtKind::Update(name, op, value) => {
+                let right = self.expr(value)?;
+                let Some(slot) = self.lookup(name) else {
+                    return Err(self.undefined_variable(name).at(stmt.line));
+                };
+                ops::update(slot, *op, &right).map_err(|e| e.at(stmt.line))?;
+            }
             StmtKind::Assign(name, value) => {
                 let v = self.expr(value)?;
                 match self.lookup(name) {
@@ -119,35 +145,52 @@ impl<'h> Interpreter<'h> {
                     None => return Err(self.undefined_variable(name).at(stmt.line)),
                 }
             }
-            StmtKind::AssignIndex { list, index, value } => {
+            StmtKind::AssignIndex {
+                list,
+                index,
+                op,
+                value,
+            } => {
                 let list = self.expr(list)?;
                 let index = self.expr(index)?;
                 let value = self.expr(value)?;
-                ops::set_index(&list, &index, value).map_err(|e| e.at(stmt.line))?;
+                match op {
+                    Some(op) => sequence::update(&list, &index, *op, &value),
+                    None => sequence::set(&list, &index, value),
+                }
+                .map_err(|e| e.at(stmt.line))?;
             }
             StmtKind::Print(value) => {
                 let v = self.expr(value)?;
                 self.host.write(&format!("{v}\n"));
             }
             StmtKind::If {
-                cond,
-                then,
+                branches,
                 otherwise,
             } => {
-                let branch = if self.condition(cond)? {
-                    then
-                } else {
-                    otherwise
-                };
-                return self.block(branch);
+                for (cond, body) in branches {
+                    if self.condition(cond)? {
+                        return self.block(body);
+                    }
+                }
+                return self.block(otherwise);
             }
             StmtKind::While { cond, body } => {
                 while self.condition(cond)? {
-                    if let Flow::Return(v) = self.block(body)? {
-                        return Ok(Flow::Return(v));
+                    match self.block(body)? {
+                        Flow::Next | Flow::Continue => {}
+                        Flow::Break => break,
+                        flow @ Flow::Return(_) => return Ok(flow),
                     }
                 }
             }
+            StmtKind::For {
+                name,
+                sequence,
+                body,
+            } => return self.for_loop(name, sequence, body, stmt.line),
+            StmtKind::Break => return Ok(Flow::Break),
+            StmtKind::Continue => return Ok(Flow::Continue),
             StmtKind::Function(_) => {}
             StmtKind::Return(value) => return Ok(Flow::Return(self.expr(value)?)),
             StmtKind::Call(call) => {
@@ -161,6 +204,49 @@ impl<'h> Interpreter<'h> {
                 };
                 if !matches!(v, Value::Nothing) {
                     self.host.write(&format!("{v}\n"));
+                }
+            }
+        }
+        Ok(Flow::Next)
+    }
+
+    fn for_loop(
+        &mut self,
+        name: &Rc<str>,
+        sequence: &Sequence,
+        body: &[Stmt],
+        line: u32,
+    ) -> Result<Flow> {
+        let at = |e: Error| e.at(line);
+        let round = |tree: &mut Self, item: Value| {
+            tree.block_with(Scope::from([(name.clone(), item)]), body)
+        };
+        match sequence {
+            Sequence::Items(items) => {
+                let items = self.expr(items)?;
+                let mut cursor = 0;
+                while let Some(item) = sequence::next_item(&items, &mut cursor).map_err(at)? {
+                    match round(self, item)? {
+                        Flow::Next | Flow::Continue => {}
+                        Flow::Break => break,
+                        flow @ Flow::Return(_) => return Ok(flow),
+                    }
+                }
+            }
+            Sequence::Range(Range {
+                start,
+                end,
+                inclusive,
+            }) => {
+                let start = self.expr(start)?;
+                let end = self.expr(end.as_ref().expect("the parser requires an end here"))?;
+                let (first, count) = sequence::range(&start, &end, *inclusive).map_err(at)?;
+                for step in 0..count {
+                    match round(self, Value::Int(first + step))? {
+                        Flow::Next | Flow::Continue => {}
+                        Flow::Break => break,
+                        flow @ Flow::Return(_) => return Ok(flow),
+                    }
                 }
             }
         }
@@ -191,7 +277,7 @@ impl<'h> Interpreter<'h> {
         if f.params.len() != args.len() {
             return Err(Error::arity(name, f.params.len(), args.len()));
         }
-        if self.depth >= MAX_CALL_DEPTH {
+        if self.depth >= self.max_depth {
             return Err(Error::call_depth(name));
         }
         self.depth += 1;
@@ -202,7 +288,7 @@ impl<'h> Interpreter<'h> {
         self.depth -= 1;
         Ok(match flow? {
             Flow::Return(v) => v,
-            Flow::Next => Value::Nothing,
+            _ => Value::Nothing,
         })
     }
 
@@ -220,14 +306,23 @@ impl<'h> Interpreter<'h> {
             ExprKind::Index(list, index) => {
                 let list = self.expr(list)?;
                 let index = self.expr(index)?;
-                ops::get_index(&list, &index).map_err(at)?
+                sequence::get(&list, &index).map_err(at)?
+            }
+            ExprKind::Slice(target, range) => {
+                let target = self.expr(target)?;
+                let start = self.expr(&range.start)?;
+                let end = range.end.as_ref().map(|e| self.expr(e)).transpose()?;
+                sequence::slice(&target, &start, end.as_ref(), range.inclusive).map_err(at)?
             }
             ExprKind::Call(name, _) => match self.call(expr)? {
-                Value::Nothing => return Err(at(ops::missing_value(name))),
+                Value::Nothing => {
+                    let builtin = !self.functions.contains_key(name);
+                    return Err(at(ops::missing_value(name, builtin)));
+                }
                 v => v,
             },
             ExprKind::Ask(prompt) => {
-                self.host.write(prompt);
+                self.host.write(prompt.as_str());
                 match self.host.read_line() {
                     Some(line) => Value::text(line),
                     None => return Err(at(Error::input_exhausted())),

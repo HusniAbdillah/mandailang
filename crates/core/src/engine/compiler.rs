@@ -3,9 +3,11 @@
 
 use std::rc::Rc;
 
-use super::bytecode::{Entry, Image, Op};
+use super::bytecode::{Entry, Image, Op, SliceEnd};
 use crate::runtime::{Builtin, Value};
-use crate::syntax::{BinaryOp, Expr, ExprKind, LogicalOp, Stmt, StmtKind, declared_names};
+use crate::syntax::{
+    BinaryOp, Expr, ExprKind, LogicalOp, Range, Sequence, Stmt, StmtKind, declared_names,
+};
 
 /// Appends `program` to `image` and returns the address where it starts.
 pub fn compile(program: &[Stmt], image: &mut Image) -> u32 {
@@ -46,6 +48,16 @@ pub fn compile(program: &[Stmt], image: &mut Image) -> u32 {
     start
 }
 
+/// A loop whose body is being compiled.
+struct Loop {
+    /// Where the next round begins.
+    start: u32,
+    /// How many locals stay alive between rounds.
+    locals: usize,
+    /// Jumps that leave the loop, still without a target.
+    exits: Vec<usize>,
+}
+
 struct Compiler<'a> {
     image: &'a mut Image,
     /// Names of the live locals; the index is the stack slot.
@@ -54,6 +66,7 @@ struct Compiler<'a> {
     block_start: usize,
     /// 0 at the top level, where `baen` creates globals.
     depth: usize,
+    loops: Vec<Loop>,
 }
 
 impl<'a> Compiler<'a> {
@@ -63,6 +76,7 @@ impl<'a> Compiler<'a> {
             locals,
             block_start: 0,
             depth,
+            loops: Vec::new(),
         }
     }
 
@@ -86,7 +100,9 @@ impl<'a> Compiler<'a> {
             | Op::JumpUnlessConst(_, _, t)
             | Op::JumpUnlessLocal(_, _, t)
             | Op::AndThen(t)
-            | Op::OrElse(t) => *t = here,
+            | Op::OrElse(t)
+            | Op::NextInRange(_, t)
+            | Op::NextItem(_, t) => *t = here,
             op => unreachable!("cannot patch {op:?}"),
         }
     }
@@ -110,7 +126,13 @@ impl<'a> Compiler<'a> {
     }
 
     fn block(&mut self, stmts: &[Stmt], line: u32) {
+        self.block_with(None, stmts, line);
+    }
+
+    /// `first` names a value that is on the stack when the block begins.
+    fn block_with(&mut self, first: Option<&Rc<str>>, stmts: &[Stmt], line: u32) {
         let outer = std::mem::replace(&mut self.block_start, self.locals.len());
+        self.locals.extend(first.cloned());
         self.depth += 1;
         self.stmts(stmts);
         self.depth -= 1;
@@ -130,17 +152,16 @@ impl<'a> Compiler<'a> {
                 if self.depth == 0 {
                     let slot = self.image.global(name);
                     self.emit(Op::DefineGlobal(slot), line);
-                } else if let Some(slot) = self.local(name)
-                    && slot as usize >= self.block_start
-                {
+                } else if let Some(slot) = self.local_in_block(name) {
                     self.emit(Op::StoreLocal(slot), line);
                 } else {
                     // The value already sits where the new local belongs.
                     self.locals.push(name.clone());
                 }
             }
+            StmtKind::LetMany(names, value) => self.let_many(names, value, line),
             StmtKind::Assign(name, value) => {
-                if self.update(name, value, line) {
+                if self.assign_in_place(name, value, line) {
                     return;
                 }
                 self.expr(value);
@@ -150,38 +171,62 @@ impl<'a> Compiler<'a> {
                 };
                 self.emit(op, line);
             }
-            StmtKind::AssignIndex { list, index, value } => {
+            StmtKind::Update(name, op, value) => self.update(name, *op, value, line),
+            StmtKind::AssignIndex {
+                list,
+                index,
+                op,
+                value,
+            } => {
                 self.expr(list);
                 self.expr(index);
                 self.expr(value);
-                self.emit(Op::SetIndex, line);
+                self.emit(op.map_or(Op::SetIndex, Op::UpdateIndex), line);
             }
             StmtKind::Print(value) => {
                 self.expr(value);
                 self.emit(Op::Print, line);
             }
             StmtKind::If {
-                cond,
-                then,
+                branches,
                 otherwise,
             } => {
-                let skip = self.condition(cond);
-                self.block(then, line);
-                if otherwise.is_empty() {
+                let mut done = Vec::new();
+                for (i, (cond, body)) in branches.iter().enumerate() {
+                    let skip = self.condition(cond);
+                    self.block(body, line);
+                    if i + 1 < branches.len() || !otherwise.is_empty() {
+                        done.push(self.emit(Op::Jump(0), line));
+                    }
                     self.patch(skip);
-                } else {
-                    let done = self.emit(Op::Jump(0), line);
-                    self.patch(skip);
-                    self.block(otherwise, line);
-                    self.patch(done);
+                }
+                self.block(otherwise, line);
+                for jump in done {
+                    self.patch(jump);
                 }
             }
             StmtKind::While { cond, body } => {
-                let start = self.here();
+                let start = self.begin_loop();
                 let exit = self.condition(cond);
                 self.block(body, line);
                 self.emit(Op::Loop(start), line);
                 self.patch(exit);
+                self.end_loop();
+            }
+            StmtKind::For {
+                name,
+                sequence,
+                body,
+            } => self.for_loop(name, sequence, body, line),
+            StmtKind::Break => {
+                self.drop_loop_locals(line);
+                let exit = self.emit(Op::Jump(0), line);
+                self.current_loop().exits.push(exit);
+            }
+            StmtKind::Continue => {
+                self.drop_loop_locals(line);
+                let start = self.current_loop().start;
+                self.emit(Op::Loop(start), line);
             }
             // Compiled up front by `compile`.
             StmtKind::Function(_) => {}
@@ -221,25 +266,138 @@ impl<'a> Compiler<'a> {
         self.emit(Op::JumpIfFalse(0), cond.line)
     }
 
-    /// Emits `x = x op constant` as one instruction if `value` has that form.
-    fn update(&mut self, name: &Rc<str>, value: &Expr, line: u32) -> bool {
+    fn local_in_block(&self, name: &Rc<str>) -> Option<u32> {
+        self.local(name)
+            .filter(|slot| *slot as usize >= self.block_start)
+    }
+
+    fn let_many(&mut self, names: &[Rc<str>], value: &Expr, line: u32) {
+        if self.depth == 0 {
+            self.expr(value);
+            self.emit(Op::Unpack(names.len() as u32), line);
+            for name in names.iter().rev() {
+                let slot = self.image.global(name);
+                self.emit(Op::DefineGlobal(slot), line);
+            }
+            return;
+        }
+        // Reserve room below the value for the names that are new. They stay
+        // unnamed until the value, which may use outer variables, is computed.
+        let mut reserved = Vec::new();
+        for name in names {
+            let slot = self.local_in_block(name);
+            reserved.push(slot.unwrap_or_else(|| {
+                let c = self.constant(Value::Nothing);
+                self.emit(Op::Const(c), line);
+                self.locals.push("".into());
+                self.locals.len() as u32 - 1
+            }));
+        }
+        self.expr(value);
+        self.emit(Op::Unpack(names.len() as u32), line);
+        for (name, slot) in names.iter().zip(reserved).rev() {
+            self.emit(Op::StoreLocal(slot), line);
+            self.locals[slot as usize] = name.clone();
+        }
+    }
+
+    /// The loop keeps two unnamed locals: its state, as described at
+    /// [`Op::NextInRange`] and [`Op::NextItem`].
+    fn for_loop(&mut self, name: &Rc<str>, sequence: &Sequence, body: &[Stmt], line: u32) {
+        let state = self.locals.len() as u32;
+        let next = match sequence {
+            Sequence::Range(Range {
+                start,
+                end,
+                inclusive,
+            }) => {
+                self.expr(start);
+                self.expr(end.as_ref().expect("the parser requires an end here"));
+                self.emit(Op::PrepareRange(*inclusive), line);
+                Op::NextInRange(state, 0)
+            }
+            Sequence::Items(items) => {
+                self.expr(items);
+                let c = self.constant(Value::Int(0));
+                self.emit(Op::Const(c), line);
+                Op::NextItem(state, 0)
+            }
+        };
+        self.locals.extend(["".into(), "".into()]);
+        let start = self.begin_loop();
+        let exit = self.emit(next, line);
+        self.block_with(Some(name), body, line);
+        self.emit(Op::Loop(start), line);
+        self.patch(exit);
+        self.end_loop();
+        self.emit(Op::Pop(2), line);
+        self.locals.truncate(state as usize);
+    }
+
+    fn begin_loop(&mut self) -> u32 {
+        let start = self.here();
+        self.loops.push(Loop {
+            start,
+            locals: self.locals.len(),
+            exits: Vec::new(),
+        });
+        start
+    }
+
+    fn end_loop(&mut self) {
+        let ended = self.loops.pop().expect("begin_loop came first");
+        for exit in ended.exits {
+            self.patch(exit);
+        }
+    }
+
+    fn current_loop(&mut self) -> &mut Loop {
+        self.loops
+            .last_mut()
+            .expect("the parser rejects honti and torus outside loops")
+    }
+
+    /// Drops what this round created. The compiler still counts those locals,
+    /// since the code after a jump is compiled as if there were none.
+    fn drop_loop_locals(&mut self, line: u32) {
+        let created = self.locals.len() - self.current_loop().locals;
+        if created > 0 {
+            self.emit(Op::Pop(created as u32), line);
+        }
+    }
+
+    fn update(&mut self, name: &Rc<str>, op: BinaryOp, value: &Expr, line: u32) {
+        if let ExprKind::Literal(constant) = &value.kind {
+            let c = self.constant(constant.clone());
+            let op = match self.local(name) {
+                Some(slot) => Op::UpdateLocalConst(op, slot, c),
+                None => Op::UpdateGlobalConst(op, self.image.global(name), c),
+            };
+            self.emit(op, line);
+            return;
+        }
+        self.expr(value);
+        let op = match self.local(name) {
+            Some(slot) => Op::UpdateLocal(op, slot),
+            None => Op::UpdateGlobal(op, self.image.global(name)),
+        };
+        self.emit(op, line);
+    }
+
+    /// Compiles `x = x op value` like `x op= value` where that cannot be told
+    /// apart. For a global it could: `value` might change it or fail first.
+    fn assign_in_place(&mut self, name: &Rc<str>, value: &Expr, line: u32) -> bool {
         let ExprKind::Binary(op, left, right) = &value.kind else {
             return false;
         };
-        let (ExprKind::Name(source), ExprKind::Literal(constant)) = (&left.kind, &right.kind)
-        else {
-            return false;
-        };
+        let same_name = matches!(&left.kind, ExprKind::Name(source) if source == name);
         // Errors in the parts must still be reported on their own lines.
-        if source != name || left.line != line || value.line != line {
+        let same_line = left.line == line && value.line == line;
+        let independent = matches!(right.kind, ExprKind::Literal(_)) || self.local(name).is_some();
+        if !(same_name && same_line && independent) {
             return false;
         }
-        let c = self.constant(constant.clone());
-        let op = match self.local(name) {
-            Some(slot) => Op::UpdateLocal(*op, slot, c),
-            None => Op::UpdateGlobal(*op, self.image.global(name), c),
-        };
-        self.emit(op, line);
+        self.update(name, *op, right, line);
         true
     }
 
@@ -304,6 +462,22 @@ impl<'a> Compiler<'a> {
                 self.expr(list);
                 self.expr(index);
                 self.emit(Op::GetIndex, line);
+            }
+            ExprKind::Slice(target, range) => {
+                self.expr(target);
+                self.expr(&range.start);
+                let end = match &range.end {
+                    None => SliceEnd::Open,
+                    Some(end) => {
+                        self.expr(end);
+                        if range.inclusive {
+                            SliceEnd::Inclusive
+                        } else {
+                            SliceEnd::Exclusive
+                        }
+                    }
+                };
+                self.emit(Op::Slice(end), line);
             }
             ExprKind::Call(name, _) => {
                 self.call(expr);

@@ -3,5 +3,5 @@
 sala
 --- error ---
 Sala [MDL007] baris 34: madung malewati batas
-  Artinya: turun(...) memanggil bertingkat lebih dari 1.000 kali.
+  Artinya: turun(...) memanggil bertingkat lebih dari 100.000 kali.
   Saran: Pastikan turun punya syarat untuk berhenti memanggil dirinya.

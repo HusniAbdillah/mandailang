@@ -48,6 +48,25 @@ fn mdl001_syntax() {
         2,
         "baris berikutnya",
     );
+    check("anggo inda anggo botul\nsidung", Syntax, 1, "anggo inda");
+    check(
+        "anggo sala\nanggo inda\nanggo inda anggo botul\nsidung",
+        Syntax,
+        3,
+        "anggo inda",
+    );
+    check("anggo botul:\nsidung", Syntax, 1, "Hapus \":\"");
+    check("// catatan", Syntax, 1, "#");
+    // Loops
+    check("tuliskon 1\nganop x : [1]\ntuliskon x", Syntax, 2, "sidung");
+    check("ganop x [1]\nsidung", Syntax, 1, "ganop x : list");
+    check("ganop : [1]\nsidung", Syntax, 1, "ganop x : list");
+    check("ganop i : 1..\nsidung", Syntax, 1, "Lengkapi");
+    check("honti", Syntax, 1, "perulangan");
+    check("ganop x : [1]\nsidung\ntorus", Syntax, 3, "perulangan");
+    check("baen a, a = [1, 2]", Syntax, 1, "berbeda");
+    check("baen d = 1..3", Syntax, 1, "ganop");
+    check("baen d = [1]\nd[0..1] = 2", Syntax, 2, "ganop");
     // Functions
     check(
         "anggo botul\nkarejo f()\nsidung\nsidung",
@@ -70,11 +89,19 @@ fn mdl001_syntax() {
     check("tuliskon (1 + 2\ntuliskon 3", Syntax, 1, ")");
     check("tuliskon 1 +", Syntax, 1, "Lengkapi");
     check("baen x = sapai 1", Syntax, 1, "sapai");
+    check("baen t = sapai(\"? \")", Syntax, 1, "sapai");
     check("baen anggo = 1", Syntax, 1, "nama lain");
     // Characters
     check("tuliskon \"horas", Syntax, 1, "\"");
     check("tuliskon \"a\\q\"", Syntax, 1, "\\n");
     check("tuliskon 12abc", Syntax, 1, "12");
+    check("tuliskon 1.", Syntax, 1, "3.5");
+    check(
+        "tuliskon 9223372036854775808",
+        Syntax,
+        1,
+        "9223372036854775807",
+    );
     check("tuliskon 1;", Syntax, 1, "satu perintah");
     check(
         "tuliskon \u{201c}horas\u{201d}",
@@ -90,6 +117,8 @@ fn mdl001_suggests_the_mandailing_word() {
     check("print \"a\"", Syntax, 1, "tuliskon");
     check("jika botul", Syntax, 1, "anggo");
     check("suratkn 1", Syntax, 1, "tuliskon");
+    check("untuk i : 0..3", Syntax, 1, "ganop");
+    check("break", Syntax, 1, "honti");
     check("tuliskon botul manang sala", Syntax, 1, "sanga");
 }
 
@@ -139,15 +168,28 @@ fn mdl003_type_mismatch() {
     check("tuliskon botul dohot 1", Type, 1, "x > 0");
     check("tuliskon sala sanga \"a\"", Type, 1, "x > 0");
     check("karejo f()\nsidung\ntuliskon f()", Type, 3, "mulak");
-    check("baen x = tamba([], 1)", Type, 1, "mulak");
+    check("baen x = tamba([], 1)", Type, 1, "baris sendiri");
     check("tuliskon bahat(5)", Type, 1, "bahat(");
     check("tamba(1, 1)", Type, 1, "tamba(");
     check("tuliskon angko(botul)", Type, 1, "angko(");
     check("tuliskon parbaeni(1.5, 2)", Type, 1, "parbaeni(");
     check("tuliskon parbaeni(6, 1)", Type, 1, "parbaeni(1, 6)");
+    check("tuliskon (-4) ** 0.5", Type, 1, "akarnya");
+    check("tuliskon [0] * -1", Type, 1, "0 atau lebih");
+    check("tuliskon 3 * [0]", Type, 1, "[0] * 5");
+    check("ganop i : 5\nsidung", Type, 1, "0..n");
+    check("ganop i : 0..2.5\nsidung", Type, 1, "0..9");
+    check("baen a, b = 5", Type, 1, "sarak");
+    check("susun([1, \"a\"])", Type, 1, "sejenis");
+    check("tuliskon menek(1, botul)", Type, 1, "sejenis");
+    check("tuliskon godang(1)", Type, 1, "godang(3, 5)");
+    check("tuliskon sarak(35)", Type, 1, "sarak(");
+    check("tuliskon padomu(\"a\")", Type, 1, "padomu(");
+    check("tuliskon angko([botul])", Type, 1, "angko(");
     check("tuliskon [1][0.5]", Type, 1, "d[0]");
     check("tuliskon [1][\"0\"]", Type, 1, "d[0]");
-    check("baen t = \"abc\"\ntuliskon t[0]", Type, 2, "kurung siku");
+    check("tuliskon 12[0]", Type, 1, "kurung siku");
+    check("baen t = \"abc\"\nt[0] = \"d\"", Type, 2, "sarak(");
 }
 
 #[test]
@@ -158,7 +200,10 @@ fn mdl004_division_by_zero() {
         2,
         "anggo",
     );
-    check("tuliskon 1 % 0", ErrorCode::DivisionByZero, 1, "anggo");
+    for source in ["1 % 0", "1 // 0", "0.5 / 0", "0 ** -1"] {
+        let source = format!("tuliskon {source}");
+        check(&source, ErrorCode::DivisionByZero, 1, "anggo");
+    }
 }
 
 #[test]
@@ -167,6 +212,9 @@ fn mdl005_arity() {
     check("karejo f(a)\nsidung\nf()", Arity, 3, "1 nilai");
     check("karejo f(a)\nsidung\nf(1, 2)", Arity, 3, "1 nilai");
     check("tuliskon parbaeni(1)", Arity, 1, "2 nilai");
+    check("tuliskon sarak()", Arity, 1, "1 atau 2 nilai");
+    check("tuliskon menek()", Arity, 1, "paling sedikit 1");
+    check("baen a, b = [1, 2, 3]", Arity, 1, "banyaknya nama");
 }
 
 #[test]
@@ -175,27 +223,48 @@ fn mdl006_index() {
     check("baen d = [1, 2]\ntuliskon d[2]", Index, 2, "0 sampai 1");
     check("baen d = [1, 2]\nd[-1] = 3", Index, 2, "0 sampai 1");
     check("tuliskon [][0]", Index, 1, "kosong");
+    check("tuliskon \"horas\"[5]", Index, 1, "0 sampai 4");
+    check("tuliskon [1, 2][0..3]", Index, 1, "[0..2]");
+    check("tuliskon \"horas\"[3..1]", Index, 1, "lebih kecil");
+    check("tuliskon menek([])", Index, 1, "bahat(list)");
 }
 
 #[test]
 fn mdl007_limits() {
-    common::with_big_stack(|| {
-        let recurse = "karejo f(n)\nanggo n == 0\nmulak 0\nsidung\nmulak f(n - 1)\nsidung\n";
-        let deepest = common::run(&format!("{recurse}tuliskon f(999)"), "");
-        assert_eq!(deepest.output, "0\n");
+    let recurse = "karejo f(n)\nanggo n == 0\nmulak 0\nsidung\nmulak f(n - 1)\nsidung\n";
+    let deepest = common::run_product(&format!("{recurse}tuliskon f(99999)"), "");
+    assert_eq!(deepest.output, "0\n");
+    let deeper = common::run_product(&format!("{recurse}f(100000)"), "");
+    let e = deeper.error.unwrap();
+    assert_eq!((e.code, e.line), (ErrorCode::Limit, 5));
+    common::with_big_stack(move || {
         check(
             &format!("{recurse}f(1000)"),
             ErrorCode::Limit,
             5,
             "berhenti",
         );
-        check(
-            "baen s = \"0123456789\"\nsalolot botul\ns = s + s\nsidung",
-            ErrorCode::Limit,
-            3,
-            "perulangan",
-        );
     });
+
+    use ErrorCode::Limit;
+    let grow = "baen s = \"0123456789\"\nsalolot botul\ns = s + s\nsidung";
+    check(grow, Limit, 3, "perulangan");
+    check("baen d = [0] * 10000001", Limit, 1, "perulangan");
+    check("baen d = [[0] * 5000] * 5000", Limit, 1, "perulangan");
+    // Whole numbers are exact or an error, never rounded.
+    let max = i64::MAX;
+    for source in [
+        format!("tuliskon {max} + 1"),
+        format!("baen x = {max}\nx += 1"),
+        format!("tuliskon -{max} - 2"),
+        "tuliskon 3037000500 * 3037000500".into(),
+        "tuliskon 2 ** 63".into(),
+        "tuliskon angko(\"9223372036854775808\")".into(),
+        "tuliskon 10.5 ** 400".into(),
+    ] {
+        let lines = source.lines().count() as u32;
+        check(&source, Limit, lines, "pakai %");
+    }
 }
 
 #[test]

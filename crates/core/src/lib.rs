@@ -20,7 +20,7 @@ pub mod tooling;
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Deepest allowed nesting of function calls.
-pub const MAX_CALL_DEPTH: usize = 1000;
+pub const MAX_CALL_DEPTH: usize = 100_000;
 /// Largest text (in bytes) or list (in items), so that a runaway program
 /// fails with an error instead of exhausting memory.
 pub const MAX_SIZE: usize = 10_000_000;

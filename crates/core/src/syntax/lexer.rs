@@ -1,6 +1,7 @@
 //! Turns source text into tokens.
 
 use crate::diagnostics::{Error, Result};
+use crate::runtime::{Value, number};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Keyword {
@@ -10,6 +11,9 @@ pub enum Keyword {
     If,
     Inda,
     While,
+    For,
+    Break,
+    Continue,
     Function,
     Return,
     True,
@@ -20,13 +24,16 @@ pub enum Keyword {
 }
 
 /// Every keyword. The web editor and the VS Code grammar are tested against this list.
-pub const KEYWORDS: [(&str, Keyword); 13] = [
+pub const KEYWORDS: [(&str, Keyword); 16] = [
     ("baen", Keyword::Let),
     ("tuliskon", Keyword::Print),
     ("sapai", Keyword::Ask),
     ("anggo", Keyword::If),
     ("inda", Keyword::Inda),
     ("salolot", Keyword::While),
+    ("ganop", Keyword::For),
+    ("honti", Keyword::Break),
+    ("torus", Keyword::Continue),
     ("karejo", Keyword::Function),
     ("mulak", Keyword::Return),
     ("botul", Keyword::True),
@@ -51,7 +58,8 @@ impl Keyword {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum TokenKind {
-    Number(f64),
+    Int(i64),
+    Float(f64),
     Text(String),
     Name(String),
     Keyword(Keyword),
@@ -70,9 +78,10 @@ pub struct Token {
     pub end: usize,
 }
 
-const DOUBLE_SYMBOLS: [&str; 4] = ["==", "!=", "<=", ">="];
-const SINGLE_SYMBOLS: [&str; 15] = [
-    "+", "-", "*", "/", "%", "=", "<", ">", "!", "(", ")", "[", "]", ",", ";",
+/// A symbol comes before any other symbol that it starts with.
+const SYMBOLS: [&str; 31] = [
+    "**=", "//=", "..=", "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "%=", "**", "//", "..",
+    "+", "-", "*", "/", "%", "=", "<", ">", "!", "(", ")", "[", "]", ",", ":", ";",
 ];
 
 /// Newlines inside `( )` or `[ ]` are skipped, so long lists may span lines.
@@ -113,8 +122,10 @@ pub fn tokenize(source: &str) -> Result<Vec<Token>> {
             }
             c if c.is_ascii_digit() => {
                 i = number_end(source, i);
-                let following = source[i..].chars().next();
-                if following.is_some_and(|c| c == '.' || c == '_' || c.is_alphanumeric()) {
+                let rest = &source[i..];
+                // Two dots after a number are the range in `1..9`.
+                let bad_dot = rest.starts_with('.') && !rest.starts_with("..");
+                if bad_dot || rest.starts_with(|c: char| c == '_' || c.is_alphanumeric()) {
                     return Err(Error::syntax(
                         format!(
                             "angka \"{}\" tidak ditulis dengan benar",
@@ -124,7 +135,17 @@ pub fn tokenize(source: &str) -> Result<Vec<Token>> {
                     )
                     .at(line));
                 }
-                TokenKind::Number(source[start..i].parse().unwrap_or(f64::INFINITY))
+                match number::parse(&source[start..i]) {
+                    Ok(Value::Int(n)) => TokenKind::Int(n),
+                    Ok(Value::Float(n)) => TokenKind::Float(n),
+                    _ => {
+                        return Err(Error::syntax(
+                            "angka ini terlalu besar",
+                            format!("Bilangan bulat paling besar adalah {}.", i64::MAX),
+                        )
+                        .at(line));
+                    }
+                }
             }
             c if c == '_' || c.is_alphabetic() => {
                 i = name_end(source, i);
@@ -134,10 +155,7 @@ pub fn tokenize(source: &str) -> Result<Vec<Token>> {
             }
             _ => {
                 let rest = &source[i..];
-                let symbol = DOUBLE_SYMBOLS
-                    .iter()
-                    .chain(&SINGLE_SYMBOLS)
-                    .find(|s| rest.starts_with(**s));
+                let symbol = SYMBOLS.iter().find(|s| rest.starts_with(**s));
                 let Some(symbol) = symbol else {
                     return Err(unknown_char(c).at(line));
                 };
@@ -181,7 +199,6 @@ fn unknown_char(c: char) -> Error {
         '&' => "Untuk \"dan\", tulis dohot.",
         '|' => "Untuk \"atau\", tulis sanga.",
         '{' | '}' => "Blok tidak memakai kurung kurawal; tutup dengan sidung.",
-        ':' => "Hapus \":\"; isi blok cukup ditulis di baris berikutnya.",
         _ => "Hapus tanda itu, atau taruh di dalam kutip ganda jika bagian dari teks.",
     };
     Error::syntax(format!("tanda \"{c}\" tidak dikenal"), hint)

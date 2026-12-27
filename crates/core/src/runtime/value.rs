@@ -4,10 +4,16 @@ use std::cell::RefCell;
 use std::fmt;
 use std::rc::Rc;
 
+use super::Text;
+
 #[derive(Clone)]
 pub enum Value {
-    Number(f64),
-    Text(Rc<String>),
+    /// A whole number. Programs see one number type; [`super::number`]
+    /// decides which of the two forms a result takes.
+    Int(i64),
+    /// A fraction, or a number too large to be exact. Never infinite or NaN.
+    Float(f64),
+    Text(Rc<Text>),
     Bool(bool),
     List(Rc<List>),
     /// Result of a function that never ran `mulak`. It never reaches a
@@ -36,8 +42,21 @@ impl Drop for List {
 const MAX_DISPLAY_DEPTH: usize = 100;
 
 impl Value {
-    pub fn text(t: impl Into<String>) -> Value {
+    pub fn text(t: impl Into<Text>) -> Value {
         Value::Text(Rc::new(t.into()))
+    }
+
+    /// Text of one character. Programs that walk through text create many of
+    /// these, so the common ones are shared.
+    pub fn character(c: char) -> Value {
+        thread_local! {
+            static ASCII: [Rc<Text>; 128] =
+                std::array::from_fn(|code| Rc::new(char::from(code as u8).into()));
+        }
+        match ASCII.with(|shared| shared.get(c as usize).cloned()) {
+            Some(text) => Value::Text(text),
+            None => Value::text(c),
+        }
     }
 
     pub fn list(items: Vec<Value>) -> Value {
@@ -47,7 +66,7 @@ impl Value {
     /// Indonesian type name for error messages.
     pub fn type_name(&self) -> &'static str {
         match self {
-            Value::Number(_) => "angka",
+            Value::Int(_) | Value::Float(_) => "angka",
             Value::Text(_) => "teks",
             Value::Bool(_) => "benar/salah",
             Value::List(_) => "list",
@@ -57,11 +76,12 @@ impl Value {
 
     fn write_to(&self, f: &mut fmt::Formatter<'_>, parents: &mut Vec<*const List>) -> fmt::Result {
         match self {
-            Value::Number(n) => write_number(f, *n),
-            Value::Text(t) if parents.is_empty() => f.write_str(t),
+            Value::Int(n) => write!(f, "{n}"),
+            Value::Float(n) => write!(f, "{n}"),
+            Value::Text(t) if parents.is_empty() => f.write_str(t.as_str()),
             Value::Text(t) => {
                 f.write_str("\"")?;
-                for c in t.chars() {
+                for c in t.as_str().chars() {
                     match c {
                         '"' => f.write_str("\\\"")?,
                         '\\' => f.write_str("\\\\")?,
@@ -92,14 +112,6 @@ impl Value {
             }
             Value::Nothing => Ok(()),
         }
-    }
-}
-
-fn write_number(f: &mut fmt::Formatter<'_>, n: f64) -> fmt::Result {
-    if n == n.trunc() && n.abs() < 1e15 {
-        write!(f, "{}", n as i64)
-    } else {
-        write!(f, "{n}")
     }
 }
 

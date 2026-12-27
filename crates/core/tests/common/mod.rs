@@ -11,6 +11,8 @@ use mandailang_core::engine::{Status, Vm};
 use mandailang_core::syntax::{Program, parse};
 
 pub const SEED: u64 = 7;
+/// The tree walker would need gigabytes of stack for the real limit.
+const DEPTH: usize = 1000;
 
 #[derive(Debug, PartialEq)]
 pub struct Outcome {
@@ -38,7 +40,9 @@ pub fn run_tree(program: &Program, input: &str) -> Outcome {
         output: String::new(),
         input: input.lines().collect(),
     };
-    let error = Interpreter::new(&mut host, SEED).run(program).err();
+    let mut tree = Interpreter::new(&mut host, SEED);
+    tree.max_depth = DEPTH;
+    let error = tree.run(program).err();
     Outcome {
         output: host.output,
         error,
@@ -47,8 +51,19 @@ pub fn run_tree(program: &Program, input: &str) -> Outcome {
 
 /// `budget` controls how often the VM pauses, which must not affect results.
 pub fn run_vm(program: &Program, input: &str, budget: u32) -> Outcome {
-    let mut input = input.lines();
     let mut vm = Vm::new(SEED);
+    vm.max_depth = DEPTH;
+    drive(vm, program, input, budget)
+}
+
+/// Runs the machine alone, as the products do.
+pub fn run_product(source: &str, input: &str) -> Outcome {
+    let program = parse(source).expect("the program parses");
+    drive(Vm::new(SEED), &program, input, 1_000_000)
+}
+
+fn drive(mut vm: Vm, program: &Program, input: &str, budget: u32) -> Outcome {
+    let mut input = input.lines();
     vm.load(program);
     let mut output = String::new();
     let error = loop {

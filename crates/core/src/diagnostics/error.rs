@@ -90,7 +90,7 @@ impl Error {
         )
     }
 
-    pub fn arity(name: &str, expected: usize, given: usize) -> Self {
+    pub fn arity(name: &str, expected: impl fmt::Display, given: usize) -> Self {
         Self::new(
             ErrorCode::Arity,
             "inda sarupo etongan ni isi na",
@@ -99,20 +99,62 @@ impl Error {
         )
     }
 
-    pub fn index_out_of_range(index: &str, len: usize) -> Self {
-        let hint = if len == 0 {
-            "Listnya masih kosong; isi dulu dengan tamba(list, nilai).".to_string()
-        } else {
-            format!(
+    /// `baen a, b = list` with a list of another length.
+    pub fn unpack(names: usize, items: usize) -> Self {
+        Self::new(
+            ErrorCode::Arity,
+            "inda sarupo etongan ni isi na",
+            format!("ada {names} nama, tetapi listnya berisi {items} nilai"),
+            "Samakan banyaknya nama dengan banyaknya isi list.",
+        )
+    }
+
+    /// `kind` is "list" or "teks".
+    pub fn index_out_of_range(kind: &str, index: i64, len: usize) -> Self {
+        let hint = match (len, kind) {
+            (0, "list") => "Listnya masih kosong; isi dulu dengan tamba(list, nilai).".into(),
+            (0, _) => "Teksnya kosong; periksa dulu dengan bahat(...).".into(),
+            _ => format!(
                 "Indeks mulai dari 0, jadi yang tersedia 0 sampai {}.",
                 len - 1
-            )
+            ),
         };
         Self::new(
             ErrorCode::Index,
             format!("inda adong isi i indeks {index}"),
-            format!("list berisi {len} nilai, tidak ada indeks {index}"),
+            format!(
+                "{kind} berisi {len} {}, tidak ada indeks {index}",
+                unit(kind)
+            ),
             hint,
+        )
+    }
+
+    /// `range` is the slice as the program states it, such as `2..9`.
+    pub fn slice_out_of_range(kind: &str, range: &str, backwards: bool, len: usize) -> Self {
+        let hint = if backwards {
+            "Batas awalnya harus lebih kecil dari batas akhirnya.".to_string()
+        } else {
+            format!("Potongan yang terpanjang adalah [0..{len}]; batas akhirnya tidak ikut.")
+        };
+        Self::new(
+            ErrorCode::Index,
+            format!("inda adong isi i indeks {range}"),
+            format!(
+                "{kind} berisi {len} {}, jadi potongan {range} tidak ada",
+                unit(kind)
+            ),
+            hint,
+        )
+    }
+
+    /// `function` needs at least one item to choose from.
+    pub fn empty_list(function: &str) -> Self {
+        Self::new(
+            ErrorCode::Index,
+            "inda adong isi na",
+            format!("list untuk {function}(...) masih kosong"),
+            "Periksa dulu dengan bahat(list) > 0.",
         )
     }
 
@@ -120,9 +162,33 @@ impl Error {
         Self::new(ErrorCode::Limit, "madung malewati batas", meaning, hint)
     }
 
+    pub fn number_too_large() -> Self {
+        Self::limit(
+            "hasil hitungannya terlalu besar",
+            format!(
+                "Bilangan bulat paling besar adalah {}. Untuk sisa bagi, pakai % setelah tiap perkalian.",
+                i64::MAX
+            ),
+        )
+    }
+
+    pub fn text_too_long() -> Self {
+        Self::limit(
+            "teksnya terlalu panjang",
+            "Periksa perulangan yang terus menyambung teks.",
+        )
+    }
+
+    pub fn list_too_long() -> Self {
+        Self::limit(
+            "isi listnya terlalu banyak",
+            "Periksa perulangan yang terus menambah isi list.",
+        )
+    }
+
     pub fn call_depth(function: &str) -> Self {
         Self::limit(
-            format!("{function}(...) memanggil bertingkat lebih dari 1.000 kali"),
+            format!("{function}(...) memanggil bertingkat lebih dari 100.000 kali"),
             format!("Pastikan {function} punya syarat untuk berhenti memanggil dirinya."),
         )
     }
@@ -130,7 +196,7 @@ impl Error {
     pub fn time_limit(seconds: u32) -> Self {
         Self::limit(
             format!("program berjalan lebih dari {seconds} detik"),
-            "Periksa salolot: pastikan syaratnya suatu saat menjadi sala.",
+            "Periksa perulangan: pastikan salolot suatu saat selesai.",
         )
     }
 
@@ -151,6 +217,11 @@ impl Error {
             "Jalankan program lagi dan ketik jawabannya.",
         )
     }
+}
+
+/// What a list or a text consists of.
+fn unit(kind: &str) -> &'static str {
+    if kind == "teks" { "huruf" } else { "nilai" }
 }
 
 impl fmt::Display for Error {

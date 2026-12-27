@@ -1,97 +1,146 @@
 //! Operator semantics, shared by both engines.
 
+use std::cmp::Ordering;
 use std::rc::Rc;
 
-use super::Value;
+use super::sequence::{MAX_DEPTH, repeat};
+use super::{Text, Value, number};
 use crate::MAX_SIZE;
 use crate::diagnostics::{Error, Result};
 use crate::syntax::BinaryOp;
 
 pub fn binary(op: BinaryOp, a: &Value, b: &Value) -> Result<Value> {
-    use Value::{Bool, Number, Text};
+    if let Some(result) = number::apply(op, a, b) {
+        return Ok(result);
+    }
     Ok(match (op, a, b) {
-        (BinaryOp::Eq, a, b) => Bool(equals(a, b, 0)?),
-        (BinaryOp::Ne, a, b) => Bool(!equals(a, b, 0)?),
-
-        (BinaryOp::Add, Number(a), Number(b)) => Number(a + b),
-        (BinaryOp::Sub, Number(a), Number(b)) => Number(a - b),
-        (BinaryOp::Mul, Number(a), Number(b)) => Number(a * b),
-        (BinaryOp::Div | BinaryOp::Rem, Number(_), Number(0.0)) => {
-            return Err(Error::division_by_zero());
+        (BinaryOp::Eq, ..) => Value::Bool(equals(a, b, 0)?),
+        (BinaryOp::Ne, ..) => Value::Bool(!equals(a, b, 0)?),
+        (BinaryOp::Add, Value::Text(a), Value::Text(b)) => {
+            let mut joined = Text::clone(a);
+            append(&mut joined, b)?;
+            Value::text(joined)
         }
-        (BinaryOp::Div, Number(a), Number(b)) => Number(a / b),
-        (BinaryOp::Rem, Number(a), Number(b)) => Number(a % b),
-        (BinaryOp::Lt, Number(a), Number(b)) => Bool(a < b),
-        (BinaryOp::Le, Number(a), Number(b)) => Bool(a <= b),
-        (BinaryOp::Gt, Number(a), Number(b)) => Bool(a > b),
-        (BinaryOp::Ge, Number(a), Number(b)) => Bool(a >= b),
-
-        (BinaryOp::Add, Text(a), Text(b)) => {
-            if a.len() + b.len() > MAX_SIZE {
-                return Err(Error::limit(
-                    "teksnya terlalu panjang",
-                    "Periksa perulangan yang terus menyambung teks.",
-                ));
-            }
-            let mut t = String::with_capacity(a.len() + b.len());
-            t.push_str(a);
-            t.push_str(b);
-            Text(Rc::new(t))
+        (BinaryOp::Mul, Value::List(_), Value::Int(times)) => repeat(a, *times)?,
+        (_, Value::Text(a), Value::Text(b)) if op.is_comparison() => {
+            Value::Bool(op.accepts(a.cmp(b)))
         }
-        (BinaryOp::Lt, Text(a), Text(b)) => Bool(a < b),
-        (BinaryOp::Le, Text(a), Text(b)) => Bool(a <= b),
-        (BinaryOp::Gt, Text(a), Text(b)) => Bool(a > b),
-        (BinaryOp::Ge, Text(a), Text(b)) => Bool(a >= b),
-
-        _ => return Err(type_mismatch(op, a, b)),
+        _ => return Err(failure(op, a, b)),
     })
 }
 
-fn type_mismatch(op: BinaryOp, a: &Value, b: &Value) -> Error {
-    let (ta, tb) = (a.type_name(), b.type_name());
-    let (sign, hint) = match op {
-        BinaryOp::Add => (
-            "+",
-            match (a, b) {
-                (Value::Text(_), _) | (_, Value::Text(_)) => {
-                    "Ubah dulu ke teks dengan tulisan(...), misalnya \"umur \" + tulisan(12)."
-                }
-                (Value::List(_), _) => "Untuk menambah isi list, pakai tamba(list, nilai).",
-                _ => "Tanda + hanya untuk angka dengan angka, atau teks dengan teks.",
-            },
-        ),
-        BinaryOp::Sub => ("-", "Kedua sisinya harus angka."),
-        BinaryOp::Mul => ("*", "Kedua sisinya harus angka."),
-        BinaryOp::Div => ("/", "Kedua sisinya harus angka."),
-        BinaryOp::Rem => ("%", "Kedua sisinya harus angka."),
-        BinaryOp::Lt => ("<", "Bandingkan dua angka atau dua teks."),
-        BinaryOp::Le => ("<=", "Bandingkan dua angka atau dua teks."),
-        BinaryOp::Gt => (">", "Bandingkan dua angka atau dua teks."),
-        BinaryOp::Ge => (">=", "Bandingkan dua angka atau dua teks."),
-        BinaryOp::Eq | BinaryOp::Ne => ("==", ""),
-    };
-    let hint = if op != BinaryOp::Add && matches!((a, b), (Value::Text(_), _) | (_, Value::Text(_)))
+/// `target op= right`. Text that nothing else refers to grows in place, which
+/// keeps building a long text piece by piece fast.
+pub fn update(target: &mut Value, op: BinaryOp, right: &Value) -> Result<()> {
+    if op == BinaryOp::Add
+        && let (Value::Text(text), Value::Text(right)) = (&mut *target, right)
+        && let Some(text) = Rc::get_mut(text)
     {
+        return append(text, right);
+    }
+    *target = binary(op, target, right)?;
+    Ok(())
+}
+
+fn append(text: &mut Text, more: &Text) -> Result<()> {
+    if text.as_str().len() + more.as_str().len() > MAX_SIZE {
+        return Err(Error::text_too_long());
+    }
+    text.push(more);
+    Ok(())
+}
+
+/// Explains why an operator has no result for these values.
+fn failure(op: BinaryOp, a: &Value, b: &Value) -> Error {
+    let is_number = |v: &Value| matches!(v, Value::Int(_) | Value::Float(_));
+    if !is_number(a) || !is_number(b) {
+        return type_mismatch(op, a, b);
+    }
+    let divides = matches!(op, BinaryOp::Div | BinaryOp::FloorDiv | BinaryOp::Rem);
+    let is_zero = |v: &Value| matches!(v, Value::Int(0));
+    let is_negative = |v: &Value| number::compare(v, &Value::Int(0)) == Some(Ordering::Less);
+    if divides && is_zero(b) || op == BinaryOp::Pow && is_zero(a) && is_negative(b) {
+        Error::division_by_zero()
+    } else if op == BinaryOp::Pow && is_negative(a) && matches!(b, Value::Float(_)) {
+        Error::type_mismatch(
+            format!("angka negatif tidak bisa dipangkatkan dengan pecahan {b}"),
+            "Pastikan angkanya 0 atau lebih sebelum mencari akarnya.",
+        )
+    } else {
+        Error::number_too_large()
+    }
+}
+
+fn type_mismatch(op: BinaryOp, a: &Value, b: &Value) -> Error {
+    let has_text = matches!((a, b), (Value::Text(_), _) | (_, Value::Text(_)));
+    let hint = match (op, a) {
+        (BinaryOp::Add, _) if has_text => {
+            "Ubah dulu ke teks dengan tulisan(...), misalnya \"umur \" + tulisan(12)."
+        }
+        (BinaryOp::Add, Value::List(_)) => "Untuk menambah isi list, pakai tamba(list, nilai).",
+        (BinaryOp::Add, _) => "Tanda + hanya untuk angka dengan angka, atau teks dengan teks.",
+        (BinaryOp::Mul, _) if !has_text => {
+            "Kedua sisinya harus angka. Untuk mengulang isi list, tulis [0] * 5."
+        }
+        _ if op.is_comparison() => "Bandingkan dua angka atau dua teks.",
+        _ => "Kedua sisinya harus angka.",
+    };
+    let hint = if has_text && op != BinaryOp::Add {
         format!("{hint} Ubah teks ke angka dengan angko(...).")
     } else {
         hint.to_string()
     };
     Error::type_mismatch(
-        format!("tanda {sign} tidak bisa dipakai untuk {ta} dan {tb}"),
+        format!(
+            "tanda {} tidak bisa dipakai untuk {} dan {}",
+            op.symbol(),
+            a.type_name(),
+            b.type_name()
+        ),
         hint,
     )
 }
 
+/// Orders any two values, so that sorting is well defined even when the types
+/// are mixed. `mixed` is set if it had to order values that a program may not
+/// compare; the caller then discards the result.
+pub(super) fn order(a: &Value, b: &Value, depth: usize, mixed: &mut bool) -> Ordering {
+    if let Some(order) = number::compare(a, b) {
+        return order;
+    }
+    match (a, b) {
+        (Value::Text(a), Value::Text(b)) => a.cmp(b),
+        (Value::List(a), Value::List(b)) if depth < MAX_DEPTH => {
+            if Rc::ptr_eq(a, b) {
+                return Ordering::Equal;
+            }
+            let (a, b) = (a.0.borrow(), b.0.borrow());
+            let first_difference = a
+                .iter()
+                .zip(b.iter())
+                .map(|(a, b)| order(a, b, depth + 1, mixed))
+                .find(|order| order.is_ne());
+            first_difference.unwrap_or_else(|| a.len().cmp(&b.len()))
+        }
+        _ => {
+            *mixed = true;
+            a.type_name().cmp(b.type_name())
+        }
+    }
+}
+
 fn equals(a: &Value, b: &Value, depth: usize) -> Result<bool> {
+    if let Some(order) = number::compare(a, b) {
+        return Ok(order.is_eq());
+    }
     Ok(match (a, b) {
-        (Value::Number(a), Value::Number(b)) => a == b,
         (Value::Text(a), Value::Text(b)) => a == b,
         (Value::Bool(a), Value::Bool(b)) => a == b,
         (Value::List(a), Value::List(b)) => {
             if Rc::ptr_eq(a, b) {
                 return Ok(true);
             }
-            if depth >= 200 {
+            if depth >= MAX_DEPTH {
                 return Err(Error::limit(
                     "list yang dibandingkan bertingkat terlalu dalam",
                     "Bandingkan isinya satu per satu.",
@@ -114,7 +163,11 @@ fn equals(a: &Value, b: &Value, depth: usize) -> Result<bool> {
 
 pub fn negate(n: &Value) -> Result<Value> {
     match n {
-        Value::Number(a) => Ok(Value::Number(-a)),
+        Value::Int(a) => a
+            .checked_neg()
+            .map(Value::Int)
+            .ok_or_else(Error::number_too_large),
+        Value::Float(a) => Ok(Value::Float(-a)),
         n => Err(Error::type_mismatch(
             format!("tanda - tidak bisa dipakai untuk {}", n.type_name()),
             "Pakai - di depan angka.",
@@ -144,57 +197,11 @@ pub fn truthy(n: &Value) -> Result<bool> {
 }
 
 /// Raised when a function without `mulak` is used as a value.
-pub fn missing_value(function: &str) -> Error {
-    Error::type_mismatch(
-        format!("{function}(...) tidak mengembalikan nilai"),
-        format!("Tambahkan mulak di dalam {function}, atau panggil di baris sendiri."),
-    )
-}
-
-fn position(index: &Value, len: usize) -> Result<usize> {
-    let Value::Number(n) = index else {
-        return Err(Error::type_mismatch(
-            format!("indeks list harus angka, bukan {}", index.type_name()),
-            "Tulis misalnya d[0] untuk isi pertama.",
-        ));
+pub fn missing_value(function: &str, builtin: bool) -> Error {
+    let hint = if builtin {
+        format!("Panggil {function}(...) di baris sendiri, lalu pakai listnya.")
+    } else {
+        format!("Tambahkan mulak di dalam {function}, atau panggil di baris sendiri.")
     };
-    if *n != n.trunc() {
-        return Err(Error::type_mismatch(
-            format!("indeks list harus bilangan bulat, bukan {index}"),
-            "Tulis misalnya d[0] untuk isi pertama.",
-        ));
-    }
-    if *n < 0.0 || *n >= len as f64 {
-        return Err(Error::index_out_of_range(&index.to_string(), len));
-    }
-    Ok(*n as usize)
-}
-
-fn not_a_list(n: &Value) -> Error {
-    Error::type_mismatch(
-        format!("tanda [ ] hanya untuk list, bukan {}", n.type_name()),
-        "Buat list dengan kurung siku, misalnya baen d = [1, 2, 3].",
-    )
-}
-
-pub fn get_index(list: &Value, index: &Value) -> Result<Value> {
-    let Value::List(d) = list else {
-        return Err(not_a_list(list));
-    };
-    let items = d.0.borrow();
-    let i = position(index, items.len())?;
-    Ok(items[i].clone())
-}
-
-pub fn set_index(list: &Value, index: &Value, value: Value) -> Result<()> {
-    let Value::List(d) = list else {
-        return Err(not_a_list(list));
-    };
-    let mut items = d.0.borrow_mut();
-    let i = position(index, items.len())?;
-    let previous = std::mem::replace(&mut items[i], value);
-    // The old value may point back to this list, so end the borrow first.
-    drop(items);
-    drop(previous);
-    Ok(())
+    Error::type_mismatch(format!("{function}(...) tidak mengembalikan nilai"), hint)
 }

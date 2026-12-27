@@ -33,7 +33,9 @@ pub fn format(source: &str) -> Result<String> {
                     dedent = is_else;
                     opens = !is_else;
                 }
-                TokenKind::Keyword(Keyword::While | Keyword::Function) if first => opens = true,
+                TokenKind::Keyword(Keyword::While | Keyword::For | Keyword::Function) if first => {
+                    opens = true
+                }
                 TokenKind::Keyword(Keyword::End) if first => blocks -= 1,
                 TokenKind::Symbol("(" | "[") => brackets += 1,
                 TokenKind::Symbol(")" | "]") => {

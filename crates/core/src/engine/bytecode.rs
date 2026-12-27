@@ -18,6 +18,20 @@ pub enum Op {
     MakeList(u32),
     GetIndex,
     SetIndex,
+    /// `list[index] op= value`
+    UpdateIndex(BinaryOp),
+    Slice(SliceEnd),
+    /// Replaces a list by its items, which must be this many.
+    Unpack(u32),
+
+    /// Checks the two bounds on the stack and turns them into the next number
+    /// and how many are left. The operand tells whether the end is included.
+    PrepareRange(bool),
+    /// Operands: slot of the state left by [`Op::PrepareRange`], exit. Pushes
+    /// the next number, or jumps to the exit if there is none.
+    NextInRange(u32, u32),
+    /// Like [`Op::NextInRange`], for a list or text followed by a cursor.
+    NextItem(u32, u32),
 
     Neg,
     Not,
@@ -28,9 +42,12 @@ pub enum Op {
     /// [`Op::Binary`] whose right side is a constant or a local.
     BinaryConst(BinaryOp, u32),
     BinaryLocal(BinaryOp, u32),
-    /// `x = x op constant`, as in `i = i + 1`. Operands: slot, constant.
-    UpdateLocal(BinaryOp, u32, u32),
-    UpdateGlobal(BinaryOp, u32, u32),
+    /// `x op= value`. The operand is the slot.
+    UpdateLocal(BinaryOp, u32),
+    UpdateGlobal(BinaryOp, u32),
+    /// `x op= constant`, as in `i += 1`. Operands: slot, constant.
+    UpdateLocalConst(BinaryOp, u32, u32),
+    UpdateGlobalConst(BinaryOp, u32, u32),
     /// A comparison followed by [`Op::JumpIfFalse`]. The target comes last,
     /// after the constant or local on the right side, if any.
     JumpUnless(BinaryOp, u32),
@@ -64,6 +81,16 @@ pub enum Op {
     Show,
     Pop(u32),
     Halt,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub enum SliceEnd {
+    /// `[a..]`; there is no end on the stack.
+    Open,
+    /// `[a..b]`
+    Exclusive,
+    /// `[a..=b]`
+    Inclusive,
 }
 
 #[derive(Debug, Clone, Copy)]

@@ -4,11 +4,11 @@
 //! budget is used up, with all state kept on the VM's own stacks. That lets a
 //! browser worker stay responsive without threads or shared memory.
 
-use super::bytecode::{Image, Op};
+use super::bytecode::{Image, Op, SliceEnd};
 use super::compiler::compile;
 use crate::MAX_CALL_DEPTH;
 use crate::diagnostics::{Error, Result, suggest};
-use crate::runtime::{BUILTINS, Rng, Value, ops};
+use crate::runtime::{BUILTINS, Builtin, Rng, Value, number, ops, sequence};
 use crate::syntax::{BinaryOp, Program};
 
 const BALANCED: &str = "the compiler keeps the stacks balanced";
@@ -41,6 +41,8 @@ pub struct Vm {
     paused_line: u32,
     output: String,
     rng: Rng,
+    /// See [`super::tree::Interpreter::max_depth`].
+    pub max_depth: usize,
 }
 
 impl Vm {
@@ -55,6 +57,7 @@ impl Vm {
             paused_line: 1,
             output: String::new(),
             rng: Rng::new(seed),
+            max_depth: MAX_CALL_DEPTH,
         }
     }
 
@@ -105,6 +108,11 @@ impl Vm {
 
     fn line_of(&self, address: usize) -> u32 {
         self.image.lines.get(address).copied().unwrap_or(1)
+    }
+
+    /// A function of the program replaces a built-in one of the same name.
+    fn is_builtin(&self, name: &str) -> bool {
+        Builtin::from_name(name).is_some() && !self.image.has_function(name)
     }
 
     fn undefined_variable(&self, slot: u32) -> Error {
@@ -161,8 +169,20 @@ impl Vm {
                     Some(value) => value,
                     None => {
                         let value = check!(ops::binary($op, left, right));
-                        budget = budget.saturating_sub(text_cost(&value));
+                        budget = budget.saturating_sub(cost(&value));
                         value
+                    }
+                }
+            }};
+        }
+        macro_rules! update {
+            ($op:expr, $target:expr, $right:expr) => {{
+                let (target, right) = ($target, &*$right);
+                match number_op($op, target, right) {
+                    Some(value) => *target = value,
+                    None => {
+                        check!(ops::update(target, $op, right));
+                        budget = budget.saturating_sub(cost(right));
                     }
                 }
             }};
@@ -209,13 +229,68 @@ impl Vm {
                 Op::GetIndex => {
                     let index = pop!();
                     let list = top!();
-                    *list = check!(ops::get_index(list, &index));
+                    *list = check!(sequence::get(list, &index));
                 }
                 Op::SetIndex => {
                     let value = pop!();
                     let index = pop!();
                     let list = pop!();
-                    check!(ops::set_index(&list, &index, value));
+                    check!(sequence::set(&list, &index, value));
+                }
+                Op::UpdateIndex(op) => {
+                    let value = pop!();
+                    let index = pop!();
+                    let list = pop!();
+                    check!(sequence::update(&list, &index, op, &value));
+                }
+                Op::Slice(end) => {
+                    let last = match end {
+                        SliceEnd::Open => None,
+                        SliceEnd::Exclusive | SliceEnd::Inclusive => Some(pop!()),
+                    };
+                    let inclusive = matches!(end, SliceEnd::Inclusive);
+                    let first = pop!();
+                    let target = top!();
+                    *target = check!(sequence::slice(target, &first, last.as_ref(), inclusive));
+                    budget = budget.saturating_sub(cost(target));
+                }
+                Op::Unpack(count) => {
+                    let items = check!(sequence::unpack(&pop!(), count as usize));
+                    self.stack.extend(items);
+                }
+
+                Op::PrepareRange(inclusive) => {
+                    let end = pop!();
+                    let start = top!();
+                    let (first, count) = check!(sequence::range(start, &end, inclusive));
+                    *start = Value::Int(first);
+                    self.stack.push(Value::Int(count));
+                }
+                Op::NextInRange(slot, exit) => {
+                    let slot = base + slot as usize;
+                    let [Value::Int(next), Value::Int(left)] = &mut self.stack[slot..slot + 2]
+                    else {
+                        unreachable!("{BALANCED}");
+                    };
+                    if *left == 0 {
+                        ip = exit as usize;
+                    } else {
+                        let current = *next;
+                        *left -= 1;
+                        // Only wraps after the last number, which nobody sees.
+                        *next = next.wrapping_add(1);
+                        self.stack.push(Value::Int(current));
+                    }
+                }
+                Op::NextItem(slot, exit) => {
+                    let slot = base + slot as usize;
+                    let [items, Value::Int(cursor)] = &mut self.stack[slot..slot + 2] else {
+                        unreachable!("{BALANCED}");
+                    };
+                    match check!(sequence::next_item(items, cursor)) {
+                        Some(item) => self.stack.push(item),
+                        None => ip = exit as usize,
+                    }
                 }
 
                 Op::Neg => {
@@ -241,13 +316,25 @@ impl Vm {
                     *left = binary!(op, left, &rest[base + slot as usize]);
                 }
 
-                Op::UpdateLocal(op, slot, c) => {
-                    let target = &mut self.stack[base + slot as usize];
-                    *target = binary!(op, target, &self.image.constants[c as usize]);
+                Op::UpdateLocal(op, slot) => {
+                    let (right, rest) = self.stack.split_last_mut().expect(BALANCED);
+                    update!(op, &mut rest[base + slot as usize], right);
+                    self.stack.pop();
                 }
-                Op::UpdateGlobal(op, slot, c) => match &mut self.globals[slot as usize] {
+                Op::UpdateLocalConst(op, slot, c) => {
+                    let target = &mut self.stack[base + slot as usize];
+                    update!(op, target, &self.image.constants[c as usize]);
+                }
+                Op::UpdateGlobal(op, slot) => match &mut self.globals[slot as usize] {
                     Some(target) => {
-                        *target = binary!(op, target, &self.image.constants[c as usize]);
+                        let right = pop!();
+                        update!(op, target, &right);
+                    }
+                    None => check!(Err(self.undefined_variable(slot))),
+                },
+                Op::UpdateGlobalConst(op, slot, c) => match &mut self.globals[slot as usize] {
+                    Some(target) => {
+                        update!(op, target, &self.image.constants[c as usize]);
                     }
                     None => check!(Err(self.undefined_variable(slot))),
                 },
@@ -332,15 +419,20 @@ impl Vm {
                 }
                 Op::CallBuiltin(builtin, args) => {
                     let first = self.stack.len() - args as usize;
-                    let value = check!(builtin.call(&self.stack[first..], &mut self.rng));
-                    budget = budget.saturating_sub(text_cost(&value));
+                    let args = &self.stack[first..];
+                    let value = check!(builtin.call(args, &mut self.rng));
+                    if builtin.is_heavy() {
+                        let size = args.first().map_or(0, cost);
+                        budget = budget.saturating_sub(size.saturating_add(cost(&value)));
+                    }
                     self.stack.truncate(first);
                     self.stack.push(value);
                 }
                 Op::RequireValue(name) => {
                     if matches!(top!(), Value::Nothing) {
                         let name = self.image.constants[name as usize].to_string();
-                        check!(Err(ops::missing_value(&name)));
+                        let builtin = self.is_builtin(&name);
+                        check!(Err(ops::missing_value(&name, builtin)));
                     }
                 }
                 Op::Return | Op::ReturnNothing => {
@@ -391,7 +483,7 @@ impl Vm {
         if entry.params as usize != args {
             return Err(Error::arity(&slot.name, entry.params as usize, args));
         }
-        if self.frames.len() >= MAX_CALL_DEPTH {
+        if self.frames.len() >= self.max_depth {
             return Err(Error::call_depth(&slot.name));
         }
         Ok(entry.address as usize)
@@ -412,7 +504,7 @@ impl Vm {
 #[inline(always)]
 fn copy(value: &Value) -> Value {
     match value {
-        Value::Number(n) => Value::Number(*n),
+        Value::Int(n) => Value::Int(*n),
         other => other.clone(),
     }
 }
@@ -421,17 +513,19 @@ fn copy(value: &Value) -> Value {
 #[inline(always)]
 fn store(target: &mut Value, source: &mut Value) {
     match (&mut *target, &*source) {
-        (Value::Number(t), Value::Number(s)) => *t = *s,
+        (Value::Int(t), Value::Int(s)) => *t = *s,
         _ => std::mem::swap(target, source),
     }
 }
 
-/// Budget spent on building a text, so that a few huge ones cannot make a
-/// slice run for long. Copying this many bytes costs about one iteration.
-fn text_cost(value: &Value) -> u32 {
+/// Budget for making a value of this size, so that a few huge ones cannot make
+/// a slice run for long. Copying this much costs about one iteration.
+fn cost(value: &Value) -> u32 {
     const BYTES_PER_UNIT: usize = 512;
+    const ITEMS_PER_UNIT: usize = 32;
     match value {
-        Value::Text(text) => (text.len() / BYTES_PER_UNIT) as u32,
+        Value::Text(text) => (text.as_str().len() / BYTES_PER_UNIT) as u32,
+        Value::List(list) => (list.0.borrow().len() / ITEMS_PER_UNIT) as u32,
         _ => 0,
     }
 }
@@ -439,33 +533,9 @@ fn text_cost(value: &Value) -> u32 {
 /// `None` means the operation needs the general path in [`ops::binary`].
 #[inline(always)]
 fn number_op(op: BinaryOp, left: &Value, right: &Value) -> Option<Value> {
-    let (Value::Number(x), Value::Number(y)) = (left, right) else {
-        return None;
-    };
-    let (x, y) = (*x, *y);
-    Some(match op {
-        BinaryOp::Add => Value::Number(x + y),
-        BinaryOp::Sub => Value::Number(x - y),
-        BinaryOp::Mul => Value::Number(x * y),
-        BinaryOp::Div if y != 0.0 => Value::Number(x / y),
-        BinaryOp::Rem if y != 0.0 => Value::Number(remainder(x, y)),
-        BinaryOp::Div | BinaryOp::Rem => return None,
-        BinaryOp::Lt => Value::Bool(x < y),
-        BinaryOp::Le => Value::Bool(x <= y),
-        BinaryOp::Gt => Value::Bool(x > y),
-        BinaryOp::Ge => Value::Bool(x >= y),
-        BinaryOp::Eq => Value::Bool(x == y),
-        BinaryOp::Ne => Value::Bool(x != y),
-    })
-}
-
-/// Same result as `x % y`; the integer path avoids the slow `fmod` call.
-#[inline]
-fn remainder(x: f64, y: f64) -> f64 {
-    let (a, b) = (x as i32, y as i32);
-    if f64::from(a) == x && f64::from(b) == y && a >= 0 && b > 0 {
-        f64::from(a % b)
+    if let (Value::Int(x), Value::Int(y)) = (left, right) {
+        number::integers(op, *x, *y)
     } else {
-        x % y
+        number::apply(op, left, right)
     }
 }
