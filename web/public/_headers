@@ -3,5 +3,8 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
 
+# Pages carry their own policy (src/site/layout.ts). A worker does not take that
+# over, so the one that runs programs gets a stricter one here.
 /assets/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'
   Cache-Control: public, max-age=31536000, immutable

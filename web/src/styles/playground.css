@@ -299,6 +299,24 @@
   cursor: pointer;
 }
 
+.example-menu .saved-draft {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.saved-draft > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved-draft > .caption {
+  flex: none;
+  font-size: 0.875rem;
+}
+
 .example-menu:popover-open {
   animation: drop 200ms var(--ease);
 }

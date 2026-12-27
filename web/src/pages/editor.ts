@@ -1,15 +1,16 @@
 import { EXAMPLE_GROUPS, EXAMPLES } from "../content/examples.ts";
 import { Playground } from "../playground/playground.ts";
-import { loadDraft, saveDraft } from "../share/draft.ts";
+import { savedDrafts, TabDraft } from "../share/draft.ts";
 import { fromHash, toHash } from "../share/link.ts";
 import { upgrade } from "../share/upgrade.ts";
-import { withLanguage } from "../site/start.ts";
+import { whenShown, withLanguage } from "../site/start.ts";
 import { setUpCardDialog } from "../ui/card-dialog.ts";
 import { byId, element } from "../ui/dom.ts";
 import { toast } from "../ui/toast.ts";
 import { toggleButton, toolButton } from "../ui/tool-button.ts";
 
 const UPGRADED = "Kata-kata di program ini sudah disesuaikan dengan MandaiLang terbaru.";
+const SAVED_AT = new Intl.DateTimeFormat("id", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const parent = byId("playground", HTMLElement);
 const menu = byId("example-menu", HTMLElement);
 const openCard = setUpCardDialog();
@@ -22,11 +23,12 @@ function fromAddress(): string | undefined {
 
 withLanguage(parent, (language) => {
   const linked = fromAddress();
-  const draft = loadDraft();
+  const tab = new TabDraft(linked !== undefined, whenShown);
+  const draft = tab.found?.source;
   const saved = draft === undefined ? undefined : upgrade(draft);
   const found = linked ?? draft ?? EXAMPLES[0]?.code ?? "";
   const source = upgrade(found);
-  if (linked === undefined && saved !== undefined && saved !== draft) saveDraft(saved);
+  if (linked === undefined && saved !== undefined && saved !== draft) tab.save(saved);
 
   const examples = toolButton("examples", "Contoh");
   examples.setAttribute("popovertarget", menu.id);
@@ -48,7 +50,7 @@ withLanguage(parent, (language) => {
       }),
     ],
     onChange(text) {
-      saveDraft(text);
+      tab.save(text);
       // The address still names the program as it was before this change.
       if (location.hash) history.replaceState(null, "", location.pathname + location.search);
     },
@@ -100,6 +102,30 @@ withLanguage(parent, (language) => {
     }
   }
 
+  const drafts = element("div");
+  menu.append(drafts);
+
+  /** Programs from other tabs and earlier visits. */
+  function listDrafts(): void {
+    const sources = new Set([playground.source]);
+    const rows = savedDrafts().flatMap(({ id, source, saved }) => {
+      if (id === tab.id || sources.has(source)) return [];
+      sources.add(source);
+      const [firstLine = ""] = source.trim().split("\n");
+      const time = saved > 0 ? [element("span", "caption", SAVED_AT.format(saved))] : [];
+      const choice = element("button", "saved-draft", element("span", "", firstLine), ...time);
+      choice.type = "button";
+      choice.addEventListener("click", () => {
+        menu.hidePopover();
+        open(upgrade(source));
+      });
+      return [element("li", "", choice)];
+    });
+    drafts.replaceChildren(
+      ...(rows.length > 0 ? [element("h2", "", "Tersimpan di browser ini"), element("ul", "", ...rows)] : []),
+    );
+  }
+
   for (const { title, examples } of EXAMPLE_GROUPS) {
     const list = element("ul");
     for (const { title, code } of examples) {
@@ -114,7 +140,8 @@ withLanguage(parent, (language) => {
     menu.append(element("h2", "", title), list);
   }
   // Popovers sit in the top layer, so the menu is placed under its button here.
-  menu.addEventListener("beforetoggle", () => {
+  menu.addEventListener("beforetoggle", ({ newState }) => {
+    if (newState === "open") listDrafts();
     const { left, bottom } = examples.getBoundingClientRect();
     menu.style.left = `${left}px`;
     menu.style.top = `${bottom + 6}px`;
