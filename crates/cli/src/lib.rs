@@ -2,6 +2,7 @@
 
 mod repl;
 mod runner;
+mod samples;
 
 use std::env;
 use std::fs;
@@ -15,10 +16,11 @@ const HELP: &str = "\
 MandaiLang, bahasa pemrograman berkata kunci Mandailing
 
 Pemakaian:
-  mdl file.mdlg       menjalankan program
+  mdl file.mdlg       menjalankan program; kata setelahnya menjadi args()
   mdl                 membuka mode interaktif (REPL)
   mdl poda            menampilkan Poda Na Lima
   mdl fmt file.mdlg   merapikan indentasi
+  mdl uji file.mdlg   mencocokkan program dengan contoh file1.in dan file1.out
   mdl --version       menampilkan versi
   mdl --help          menampilkan bantuan ini
 ";
@@ -56,13 +58,15 @@ fn dispatch(args: &[&str]) -> CliResult {
         ["poda"] => print(&poda()),
         ["fmt", file] => format_file(file),
         ["fmt", ..] => Err(Failure::Usage("Pemakaian: mdl fmt file.mdlg".into())),
+        ["uji", file] => samples::check(file, None),
+        ["uji", file, folder] => samples::check(file, Some(folder)),
+        ["uji", ..] => Err(Failure::Usage(
+            "Pemakaian: mdl uji file.mdlg, atau mdl uji file.mdlg folder_contoh".into(),
+        )),
         [option, ..] if option.starts_with('-') => Err(Failure::Usage(format!(
             "Pilihan {option} tidak dikenal. Lihat mdl --help."
         ))),
-        [file] => runner::run_source(&read_source(file)?),
-        _ => Err(Failure::Usage(
-            "Argumen terlalu banyak. Pemakaian: mdl file.mdlg".into(),
-        )),
+        [file, args @ ..] => runner::run_file(file, args),
     }
 }
 
