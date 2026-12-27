@@ -54,9 +54,9 @@ Yang perlu ditanyakan ke penutur: BRIN 36 menulis `Mdl pala` untuk "atau", tetap
 | ubah ke angka | angka | **`angko`** | angka | TPP; WIKI 17 ("angko on sian The World Factbook"). KAM 32 mencatat *angko* "tanda (pada pohon)" dan KAM 31 *angka* "bilangan" | sedang: kamus dan pemakaian berbeda |
 | bilangan acak | acak | **`parbaeni`** | acak | TPP; tidak ditemukan di KAM, BRIN, atau WIKI | sedang: hanya satu peninjau |
 | banyaknya isi | panjang | **`bahat`** | banyak | TPP; KAM 46 *bahat* "banyak"; BRIN 47 "sajia bahat" = berapa banyak; WIKI 348 | tinggi |
-| tambah ke daftar | tambah | **`tamba`** | tambah | KAM 221 *tamba* "tambah" | tinggi |
+| tambah ke list | tambah | **`tamba`** | tambah | KAM 221 *tamba* "tambah" | tinggi |
 
-Semua nama lama (`manang`, `suratkon`, `tutu`, `gabus`, `teks`, `surat`, `angka`, `acak`, `panjang`, `ginjang`, `tambah`) tetap dikenali pesan error, yang lalu menyarankan kata barunya. Tautan program yang dibagikan sebelum kosakata berubah jadi mudah diperbaiki.
+Semua nama lama (`manang`, `suratkon`, `tutu`, `gabus`, `teks`, `surat`, `angka`, `acak`, `panjang`, `ginjang`, `tambah`) tetap dikenali pesan error, yang lalu menyarankan kata barunya. Link program yang dibagikan sebelum kosakata berubah jadi mudah diperbaiki.
 
 ## Pesan error
 
@@ -74,7 +74,7 @@ Setiap kalimat disusun dari kata yang tercatat di sumber. Susunannya buatan pela
 | MDL006 | inda adong isi i indeks 5 | tidak ada isi di indeks 5 | *indeks* WIKI 32 (serapan) |
 | MDL007 | madung malewati batas | sudah melewati batas | KAM *madung* "sudah"; BRIN 122 *malewati*, 43 *batas* |
 | MDL008 | inda bisa manjadi angko | tidak bisa menjadi angka | BRIN 54; *manjadi* WIKI 1.398; TPP |
-| MDL008 | inda adong isi na | tidak ada isinya (masukan habis) | BRIN 30 *adong*; KAM 129 *isi* |
+| MDL008 | inda adong isi na | tidak ada isinya (input habis) | BRIN 30 *adong*; KAM 129 *isi* |
 
 ## Antarmuka web
 
@@ -142,5 +142,5 @@ Daftar huruf Mandailing diambil dari UNI bagian 7.5, dicocokkan dengan tiga cont
 Pemeriksaan ulang 27 Desember 2026:
 
 - **Huruf.** Semua huruf cocok dengan UNI 7.5. *ka* dan *ca* memang *ha* dan *sa* yang diberi *tompi*; WIKI mencatat hal yang sama: "Tompi ima pula get mangubah uruf Ha manjadi uruf Ka, dohot uruf Sa mandaji Ca".
-- **Urutan tanda.** UNI menetapkan vokal disimpan sebelum huruf mati (*tip* = ta, i, pa, pangolat), dan font yang memindahkan letaknya di layar. Keluaran kita mengikuti urutan itu.
+- **Urutan tanda.** UNI menetapkan vokal disimpan sebelum huruf mati (*tip* = ta, i, pa, pangolat), dan font yang memindahkan letaknya di layar. Output kita mengikuti urutan itu.
 - **Huruf *k* di akhir.** [Wikipedia Inggris](https://en.wikipedia.org/wiki/Batak_script) mencatat tompi bersifat opsional, dan *ha* tanpa tompi dibaca *k* di akhir suku kata. Kita tetap menulis tompi agar bacaannya tidak ganda. Pembaca aksara yang terbiasa dengan naskah lama mungkin lebih suka tanpa tompi; ini masih perlu ditanyakan.

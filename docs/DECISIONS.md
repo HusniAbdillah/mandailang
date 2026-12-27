@@ -9,21 +9,21 @@ Catatan keputusan yang belum diatur PRD, atau yang menyimpang darinya.
 | `manang` diganti `sanga` | Kamus BRIN mencatat *manang* untuk Pesisir, Toba, dan Dairi. *sanga* tercatat di kamus Angkola Mandailing dan muncul 876 kali di Wikipedia Mandailing. Rinciannya di [VOCABULARY.md](VOCABULARY.md). |
 | `suratkon`, `tutu`, `gabus` diganti `tuliskon`, `botul`, `sala` | Koreksi pemilik proyek saat meninjau kosakata. *botul* dan *sala* juga jauh lebih sering muncul di Wikipedia Mandailing. |
 | `teks`, `angka`, `acak`, `panjang`, `tambah` diganti `tulisan`, `angko`, `parbaeni`, `bahat`, `tamba` | Padanan Mandailing dari kamus dan tinjauan yang sama. |
-| Kata lama tidak dijadikan sinonim | Satu konsep satu kata membuat program mudah dibaca dan diajarkan. Kata lama tetap dikenali, dan pesan error menyebutkan kata barunya. Playground memperbarui sendiri program simpanan dan tautan lama saat dibuka. |
+| Kata lama tidak dijadikan sinonim | Satu konsep satu kata membuat program mudah dibaca dan diajarkan. Kata lama tetap dikenali, dan pesan error menyebutkan kata barunya. Playground memperbarui sendiri program simpanan dan link lama saat dibuka. |
 | Nama file dokumen berbahasa Inggris | Permintaan pemilik. KOSAKATA.md menjadi `docs/VOCABULARY.md`, KEPUTUSAN.md menjadi `docs/DECISIONS.md`. Isinya tetap berbahasa Indonesia karena pembacanya penutur dan peninjau. |
 | Komentar dan identifier kode berbahasa Inggris | Permintaan pemilik. Kata kunci, pesan error, dan contoh program tetap Mandailing dan Indonesia karena itu isi produk. |
 | Mesin virtual dibuat sebelum playground | Playground perlu program yang bisa dijeda untuk Henti, batas waktu, dan `sapai`. Mesin virtual bisa berhenti di tengah jalan; interpreter pohon tidak, kecuali dengan SharedArrayBuffer yang butuh header server khusus. |
 
 ## Bahasa
 
-- **Baris baru di dalam kurung diabaikan.** Daftar panjang jadi mudah dibaca, tanpa tanda sambung.
+- **Baris baru di dalam kurung diabaikan.** List panjang jadi mudah dibaca, tanpa tanda sambung.
 - **`baen` ulang di blok yang sama diperbolehkan.** Pemula sering menempel ulang baris yang sama, terutama di mode interaktif.
 - **Nama fungsi terpisah dari nama variabel.** `baen gordang = 1` tidak merusak `gordang(9)`.
 - **Fungsi buatan sendiri boleh menggantikan fungsi bawaan.** Menambah fungsi bawaan di versi berikutnya tidak akan merusak program lama.
-- **Nama yang tidak ada baru jadi error saat dijalankan.** Bagian yang benar tetap menghasilkan keluaran, jadi pemula melihat sejauh mana programnya jalan.
+- **Nama yang tidak ada baru jadi error saat dijalankan.** Bagian yang benar tetap menghasilkan output, jadi pemula melihat sejauh mana programnya jalan.
 - **Perbandingan tidak bisa dirangkai.** `0 < x < 10` ditolak dengan saran memakai `dohot`, bukan diam-diam salah arti.
 - **Teks tidak bisa diindeks.** Potongan teks bisa menyusul bila ada kebutuhan nyata.
-- **Masukan habis memakai MDL008.** Kode yang ada paling dekat dengan masalahnya, jadi tidak perlu kode baru.
+- **Input habis memakai MDL008.** Kode yang ada paling dekat dengan masalahnya, jadi tidak perlu kode baru.
 - **Batas ukuran 10 juta** menghentikan program yang kabur sebelum memori habis.
 
 ## Arsitektur
@@ -33,7 +33,7 @@ Catatan keputusan yang belum diatur PRD, atau yang menyimpang darinya.
 - **Mesin virtual bisa dijeda.** `run(anggaran)` kembali saat selesai, saat butuh jawaban, atau saat anggarannya habis. CLI dan web memakai antarmuka yang sama.
 - **Instruksi gabungan.** Perbandingan yang diikuti lompatan dan `x = x + konstanta` masing-masing menjadi satu instruksi, karena muncul di hampir setiap perulangan.
 - **WebAssembly tanpa wasm-bindgen.** Antarmukanya sekitar sepuluh fungsi yang bertukar teks JSON. Pembungkus TypeScript-nya pendek dan tidak perlu alat tambahan saat build.
-- **File keluaran yang sama untuk semua platform.** `tests/expected` diperiksa oleh tes inti, tes CLI, dan tes WebAssembly. Itu cara memastikan komputer dan web berperilaku sama.
+- **File output yang sama untuk semua platform.** `tests/expected` diperiksa oleh tes inti, tes CLI, dan tes WebAssembly. Itu cara memastikan komputer dan web berperilaku sama.
 - **Playground diterbitkan lewat Cloudflare Pages** di `mandailang.pages.dev`: gratis, kunjungan tanpa batas, dan alamatnya pendek. Cloudflare menjalankan `scripts/build-site.sh` setiap ada push ke `main`. Situsnya statis dengan alamat relatif, jadi pindah hosting cukup dengan menyalin `web/dist`.
 - **Mode terjemahan berupa arti di bawah kata**, bukan salinan program dalam bahasa Indonesia. Pembaca melihat kata Mandailing dan artinya sekaligus, dan programnya tetap bisa diubah.
 - **Nama paket.** Per 26 Desember 2026 `mandailang` belum terdaftar di crates.io dan npm, sedangkan `mdl` sudah dipakai di keduanya. Paketnya memakai nama `mandailang`; `mdl` hanya nama perintah.
