@@ -1,6 +1,8 @@
 //! Bilingual errors: a Mandailing sentence, its Indonesian meaning, and a hint.
 
 use std::fmt;
+use std::io::{self, ErrorKind};
+use std::rc::Rc;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ErrorCode {
@@ -12,6 +14,9 @@ pub enum ErrorCode {
     Index = 6,
     Limit = 7,
     Input = 8,
+    /// Raised by the program itself with `tolak`.
+    Refused = 9,
+    File = 10,
 }
 
 impl fmt::Display for ErrorCode {
@@ -25,6 +30,8 @@ pub struct Error {
     pub code: ErrorCode,
     /// 1-based; 0 until the caller attaches a line with [`Error::at`].
     pub line: u32,
+    /// The used file that the line belongs to, unless it is the main program.
+    pub file: Option<Rc<str>>,
     pub message: String,
     pub meaning: String,
     pub hint: String,
@@ -42,6 +49,7 @@ impl Error {
         Error {
             code,
             line: 0,
+            file: None,
             message: message.into(),
             meaning: meaning.into(),
             hint: hint.into(),
@@ -130,6 +138,16 @@ impl Error {
         )
     }
 
+    /// `map[key]` where there is no such key.
+    pub fn missing_key(key: impl fmt::Display) -> Self {
+        Self::new(
+            ErrorCode::Index,
+            format!("inda adong isi i indeks {key}"),
+            format!("map ini tidak punya kunci {key}"),
+            "Periksa dulu dengan adong(map, kunci), atau pakai isi(map, kunci, nilai_lain).",
+        )
+    }
+
     /// `range` is the slice as the program states it, such as `2..9`.
     pub fn slice_out_of_range(kind: &str, range: &str, backwards: bool, len: usize) -> Self {
         let hint = if backwards {
@@ -155,6 +173,49 @@ impl Error {
             "inda adong isi na",
             format!("list untuk {function}(...) masih kosong"),
             "Periksa dulu dengan bahat(list) > 0.",
+        )
+    }
+
+    pub fn refused(message: &str) -> Self {
+        Self::new(
+            ErrorCode::Refused,
+            message,
+            "program ini sendiri yang berhenti dengan tolak(...)",
+            "Baca pesannya, atau tangani dengan cubo.",
+        )
+    }
+
+    pub fn file(path: &str, error: &io::Error) -> Self {
+        let reason = match error.kind() {
+            ErrorKind::NotFound => "file atau foldernya tidak ditemukan".into(),
+            ErrorKind::PermissionDenied => "tidak ada izin membukanya".into(),
+            ErrorKind::InvalidData => "isinya bukan teks UTF-8".into(),
+            _ => error.to_string(),
+        };
+        Self::new(
+            ErrorCode::File,
+            format!("inda bisa mambuka \"{path}\""),
+            format!("file \"{path}\" tidak bisa dipakai: {reason}"),
+            "Periksa nama file dan foldernya.",
+        )
+    }
+
+    /// Something this platform does not offer.
+    pub fn unavailable(meaning: &str) -> Self {
+        Self::new(
+            ErrorCode::File,
+            "inda bisa di son",
+            meaning,
+            "Pasang mdl di komputermu, lalu jalankan programnya di sana.",
+        )
+    }
+
+    pub fn not_json(found: String) -> Self {
+        Self::new(
+            ErrorCode::Input,
+            "inda sarupo jenis na",
+            format!("teks ini bukan JSON yang benar: {found}"),
+            "Periksa tanda kutip, koma, dan kurungnya.",
         )
     }
 
@@ -226,10 +287,14 @@ fn unit(kind: &str) -> &'static str {
 
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "Sala [{}] ", self.code)?;
+        if let Some(file) = &self.file {
+            write!(f, "{file} ")?;
+        }
         write!(
             f,
-            "Sala [{}] baris {}: {}\n  Artinya: {}.\n  Saran: {}",
-            self.code, self.line, self.message, self.meaning, self.hint
+            "baris {}: {}\n  Artinya: {}.\n  Saran: {}",
+            self.line, self.message, self.meaning, self.hint
         )
     }
 }
