@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
-import { layout, preloadFonts } from "./src/site/layout.ts";
+import { layout, preload } from "./src/site/layout.ts";
 import { PAGES } from "./src/site/pages.ts";
 
 const local = (path: string) => fileURLToPath(new URL(path, import.meta.url));
@@ -13,7 +13,7 @@ export default defineConfig({
   base: "./",
   // An unknown address is an error, not the home page.
   appType: "mpa",
-  plugins: [layout(version), preloadFonts()],
+  plugins: [layout(version), preload()],
   build: {
     rollupOptions: { input: PAGES.map(({ path }) => local(`${path}index.html`)) },
   },

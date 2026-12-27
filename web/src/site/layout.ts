@@ -27,20 +27,29 @@ const CONTENT_SECURITY_POLICY = [
 ].join("; ");
 
 /** Asks for the text fonts early, so that text does not change shape on arrival. */
-export function preloadFonts(): Plugin {
+/** What every page needs, but would otherwise find only after its styles and scripts. */
+const PRELOADS = [
+  { file: /(host-grotesk|geist-mono)-latin-wght-normal.*\.woff2$/, as: "font", type: "font/woff2" },
+  { file: /mandailang-.*\.wasm$/, as: "fetch", type: "application/wasm" },
+];
+
+export function preload(): Plugin {
   return {
-    name: "mandailang-preload-fonts",
+    name: "mandailang-preload",
     transformIndexHtml: {
       order: "post",
       handler(_, { bundle, path }) {
         const root = path === "/index.html" ? "./" : "../";
-        return Object.keys(bundle ?? {})
-          .filter((file) => /(host-grotesk|geist-mono)-latin-wght-normal.*\.woff2$/.test(file))
-          .map((file) => ({
-            tag: "link",
-            attrs: { rel: "preload", as: "font", type: "font/woff2", crossorigin: true, href: root + file },
-            injectTo: "head" as const,
-          }));
+        const files = Object.keys(bundle ?? {});
+        return PRELOADS.flatMap(({ file: pattern, as, type }) =>
+          files
+            .filter((file) => pattern.test(file))
+            .map((file) => ({
+              tag: "link",
+              attrs: { rel: "preload", as, type, crossorigin: true, href: root + file },
+              injectTo: "head" as const,
+            })),
+        );
       },
     },
   };
