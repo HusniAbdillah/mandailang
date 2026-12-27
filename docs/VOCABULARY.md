@@ -97,7 +97,7 @@ Juga **menunggu keputusan pemilik proyek**.
 | tulis file | `simpan` | simpan | BRIN 260 (`Mdl simpan`) | tinggi |
 | waktu sekarang | `sannari` | sekarang | KAM 197 | tinggi |
 
-Istilah yang dipakai programmer di mana pun tidak diterjemahkan, supaya pengetahuannya terbawa ke bahasa lain: `list`, `map`, `set`, `heap`, `copy`, `reverse`, `upper`, `lower`, `trim`, `ord`, `chr`, `abs`, `sqrt`, `round`, `floor`, `ceil`, `sin`, `cos`, `atan2`, `log`, `exp`, `date`, `json`, `parse_json`, dan `args`.
+Istilah yang dipakai programmer di mana pun tidak diterjemahkan, supaya pengetahuannya terbawa ke bahasa lain: `list`, `map`, `set`, `multiset`, `heap`, `big`, `gcd`, `lcm`, `next_permutation`, `permutations`, `copy`, `reverse`, `upper`, `lower`, `trim`, `ord`, `chr`, `abs`, `sqrt`, `round`, `floor`, `ceil`, `sin`, `cos`, `atan2`, `log`, `exp`, `date`, `json`, `parse_json`, dan `args`.
 
 Semua nama lama (`manang`, `suratkon`, `tutu`, `gabus`, `teks`, `surat`, `angka`, `acak`, `panjang`, `ginjang`, `tambah`) tetap dikenali pesan error, yang lalu menyarankan kata barunya. Link program yang dibagikan sebelum kosakata berubah jadi mudah diperbaiki.
 

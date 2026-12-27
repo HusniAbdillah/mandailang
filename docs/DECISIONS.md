@@ -25,6 +25,8 @@ Catatan keputusan yang belum diatur PRD, atau yang menyimpang darinya.
 - **Perbandingan tidak bisa dirangkai.** `0 < x < 10` ditolak dengan saran memakai `dohot`, bukan diam-diam salah arti.
 - **Bilangan bulat tepat, dan berhenti kalau tidak muat.** Rancangan awal memakai pecahan 64-bit untuk semua angka, jadi `1000000006 * 1000000005 % 1000000007` salah tanpa peringatan. Sekarang hasil yang tidak muat menjadi MDL007.
 - **Pemula melihat satu jenis angka.** Bilangan bulat dan pecahan disimpan berbeda, tetapi keduanya bernama "angka", dan `6 / 3` tetap `2`.
+- **Bilangan besar harus diminta dengan `big(...)`.** Python mengubah setiap bilangan yang tidak muat secara otomatis. Di sini angka biasa tetap 64 bit, jadi perulangan tetap cepat dan lupa memakai `%` langsung terlihat sebagai MDL007, bukan sebagai program yang makin lambat.
+- **`permutations` tidak mengulang urutan yang sama.** Hasilnya sama dengan mengurutkan list lalu memanggil `next_permutation` sampai `sala`.
 - **Teks dihitung per huruf, bukan per byte.** `bahat("é")` adalah 1. Isinya tidak bisa diubah, jadi aman dipakai sebagai kunci.
 - **Map dan set selalu urut.** Outputnya sama di setiap jalan dan di semua platform, `itoru` serta `iginjang` jadi mungkin, dan tidak ada input yang sengaja membuatnya lambat.
 - **Satu list untuk tumpukan dan antrean.** Menambah dan mengambil di kedua ujungnya sama cepat, jadi tidak perlu jenis lain.
