@@ -188,6 +188,14 @@
   color: var(--ink);
 }
 
+/* Four kinds do not fit beside each other on the smallest phones. */
+@media (max-width: 26rem) {
+  #kinds {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .dictionary {
   padding: 0;
   list-style: none;
