@@ -16,7 +16,7 @@ MandaiLang adalah bahasa pemrograman dengan kata kunci bahasa Mandailing. Kamu b
 
 [![Beranda MandaiLang: editor dengan arti di bawah tiap kata kunci dan hasil program, di depan atap Bagas Godang yang bercahaya](docs/images/playground.png)](https://mandailang.pages.dev)
 
-> Versi 0.5 masih versi awal. Kata kunci bisa berubah kalau ada koreksi dari penutur Mandailing.
+> Versi 0.1 masih versi awal. Kata kunci bisa berubah kalau ada koreksi dari penutur Mandailing.
 
 ## Contoh
 

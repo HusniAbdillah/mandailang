@@ -18,7 +18,7 @@ MandaiLang is a programming language whose keywords are in Mandailing, a languag
 
 The website and the documentation are in Indonesian, because most of the learners are. This page covers what you need to try the language and to contribute.
 
-> Version 0.5 is an early version. Keywords may change when Mandailing speakers correct them.
+> Version 0.1 is an early version. Keywords may change when Mandailing speakers correct them.
 
 ## Examples
 

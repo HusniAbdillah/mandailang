@@ -8,7 +8,7 @@ Ketik `anggo`, `ganop`, `salolot`, `karejo`, `bontuk`, `cubo`, `sapai`, atau `ba
 
 ```
 npx @vscode/vsce package
-code --install-extension mandailang-0.5.0.vsix
+code --install-extension mandailang-0.1.0.vsix
 ```
 
 Untuk mencoba tanpa memasang, buka folder ini di VS Code lalu tekan F5.
