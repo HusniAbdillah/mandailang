@@ -1,0 +1,69 @@
+# Sets that keep equal items, and counting how often something is there.
+
+baen m = multiset([5, 1, 3, 1, 5, 1])
+tuliskon m, bahat(m), bahat(m, 1), bahat(m, 9), jenis(m)
+tuliskon adong(m, 3), adong(m, 4), apus(m, 1), apus(m, 4), m
+tamba(m, 4)
+tamba(m, 5)
+tuliskon m, menek(m), godang(m), etong(m)
+tuliskon itoru(m, 2), iginjang(m, 2), itoru(m, 0), iginjang(m, 6), itoru(m, 5)
+ganop x : m
+    tuliskon x
+sidung
+tuliskon list(m), set(m), reverse(m), padomu(m, "-"), susunan(m)
+
+karejo susunan(m)
+    baen d = list(m)
+    susun(d, karejo(x): -x)
+    mulak d
+sidung
+
+# Both copies stand on their own.
+baen lain = copy(m)
+tuliskon lain == m, apus(lain, 5), lain == m, bahat(lain), bahat(m)
+tuliskon multiset([1, 1, 2]) == multiset([1, 2, 2]), multiset([2, 1]) == multiset([1, 2]), multiset([1]) == {1}
+tuliskon multiset(), bahat(multiset()), multiset("horas")
+
+# Lists inside are copied, so changing the original leaves the order alone.
+baen isi_na = [2, "b"]
+baen p = multiset([isi_na, [1, "a"], isi_na])
+isi_na[0] = 0
+tuliskon p, bahat(p, [2, "b"])
+godang(p)[0] = 9
+tuliskon p
+
+# The largest item that is not above a limit, taken away again and again.
+baen tiket = multiset([5, 3, 7, 8, 5])
+ganop uang : [4, 8, 3]
+    baen harga = itoru(tiket, uang)
+    anggo harga == kosong
+        tuliskon -1
+    anggo inda
+        tuliskon harga
+        apus(tiket, harga)
+    sidung
+sidung
+
+# Counting works for lists and text too.
+tuliskon bahat([1, 2, 1, [1]], 1), bahat([[1], [1]], [1]), bahat([], 1), bahat("mandailing", "a"), bahat("aaaa", "aa"), bahat("horas", "x")
+
+karejo salah(f)
+    cubo
+        tuliskon f()
+    anggo sala e
+        tuliskon e.kode, e.arti
+    sidung
+sidung
+
+salah(karejo(): menek(multiset()))
+salah(karejo(): multiset(5))
+salah(karejo(): tamba(m, {1}))
+salah(karejo(): m[0])
+salah(karejo(): buat(m))
+salah(karejo(): m | m)
+salah(karejo(): {m})
+salah(karejo(): bahat({1}, 1))
+salah(karejo(): bahat("horas", ""))
+salah(karejo(): bahat("horas", 1))
+salah(karejo(): apus([1], 1))
+salah(karejo(): bahat(1, 2, 3))

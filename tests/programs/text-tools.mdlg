@@ -15,6 +15,7 @@ tuliskon sin(0), cos(0), exp(0), log(1), tulisan(atan2(0, -1), 6)
 tuliskon etong([1, 2.5]), etong([]), etong({3, 4}), jenis(1), jenis("a"), jenis(botul), jenis([]), jenis(set()), jenis(heap()), jenis(kosong)
 
 tuliskon json({"a": [1, 2.5, botul, kosong], "b": {"c": "\"kutip\"\n"}, 3: {1, 2}})
+tuliskon json(multiset([2, 1, 2]))
 baen data = parse_json(" {\"nama\": \"Aek \\u00e9 \\ud83d\\ude00\", \"isi\": [1, -2.5, 1e3, true, null, {}]} ")
 tuliskon data, data.isi[2] + 1, json(parse_json("[]"))
 

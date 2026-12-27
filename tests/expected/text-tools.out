@@ -9,6 +9,7 @@ botul sala 97 b é
 0 1 1 0 3.141593
 3.5 0 7 angka teks benar/salah list set heap kosong
 {"3": [1, 2], "a": [1, 2.5, true, null], "b": {"c": "\"kutip\"\n"}}
+[1, 2, 2]
 {"isi": [1, -2.5, 1000, botul, kosong, {}], "nama": "Aek é 😀"} 1001 []
 {"bulan": 1, "detik": 0, "hari": "Kamis", "jam": 0, "menit": 0, "tahun": 1970, "tanggal": 1}
 Kamis 29 2 2024 12 34 56 1969
