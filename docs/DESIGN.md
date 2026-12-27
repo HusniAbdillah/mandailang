@@ -13,7 +13,7 @@ Gambaran dasarnya adalah Bagas Godang pada malam hari: rumah gelap dengan cahaya
 
 Tiga warna pertama adalah warna bolang. Emas diambil dari perhiasan kepala pengantin (*bulang*) dan hanya menjadi aksen.
 
-Arti yang tampil di situs mengikuti Edi Nasution: merah untuk kekuatan, keberanian, dan kepahlawanan; putih untuk kesucian, kejujuran, dan kebaikan. Arti hitam tidak ditulis karena sumbernya berbeda. Nasution mengaitkannya dengan alam gaib dalam kepercayaan lama, sedangkan Liputan6 menulis kewibawaan.
+Arti yang tampil di situs mengikuti Edi Nasution: merah untuk kekuatan, keberanian, dan kepahlawanan, putih untuk kesucian, kejujuran, dan kebaikan. Arti hitam tidak ditulis karena sumbernya berbeda. Nasution mengaitkannya dengan alam gaib dalam kepercayaan lama, sedangkan Liputan6 menulis kewibawaan.
 
 Warna turunan ada di `web/src/styles/base.css` (halaman) dan `web/src/styles/code.css` (kode).
 
@@ -40,7 +40,7 @@ Merah di atas hitam tidak dipakai untuk teks. Karena merah juga warna merek, pes
 
 | Huruf | Dipakai untuk |
 |---|---|
-| Host Grotesk | semua teks; 600 untuk judul, 400 sampai 500 untuk selebihnya |
+| Host Grotesk | semua teks, dengan tebal 600 untuk judul, 400 sampai 500 untuk selebihnya |
 | Geist Mono | kode |
 | Noto Sans Batak | aksara Mandailing |
 
@@ -75,8 +75,8 @@ Aturan pemakaian:
 
 Logo terdiri dari tiga unsur:
 
-1. atap Bagas Godang dengan ujung papan yang bersilang;
-2. aksara ᯔ (ma), huruf pertama Mandailing;
+1. atap Bagas Godang dengan ujung papan yang bersilang
+2. aksara ᯔ (ma), huruf pertama Mandailing
 3. huruf I berbentuk kursor teks di nama MandaiLang.
 
 | Berkas di `brand/` | Dipakai untuk |
@@ -86,7 +86,8 @@ Logo terdiri dari tiga unsur:
 | `mark-black.svg`, `mark-white.svg` | cetak satu warna |
 | `app-icon.svg`, `app-icon-square.svg` | ikon aplikasi |
 | `favicon.svg` | ukuran di bawah 32 px, tanpa aksara |
-| `banner.svg` | kepala README dan profil organisasi |
+| `banner.webp` | kepala README dan profil organisasi |
+| `badges/` | label tech stack, lisensi, dan situs di README |
 
 Jangan mengubah warna, memiringkan, atau memberi bayangan pada logo. Beri ruang kosong di sekelilingnya paling sedikit selebar huruf I.
 
@@ -94,10 +95,24 @@ Jangan mengubah warna, memiringkan, atau memberi bayangan pada logo. Beri ruang 
 
 `web/src/ornament/roof-light.ts` menggambar dua papan bersilang dan bilah bambu di baliknya dengan WebGL. Cahayanya bergerak pelan dan condong ke arah kursor. Ini satu-satunya hiasan besar di situs:
 
-- dipakai di beranda dan di gambar yang dibagikan;
-- halaman lain hanya mendapat sisa cahayanya di sudut atas;
-- berhenti saat tidak terlihat, dan diam bila perangkat meminta gerak dikurangi;
+- dipakai di beranda dan di gambar yang dibagikan
+- halaman lain hanya mendapat sisa cahayanya di sudut atas
+- berhenti saat tidak terlihat, dan diam bila perangkat meminta gerak dikurangi
 - di perangkat tanpa kartu grafis, CSS menggantinya dengan segitiga polos.
+
+## Cahaya yang mengikuti pembaca
+
+`web/src/ui/pointer-light.ts` menyalakan cahaya hangat di belakang daftar dan teks. Di dalamnya tampak bilah anyaman polos yang sama dengan atap beranda. Anyamannya diam, hanya cahayanya yang bergerak.
+
+| Perangkat | Yang diikuti |
+|---|---|
+| dengan mouse atau trackpad | kursor, dengan sedikit jeda supaya halus |
+| layar sentuh | bacaan: cahaya berada di 42% tinggi layar dan bergeser pelan saat halaman digulir; baris di sana ikut menyala |
+
+- Dipakai di beranda, Contoh, Kamus, Budaya, Dokumentasi, serta daftar dan teks pelajaran.
+- Tidak dipakai di area kode, supaya tidak mengganggu orang yang sedang menulis program.
+- Satu halaman hanya punya satu cahaya.
+- Tidak dibuat sama sekali bila perangkat meminta gerak dikurangi.
 
 ## Tata letak
 
@@ -114,6 +129,7 @@ Jangan mengubah warna, memiringkan, atau memberi bayangan pada logo. Beri ruang 
 | pindah halaman: menu tetap, garis penanda bergeser, isi berganti | 0,4 detik | menunjukkan bahwa kita masih di situs yang sama |
 | tangga pelajaran tersusun saat terlihat | 0,8 detik, sekali | menunjukkan urutannya |
 | pita bolang membuka dari tengah | mengikuti scroll | menandai pergantian bagian |
+| cahaya di belakang daftar dan teks | mengikuti kursor atau scroll | menunjukkan baris yang sedang dibaca |
 | tombol, menu, dan toast | 0,1 sampai 0,3 detik | menjawab tindakan |
 
 Halaman tujuan disiapkan browser sejak kursor berhenti di link. Selama mesin bahasa dimuat, editor menampilkan bentuk program, bukan tulisan "Memuat", dan baru muncul setelah seperempat detik supaya tidak berkedip. Semua gerak mati bila perangkat meminta gerak dikurangi.
