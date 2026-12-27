@@ -237,9 +237,16 @@ impl Error {
         Self::limit(
             "hasil hitungannya terlalu besar",
             format!(
-                "Bilangan bulat paling besar adalah {}. Untuk sisa bagi, pakai % setelah tiap perkalian.",
+                "Bilangan bulat paling besar adalah {}. Untuk sisa bagi, pakai % setelah tiap perkalian. Untuk yang lebih besar, pakai big(...).",
                 i64::MAX
             ),
+        )
+    }
+
+    pub fn big_too_long() -> Self {
+        Self::limit(
+            "bilangannya lebih dari 100.000 angka",
+            "Untuk sisa bagi, pakai % setelah tiap perkalian.",
         )
     }
 
@@ -277,6 +284,15 @@ impl Error {
             format!("inda bisa manjadi angko: \"{text}\""),
             format!("\"{text}\" tidak bisa diubah ke angka"),
             "Tulis angka saja, misalnya 12 atau 3.5.",
+        )
+    }
+
+    pub fn not_a_whole_number(text: &str) -> Self {
+        Self::new(
+            ErrorCode::Input,
+            format!("inda bisa manjadi big: \"{text}\""),
+            format!("\"{text}\" bukan bilangan bulat"),
+            "Tulis angka 0 sampai 9 saja, boleh diawali tanda minus.",
         )
     }
 

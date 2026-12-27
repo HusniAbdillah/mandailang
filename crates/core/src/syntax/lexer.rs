@@ -229,7 +229,10 @@ fn number_token(source: &str, start: usize, end: usize) -> Result<TokenKind> {
         Ok(Value::Float(n)) => Ok(TokenKind::Float(n.get())),
         _ => Err(Error::syntax(
             "angka ini terlalu besar",
-            format!("Bilangan bulat paling besar adalah {}.", i64::MAX),
+            format!(
+                "Bilangan bulat paling besar adalah {}. Untuk yang lebih besar, tulis big(\"...\").",
+                i64::MAX
+            ),
         )),
     }
 }
