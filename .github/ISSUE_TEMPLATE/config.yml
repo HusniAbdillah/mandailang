@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Celah keamanan
+    url: https://github.com/mandailang/mandailang/security/advisories/new
+    about: Laporkan secara pribadi, jangan lewat issue. (Report vulnerabilities privately.)
+  - name: Belajar dari nol
+    url: https://mandailang.pages.dev/learn/
+    about: Sembilan langkah pendek, langsung di browser.
