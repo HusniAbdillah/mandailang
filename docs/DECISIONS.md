@@ -7,7 +7,9 @@ Catatan keputusan yang belum diatur PRD, atau yang menyimpang darinya.
 | Keputusan | Alasan |
 |---|---|
 | `manang` diganti `sanga` | Kamus BRIN mencatat *manang* untuk Pesisir, Toba, dan Dairi. *sanga* tercatat di kamus Angkola Mandailing dan muncul 876 kali di Wikipedia Mandailing. Rinciannya di [VOCABULARY.md](VOCABULARY.md). |
-| `teks`, `panjang`, `tambah` diganti `surat`, `ginjang`, `tamba` | Padanan Mandailing yang bersumber tersedia. Nama lama tetap dikenali dan pesan error menyarankan kata barunya. |
+| `suratkon`, `tutu`, `gabus` diganti `tuliskon`, `botul`, `sala` | Koreksi pemilik proyek saat meninjau kosakata. *botul* dan *sala* juga jauh lebih sering muncul di Wikipedia Mandailing. |
+| `teks`, `angka`, `acak`, `panjang`, `tambah` diganti `tulisan`, `angko`, `parbaeni`, `bahat`, `tamba` | Padanan Mandailing dari kamus dan tinjauan yang sama. |
+| Kata lama tidak dijadikan sinonim | Satu konsep satu kata membuat program mudah dibaca dan diajarkan. Kata lama tetap dikenali, dan pesan error menyebutkan kata barunya. |
 | Nama file dokumen berbahasa Inggris | Permintaan pemilik. KOSAKATA.md menjadi `docs/VOCABULARY.md`, KEPUTUSAN.md menjadi `docs/DECISIONS.md`. Isinya tetap berbahasa Indonesia karena pembacanya penutur dan peninjau. |
 | Komentar dan identifier kode berbahasa Inggris | Permintaan pemilik. Kata kunci, pesan error, dan contoh program tetap Mandailing dan Indonesia karena itu isi produk. |
 | Mesin virtual dibuat sebelum playground | Playground perlu program yang bisa dijeda untuk Henti, batas waktu, dan `sapai`. Mesin virtual bisa berhenti di tengah jalan; interpreter pohon tidak, kecuali dengan SharedArrayBuffer yang butuh header server khusus. |
@@ -39,7 +41,7 @@ Catatan keputusan yang belum diatur PRD, atau yang menyimpang darinya.
 
 ## Budaya
 
-- Contoh Dalian Na Tolu sudah ditulis tetapi disimpan di `examples/pending-review/`, tidak tampil di playground, sampai tokoh adat meninjaunya.
+- Contoh Dalihan Na Tolu tampil sejak 27 Desember 2026, setelah pemilik proyek mengizinkannya lewat formulir budaya.
 - Nama tiap gendang di Gordang Sambilan tidak dipakai karena sumbernya tidak sepakat.
 - Tiap contoh dan kartu cerita menampilkan sumbernya. Status tinjauan dicatat di [VOCABULARY.md](VOCABULARY.md), tidak di playground, atas permintaan pemilik.
 - Nama produk ditulis MandaiLang. Perintah, paket, dan repositori tetap huruf kecil.
