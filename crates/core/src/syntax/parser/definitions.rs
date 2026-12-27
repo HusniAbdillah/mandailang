@@ -1,0 +1,110 @@
+//! `karejo`, `bontuk`, and `pake`.
+
+use std::rc::Rc;
+
+use super::{Opener, Parser};
+use crate::diagnostics::{Error, Result};
+use crate::runtime::Shape;
+use crate::syntax::ast::{Function, StmtKind};
+use crate::syntax::lexer::TokenKind;
+
+impl Parser {
+    /// Reads the name of a function or shape, which must be at the top level
+    /// and new.
+    fn definition(&mut self, word: &str, shape: &str, line: u32) -> Result<Rc<str>> {
+        if self.depth > 0 {
+            return Err(Error::syntax(
+                format!("{word} tidak boleh berada di dalam blok lain"),
+                format!("Pindahkan {word} ke luar blok."),
+            )
+            .at(line));
+        }
+        self.advance();
+        let name = self.name(shape)?;
+        if let Some((_, previous)) = self.definitions.iter().find(|(n, _)| *n == name) {
+            return Err(Error::syntax(
+                format!("{word} {name} sudah dibuat di baris {previous}"),
+                "Pakai nama lain untuk salah satunya.",
+            )
+            .at(line));
+        }
+        self.definitions.push((name.clone(), line));
+        if self.symbol() != Some("(") {
+            return Err(Error::syntax(
+                format!("setelah {word} {name} harus ada tanda kurung"),
+                format!("Tulis {word} {name}() atau {word} {name}(parameter)."),
+            )
+            .at(line));
+        }
+        Ok(name)
+    }
+
+    /// Names in brackets, of which the opening one has not been read yet.
+    pub(super) fn params(&mut self, line: u32) -> Result<Vec<Rc<str>>> {
+        let open_line = self.line();
+        self.advance();
+        let mut params = Vec::new();
+        if self.symbol() != Some(")") {
+            loop {
+                let p = self.name("karejo nama(a, b)")?;
+                if params.contains(&p) {
+                    return Err(Error::syntax(
+                        format!("parameter {p} ditulis dua kali"),
+                        "Beri nama berbeda untuk tiap parameter.",
+                    )
+                    .at(line));
+                }
+                params.push(p);
+                if !self.eat_symbol(",") {
+                    break;
+                }
+            }
+        }
+        self.close(")", open_line)?;
+        Ok(params)
+    }
+
+    pub(super) fn function(&mut self, line: u32) -> Result<StmtKind> {
+        let name = self.definition("karejo", "karejo nama(parameter)", line)?;
+        let params = self.params(line)?;
+        self.expect_line_end()?;
+        self.in_function = true;
+        let body = self.nested_block(Opener::Function, line)?;
+        self.in_function = false;
+        self.expect_end();
+        Ok(StmtKind::Function(Rc::new(Function {
+            name,
+            params,
+            body,
+            line,
+            outer: Vec::new(),
+        })))
+    }
+
+    pub(super) fn shape(&mut self, line: u32) -> Result<StmtKind> {
+        let name = self.definition("bontuk", "bontuk Nama(isi, isi)", line)?;
+        let fields = self.params(line)?;
+        Ok(StmtKind::Shape(Rc::new(Shape { name, fields })))
+    }
+
+    pub(super) fn use_stmt(&mut self, line: u32) -> Result<StmtKind> {
+        if self.depth > 0 {
+            return Err(Error::syntax(
+                "pake tidak boleh berada di dalam blok lain",
+                "Tulis pake di awal file.",
+            )
+            .at(line));
+        }
+        self.advance();
+        let TokenKind::Text(path) = self.kind() else {
+            return Err(Error::syntax(
+                "setelah pake harus ada nama file di dalam kutip ganda",
+                "Contoh: pake \"bantu.mdlg\"",
+            )
+            .at(line));
+        };
+        let path = path.as_str().into();
+        self.advance();
+        Ok(StmtKind::Use(path))
+    }
+}
