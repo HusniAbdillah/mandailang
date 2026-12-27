@@ -1,0 +1,75 @@
+# Functions in variables, lists, and arguments.
+
+karejo dua_kali(n)
+    mulak n * 2
+sidung
+
+karejo ulangi(f, kali, n)
+    ganop i : 0..kali
+        n = f(n)
+    sidung
+    mulak n
+sidung
+
+karejo penambah(jarak)
+    mulak karejo(x): x + jarak
+sidung
+
+karejo rapikan(d)
+    susun(d)
+sidung
+
+baen f = dua_kali
+tuliskon f(4), f, jenis(f), f == dua_kali, f == ulangi
+tuliskon ulangi(dua_kali, 5, 1), ulangi(karejo(x): x ** 2, 3, 2), ulangi(sqrt, 2, 81)
+tuliskon penambah(5)(1), [penambah(1), abs][1](-3), (karejo(): "tanpa isi")()
+tuliskon {"kali": karejo(a, b): a * b}["kali"](6, 7)
+
+# Built-in functions that take a function.
+baen kata = ["dolok", "aek", "ulu"]
+susun(kata, bahat)
+tuliskon kata
+susun(kata, karejo(k): [-bahat(k), k])
+tuliskon kata, gonti(kata, upper), pili(kata, karejo(k): bahat(k) == 3), gonti("abc", ord)
+baen urut = susun
+urut(kata)
+tuliskon kata, gonti([3, 4], tulisan)
+
+# Unnamed functions take along what the variables around them hold.
+baen buatan = []
+ganop i : 1..=3
+    baen kuadrat = i * i
+    tamba(buatan, karejo(x): x * kuadrat + i)
+sidung
+tuliskon gonti(buatan, karejo(g): g(10))
+
+# Global variables are read when the function runs.
+baen dasar = 1
+baen dengan_dasar = karejo(x): x + dasar
+dasar = 100
+tuliskon dengan_dasar(1)
+
+karejo bertingkat(a)
+    baen b = a + 1
+    mulak karejo(c): karejo(d): [a, b, c, d]
+sidung
+tuliskon bertingkat(1)(3)(4)
+
+# A function without a result can still be used where none is needed.
+baen kerjakan = karejo(d): rapikan(d)
+kerjakan(kata)
+tuliskon kata
+
+# A variable that holds a function goes before a function of the same name, and
+# any other variable does not get in the way.
+karejo pakai(dua_kali, bahat)
+    mulak dua_kali(bahat)
+sidung
+tuliskon pakai(karejo(n): n * 3, 5), pakai(1, 5)
+baen abs = karejo(x): "bukan abs"
+karejo lihat(x)
+    mulak abs(x)
+sidung
+tuliskon abs(-1), lihat(-1)
+abs = 0
+tuliskon abs(-1), lihat(-1), abs
