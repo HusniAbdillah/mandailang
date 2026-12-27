@@ -1,0 +1,47 @@
+name: Bug
+description: Ada yang tidak berjalan semestinya. (Report a bug.)
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Terima kasih sudah melapor. English is fine too.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Di mana masalahnya?
+      options:
+        - Situs mandailang.pages.dev
+        - Perintah mdl di komputer
+        - Ekstensi VS Code
+        - Dokumentasi
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Apa yang terjadi?
+      description: Salin pesan error-nya kalau ada. Gambar layar bisa ditempel di sini.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Apa yang seharusnya terjadi?
+    validations:
+      required: true
+  - type: textarea
+    id: program
+    attributes:
+      label: Program atau langkah untuk mengulanginya
+      description: Sependek mungkin. Link dari tombol "Salin link" di editor juga boleh.
+      placeholder: |
+        baen nama = sapai "Ise goarmu? "
+        tuliskon nama
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Perangkat dan versi
+      description: Browser dan sistem operasi, atau hasil `mdl --version`.
+      placeholder: Chrome di Android 15
