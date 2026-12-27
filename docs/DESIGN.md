@@ -82,6 +82,7 @@ Logo terdiri dari tiga unsur:
 | `app-icon.svg`, `app-icon-square.svg` | ikon aplikasi |
 | `favicon.svg` | ukuran di bawah 32 px, tanpa aksara |
 | `social.svg` | gambar pratinjau tautan |
+| `banner.svg` | kepala README dan profil organisasi |
 
 Jangan mengubah warna, memiringkan, atau memberi bayangan pada logo. Beri ruang kosong di sekelilingnya paling sedikit selebar huruf I.
 
