@@ -4,26 +4,41 @@ Untuk pengelola proyek. Situs diterbitkan otomatis setiap ada perubahan di `main
 
 ## Langkah
 
-1. Ganti nomor versi di `Cargo.toml`, `web/package.json`, `editors/vscode/package.json`, dan `CITATION.cff`. Jalankan `cargo check` dan `npm install` di `web` supaya file lock ikut berubah.
-2. Di `CHANGELOG.md`, ganti "belum dirilis" dengan tanggalnya, misalnya `## 0.5.0 (2027-01-15)`. Isi bagian itu menjadi catatan rilis.
-3. Jalankan `cargo test --workspace`. Tesnya gagal kalau ada nomor versi yang tertinggal.
-4. Gabungkan ke `main` dan tunggu CI lulus.
-5. Buat tag dengan nomor versi yang sama:
+1. Tulis perubahannya di `CHANGELOG.md`, di bawah `## 0.2.0 (belum dirilis)`. Isinya menjadi catatan rilis, disambung cara memasang dari [INSTALL-NOTES.md](INSTALL-NOTES.md).
+2. Ganti semua nomor versi dan isi tanggalnya dengan satu perintah:
 
    ```sh
-   git tag -a v0.5.0 -m "MandaiLang 0.5.0"
-   git push origin v0.5.0
+   bash scripts/prepare-release.sh 0.2.0
    ```
 
-6. Workflow [Packages](https://github.com/mandailang/mandailang/actions/workflows/packages.yml) membuat paket untuk Windows, macOS, dan Linux, ekstensi VS Code, dan `SHA256SUMS`, lalu menyimpannya sebagai draf rilis.
-7. Buka drafnya di [halaman rilis](https://github.com/mandailang/mandailang/releases). Download, coba di tiap sistem yang kamu punya, lalu tekan **Publish release**.
+3. Gabungkan ke `main` dan tunggu CI lulus.
+4. Buka workflow [Release](https://github.com/mandailang/mandailang/actions/workflows/release.yml), tekan **Run workflow**, dan pilih `main`. Workflow memeriksa versinya, menjalankan tes, lalu membuat draf rilis.
+5. Buka drafnya di [halaman rilis](https://github.com/mandailang/mandailang/releases). Download, coba di tiap sistem yang kamu punya, lalu tekan **Publish release**. Tag `v0.2.0` dibuat saat itu juga.
 
-Workflow yang sama bisa dijalankan tanpa tag lewat tombol **Run workflow**. Hasilnya hanya disimpan di halaman workflow, tidak menjadi rilis.
+Centang **Uji coba** kalau hanya ingin memeriksa paketnya. Hasilnya disimpan di halaman workflow, tidak menjadi rilis.
+
+Kalau job macOS batal karena GitHub kehabisan mesin, tekan **Re-run failed jobs**. Kalau drafnya salah, hapus dulu sebelum menjalankan workflow lagi.
+
+## Isi tiap rilis
+
+| Bagian | Sumbernya |
+|---|---|
+| Judul, misalnya "MandaiLang 0.2.0" | nomor versi di `Cargo.toml` |
+| Catatan perubahan | `CHANGELOG.md` |
+| Cara memasang dan memeriksa file | `docs/INSTALL-NOTES.md` |
+| Program untuk Windows, macOS, dan Linux | dibuat workflow |
+| Ekstensi VS Code (`.vsix`) | dibuat workflow |
+| `SHA256SUMS` dan bukti asal file | dibuat workflow |
+
+## Memilih nomor versi
+
+- `0.1.1`: hanya perbaikan bug.
+- `0.2.0`: fitur baru, atau perubahan kata kunci dan aturan bahasa.
+- `1.0.0`: bahasanya stabil dan kosakatanya sudah diperiksa penutur.
 
 ## Sesudah rilis pertama
 
 - Ganti bagian "Di komputer" di `README.md` dan `README.en.md` dengan link ke halaman rilis.
-- Paketnya belum ditandatangani, jadi Windows dan macOS menampilkan peringatan saat pertama dibuka. Tulis cara membukanya di catatan rilis.
 
 ## Yang diterbitkan dengan akun sendiri
 
