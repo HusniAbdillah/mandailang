@@ -3,6 +3,8 @@
 
 import type { Plugin } from "vite";
 
+import { MOTIFS, type MotifId } from "../ornament/bolang.ts";
+import { woven } from "../ornament/woven.ts";
 import { type IconName, iconMarkup } from "./icons.ts";
 import { type Page, PAGES } from "./pages.ts";
 
@@ -56,6 +58,7 @@ export function layout(version: string): Plugin {
           .replace("<!-- head -->", head(page))
           .replace("<!-- header -->", header(page, root))
           .replace("<!-- footer -->", page.app ? closing() : footer(root, version) + closing())
+          .replace(/<!-- woven (\w+) -->/g, (_, motif: string) => strip(motif))
           .replace(/\{icon (\w+)\}/g, (_, name: string) => iconMarkup(name as IconName));
       },
     },
@@ -145,6 +148,7 @@ function header(page: Page, root: string): string {
 function footer(root: string, version: string): string {
   return `
     <footer class="site-footer">
+      ${woven("sancangDuri", "footer")}
       <div class="site-footer-inner">
         <p>Programmu berjalan di perangkatmu sendiri dan tidak dikirim ke mana pun.</p>
         <nav aria-label="Menu bawah">
@@ -158,6 +162,11 @@ function footer(root: string, version: string): string {
       </div>
       <div class="site-footer-name" aria-hidden="true">MandaiLang</div>
     </footer>`;
+}
+
+function strip(motif: string): string {
+  if (!(motif in MOTIFS)) throw new Error(`there is no motif called ${motif}`);
+  return woven(motif as MotifId, "strip");
 }
 
 function closing(): string {
