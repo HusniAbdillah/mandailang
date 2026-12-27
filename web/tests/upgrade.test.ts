@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+
+import { upgrade } from "../src/share/upgrade.ts";
+
+test("replaced words are brought up to date", () => {
+  assert.equal(
+    upgrade('baen t = tutu\nanggo t dohot !gabus\n    suratkon surat(ginjang("ab")) + surat (acak(1, 6))\nsidung\nbaen n = angka("1")'),
+    'baen t = botul\nanggo t dohot !sala\n    tuliskon tulisan(bahat("ab")) + tulisan (parbaeni(1, 6))\nsidung\nbaen n = angko("1")',
+  );
+});
+
+test("text and comments keep their words", () => {
+  assert.equal(
+    upgrade('suratkon "tutu \\" surat(1)" # gabus angka(2)\nsuratkon "tutu'),
+    'tuliskon "tutu \\" surat(1)" # gabus angka(2)\ntuliskon "tutu',
+  );
+});
+
+test("names chosen by the author are kept", () => {
+  for (const source of [
+    "baen tutu = 1\ntuliskon tutu",
+    "karejo surat(gabus)\n    mulak gabus\nsidung\ntuliskon surat(2)",
+    "baen angka = [1, 2]\ntuliskon angka[0]",
+    "karejo bahat(d)\n    mulak 1\nsidung\ntuliskon ginjang(2)",
+  ]) {
+    assert.equal(upgrade(source), source);
+  }
+});
+
+test("names that became keywords get another spelling", () => {
+  assert.equal(upgrade("baen sala = 0\nbaen sala_ = 1\nsala = sala + 1\nsuratkon sala"), "baen sala__ = 0\nbaen sala_ = 1\nsala__ = sala__ + 1\ntuliskon sala__");
+});
+
+test("current programs stay exactly as they are", () => {
+  let checked = 0;
+  for (const directory of ["../../examples/", "../../tests/programs/"]) {
+    const folder = new URL(directory, import.meta.url);
+    for (const file of readdirSync(folder).filter((name) => name.endsWith(".mdlg"))) {
+      const source = readFileSync(new URL(file, folder), "utf8");
+      assert.equal(upgrade(source), source, file);
+      checked++;
+    }
+  }
+  assert.ok(checked >= 15);
+});
