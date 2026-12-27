@@ -25,6 +25,7 @@ export interface GlossaryEntry {
   literal: string;
   usage: string;
   example: string;
+  /** Empty for terms that programmers everywhere use, such as sqrt. */
   source: string;
 }
 

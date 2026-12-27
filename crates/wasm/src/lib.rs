@@ -163,7 +163,7 @@ pub extern "C" fn mdl_about() {
                 ("literal", e.literal),
                 ("usage", e.usage),
                 ("example", e.example),
-                ("source", e.source),
+                ("source", e.source.unwrap_or_default()),
             ])
         }));
         let poda =

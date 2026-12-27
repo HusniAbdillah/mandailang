@@ -14,7 +14,8 @@ pub struct Entry {
     /// What it does in a program.
     pub usage: &'static str,
     pub example: &'static str,
-    pub source: &'static str,
+    /// `None` for terms that programmers everywhere use, such as `sqrt`.
+    pub source: Option<&'static str>,
 }
 
 const fn keyword(
@@ -32,7 +33,7 @@ const fn keyword(
         literal,
         usage,
         example,
-        source,
+        source: Some(source),
     }
 }
 
@@ -51,7 +52,25 @@ const fn builtin(
         literal,
         usage,
         example,
-        source,
+        source: Some(source),
+    }
+}
+
+const fn common(
+    word: &'static str,
+    indonesian: &'static str,
+    literal: &'static str,
+    usage: &'static str,
+    example: &'static str,
+) -> Entry {
+    Entry {
+        word,
+        kind: Kind::Builtin,
+        indonesian,
+        literal,
+        usage,
+        example,
+        source: None,
     }
 }
 
@@ -92,8 +111,8 @@ pub const GLOSSARY: [Entry; 70] = [
     builtin("pili", "pilih", "pilih", "Memilih isi yang memenuhi syarat.", "pili(d, karejo(x): x > 3)", "Kamus Angkola Mandailing 2016, hlm. 179"),
     builtin("menek", "terkecil", "kecil", "Nilai terkecil dari list atau dari beberapa nilai.", "menek(3, 5)", "Kamus BRIN, hlm. 135"),
     builtin("godang", "terbesar", "besar", "Nilai terbesar dari list atau dari beberapa nilai.", "godang(3, 5)", "Kamus BRIN, hlm. 52"),
-    builtin("itoru", "di bawah", "di bawah", "Isi terbesar yang lebih kecil dari suatu nilai; di list yang urut, indeksnya.", "itoru(s, 7)", "Kamus BRIN, hlm. 44"),
-    builtin("iginjang", "di atas", "di atas", "Isi terkecil yang lebih besar dari suatu nilai; di list yang urut, indeksnya.", "iginjang(s, 7)", "Kamus BRIN, hlm. 36"),
+    builtin("itoru", "di bawah", "di bawah", "Isi terbesar yang tidak lebih dari suatu nilai; di list yang urut, indeksnya.", "itoru(s, 7)", "Kamus BRIN, hlm. 44"),
+    builtin("iginjang", "di atas", "di atas", "Isi terkecil yang tidak kurang dari suatu nilai; di list yang urut, indeksnya.", "iginjang(s, 7)", "Kamus BRIN, hlm. 36"),
     builtin("etong", "jumlahkan", "hitung", "Jumlah seluruh isi.", "etong([3, 5])", "Kamus Angkola Mandailing 2016, hlm. 100"),
     builtin("sarak", "pisahkan", "pisah", "Memecah teks menjadi list, di tiap spasi atau di tanda pemisahnya.", "sarak(\"3 5\")", "Kamus Angkola Mandailing 2016, hlm. 197"),
     builtin("padomu", "satukan", "satukan", "Menyambung isi list menjadi satu teks.", "padomu([3, 5], \" \")", "Kamus Angkola Mandailing 2016, hlm. 95"),
@@ -102,29 +121,29 @@ pub const GLOSSARY: [Entry; 70] = [
     builtin("baca", "baca", "baca", "Membaca seluruh isi file. Hanya di mdl.", "baca(\"data.txt\")", "Kamus BRIN, hlm. 38"),
     builtin("simpan", "simpan", "simpan", "Menyimpan teks ke file. Hanya di mdl.", "simpan(\"hasil.txt\", \"3 5\")", "Kamus BRIN, hlm. 260"),
     builtin("sannari", "sekarang", "sekarang", "Waktu sekarang, dalam detik sejak awal 1970.", "date(sannari())", "Kamus Angkola Mandailing 2016, hlm. 197"),
-    builtin("date", "tanggal", "tanggal", "Tanggal dan jam dari suatu waktu, menurut UTC.", "date(0).tahun", "Istilah umum pemrograman"),
-    builtin("list", "list", "daftar", "List baru dari isi teks, set, heap, atau kunci map.", "list({3, 5})", "Istilah umum pemrograman"),
-    builtin("map", "map", "peta", "Map baru dari list berisi pasangan.", "map([[\"a\", 1]])", "Istilah umum pemrograman"),
-    builtin("set", "set", "himpunan", "Set baru: tiap isi hanya sekali, selalu urut.", "set([3, 5, 3])", "Istilah umum pemrograman"),
-    builtin("heap", "heap", "tumpukan", "Antrean yang selalu mengeluarkan isi terkecil lebih dulu.", "heap([5, 3])", "Istilah umum pemrograman"),
-    builtin("copy", "salin", "salin", "Salinan yang bisa diubah tanpa mengubah aslinya.", "copy(d)", "Istilah umum pemrograman"),
-    builtin("reverse", "balik", "balik", "Teks atau list dengan urutan terbalik.", "reverse(\"aek\")", "Istilah umum pemrograman"),
-    builtin("upper", "huruf besar", "atas", "Teks dengan huruf besar.", "upper(\"aek\")", "Istilah umum pemrograman"),
-    builtin("lower", "huruf kecil", "bawah", "Teks dengan huruf kecil.", "lower(\"AEK\")", "Istilah umum pemrograman"),
-    builtin("trim", "pangkas", "pangkas", "Teks tanpa spasi di kedua ujungnya.", "trim(\"  aek \")", "Istilah umum pemrograman"),
-    builtin("ord", "kode huruf", "urutan", "Nomor suatu huruf dalam Unicode.", "ord(\"a\")", "Istilah umum pemrograman"),
-    builtin("chr", "huruf", "huruf", "Huruf dengan nomor tertentu dalam Unicode.", "chr(97)", "Istilah umum pemrograman"),
-    builtin("abs", "nilai mutlak", "mutlak", "Angka tanpa tanda minusnya.", "abs(-3)", "Istilah umum pemrograman"),
-    builtin("sqrt", "akar", "akar kuadrat", "Akar kuadrat.", "sqrt(16)", "Istilah umum pemrograman"),
-    builtin("round", "bulatkan", "bulatkan", "Membulatkan ke bilangan bulat terdekat.", "round(2.6)", "Istilah umum pemrograman"),
-    builtin("floor", "bulatkan ke bawah", "lantai", "Membulatkan ke bawah.", "floor(2.6)", "Istilah umum pemrograman"),
-    builtin("ceil", "bulatkan ke atas", "langit-langit", "Membulatkan ke atas.", "ceil(2.1)", "Istilah umum pemrograman"),
-    builtin("sin", "sinus", "sinus", "Sinus sudut dalam radian.", "sin(0)", "Istilah umum pemrograman"),
-    builtin("cos", "kosinus", "kosinus", "Kosinus sudut dalam radian.", "cos(0)", "Istilah umum pemrograman"),
-    builtin("atan2", "sudut", "arkus tangen", "Sudut titik (x, y) dalam radian, ditulis y lebih dulu.", "atan2(1, 1)", "Istilah umum pemrograman"),
-    builtin("log", "logaritma", "logaritma", "Logaritma natural.", "log(10)", "Istilah umum pemrograman"),
-    builtin("exp", "eksponensial", "eksponensial", "Bilangan e dipangkatkan.", "exp(1)", "Istilah umum pemrograman"),
-    builtin("json", "ke JSON", "JSON", "Menulis nilai sebagai JSON.", "json({\"a\": 1})", "Istilah umum pemrograman"),
-    builtin("parse_json", "dari JSON", "urai JSON", "Membaca nilai dari teks JSON.", "parse_json(\"[1, 2]\")", "Istilah umum pemrograman"),
-    builtin("args", "argumen", "argumen", "Kata yang ditulis setelah nama program di mdl.", "args()", "Istilah umum pemrograman"),
+    common("date", "tanggal", "tanggal", "Tanggal dan jam dari suatu waktu, menurut UTC.", "date(0).tahun"),
+    common("list", "list", "daftar", "List baru dari isi teks, set, heap, atau kunci map.", "list({3, 5})"),
+    common("map", "map", "peta", "Map baru dari list berisi pasangan.", "map([[\"a\", 1]])"),
+    common("set", "set", "himpunan", "Set baru: tiap isi hanya sekali, selalu urut.", "set([3, 5, 3])"),
+    common("heap", "heap", "tumpukan", "Antrean yang selalu mengeluarkan isi terkecil lebih dulu.", "heap([5, 3])"),
+    common("copy", "salin", "salin", "Salinan yang bisa diubah tanpa mengubah aslinya.", "copy(d)"),
+    common("reverse", "balik", "balik", "Teks atau list dengan urutan terbalik.", "reverse(\"aek\")"),
+    common("upper", "huruf besar", "atas", "Teks dengan huruf besar.", "upper(\"aek\")"),
+    common("lower", "huruf kecil", "bawah", "Teks dengan huruf kecil.", "lower(\"AEK\")"),
+    common("trim", "pangkas", "pangkas", "Teks tanpa spasi di kedua ujungnya.", "trim(\"  aek \")"),
+    common("ord", "kode huruf", "urutan", "Nomor suatu huruf dalam Unicode.", "ord(\"a\")"),
+    common("chr", "huruf", "huruf", "Huruf dengan nomor tertentu dalam Unicode.", "chr(97)"),
+    common("abs", "nilai mutlak", "mutlak", "Angka tanpa tanda minusnya.", "abs(-3)"),
+    common("sqrt", "akar", "akar kuadrat", "Akar kuadrat.", "sqrt(16)"),
+    common("round", "bulatkan", "bulatkan", "Membulatkan ke bilangan bulat terdekat.", "round(2.6)"),
+    common("floor", "bulatkan ke bawah", "lantai", "Membulatkan ke bawah.", "floor(2.6)"),
+    common("ceil", "bulatkan ke atas", "langit-langit", "Membulatkan ke atas.", "ceil(2.1)"),
+    common("sin", "sinus", "sinus", "Sinus sudut dalam radian.", "sin(0)"),
+    common("cos", "kosinus", "kosinus", "Kosinus sudut dalam radian.", "cos(0)"),
+    common("atan2", "sudut", "arkus tangen", "Sudut titik (x, y) dalam radian, ditulis y lebih dulu.", "atan2(1, 1)"),
+    common("log", "logaritma", "logaritma", "Logaritma natural.", "log(10)"),
+    common("exp", "eksponensial", "eksponensial", "Bilangan e dipangkatkan.", "exp(1)"),
+    common("json", "ke JSON", "JSON", "Menulis nilai sebagai JSON.", "json({\"a\": 1})"),
+    common("parse_json", "dari JSON", "urai JSON", "Membaca nilai dari teks JSON.", "parse_json(\"[1, 2]\")"),
+    common("args", "argumen", "argumen", "Kata yang ditulis setelah nama program di mdl.", "args()"),
 ];
