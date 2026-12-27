@@ -72,7 +72,7 @@ Sala [MDL002] baris 2: inda adong goar "hutaa"
   Saran: Mungkin maksudnya huta?
 ```
 
-Ada 20 program lain di [examples](examples/README.md), dari menyapa sampai Dijkstra dan segment tree.
+Ada 23 program lain di [examples](examples/README.md), dari menyapa sampai Dijkstra dan segment tree.
 
 ## Kata kunci
 
@@ -94,7 +94,7 @@ Ada 20 program lain di [examples](examples/README.md), dari menyapa sampai Dijks
 | `dohot`, `sanga` | dan, atau | dan, atau | `x > 0 dohot x < 10` |
 | `sidung` | selesai | menutup blok | `sidung` |
 
-Ada 50 fungsi bawaan untuk list, map, set, heap, teks, angka, file, JSON, dan tanggal. Arti dan contohnya ada di [Kamus](https://mandailang.pages.dev/dictionary/), sedangkan sumber tiap kata ada di [docs/VOCABULARY.md](docs/VOCABULARY.md).
+Ada 56 fungsi bawaan untuk list, map, set, multiset, heap, teks, angka, bilangan besar, file, JSON, dan tanggal. Arti dan contohnya ada di [Kamus](https://mandailang.pages.dev/dictionary/), sedangkan sumber tiap kata ada di [docs/VOCABULARY.md](docs/VOCABULARY.md).
 
 ## Memakai MandaiLang
 
@@ -131,7 +131,7 @@ Syntax highlighting, snippet, dan indentasi otomatis ada di [editors/vscode](edi
 | Dokumen | Isi |
 |---|---|
 | [Tutorial](docs/TUTORIAL.md) | enam belas pelajaran, dari nol sampai soal lomba |
-| [Contoh program](examples/README.md) | 20 program beserta konsep yang dipelajari |
+| [Contoh program](examples/README.md) | 23 program beserta konsep yang dipelajari |
 | [Spesifikasi](docs/SPEC.md) | aturan lengkap bahasanya |
 | [Kosakata](docs/VOCABULARY.md) | arti dan sumber tiap kata |
 | [Arsitektur](docs/ARCHITECTURE.md) | cara kerja kode dan isi tiap folder |

@@ -96,7 +96,7 @@ It says that the name "hutaa" does not exist, and asks whether you meant "huta".
 | `dohot`, `sanga` | and, or | and, or |
 | `sidung` | finished | end a block |
 
-There are 50 built-in functions for lists, maps, sets, heaps, text, numbers, files, JSON, and dates. Common terms such as `sqrt` and `map` stay in English. The source of every word is in [docs/VOCABULARY.md](docs/VOCABULARY.md).
+There are 56 built-in functions for lists, maps, sets, multisets, heaps, text, numbers, big integers, files, JSON, and dates. Common terms such as `sqrt` and `map` stay in English. The source of every word is in [docs/VOCABULARY.md](docs/VOCABULARY.md).
 
 ## Installing
 
