@@ -3,6 +3,7 @@
 // it never fails, because people look at half-typed programs too.
 
 import type { GlossaryEntry } from "../engine/wasm.ts";
+import { spaceMeanings } from "./spacing.ts";
 
 export type TokenKind = "keyword" | "builtin" | "text" | "number" | "comment" | "plain";
 
@@ -13,6 +14,8 @@ export interface Token {
   start: number;
   /** Set for words of the language. */
   entry?: GlossaryEntry;
+  /** Room to leave before the word when meanings are shown, in columns. */
+  gap?: number;
 }
 
 const PIECES =
@@ -69,7 +72,7 @@ export class Tokenizer {
       PIECES.lastIndex = end;
     }
     if (end < line.length) tokens.push({ kind: "plain", text: line.slice(end), start: end });
-    return tokens;
+    return spaceMeanings(tokens);
   }
 
   #classify(match: RegExpExecArray, rest: string): Token {
