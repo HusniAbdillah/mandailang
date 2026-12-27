@@ -62,7 +62,7 @@ impl Error {
     pub fn syntax(meaning: impl Into<String>, hint: impl Into<String>) -> Self {
         Self::new(
             ErrorCode::Syntax,
-            "inda mangarti au surat on",
+            "inda mangarti au tulisan on",
             meaning,
             hint,
         )
@@ -130,14 +130,14 @@ impl Error {
     pub fn time_limit(seconds: u32) -> Self {
         Self::limit(
             format!("program berjalan lebih dari {seconds} detik"),
-            "Periksa salolot: pastikan syaratnya suatu saat menjadi gabus.",
+            "Periksa salolot: pastikan syaratnya suatu saat menjadi sala.",
         )
     }
 
     pub fn not_a_number(text: &str) -> Self {
         Self::new(
             ErrorCode::Input,
-            format!("inda bisa manjadi angka: \"{text}\""),
+            format!("inda bisa manjadi angko: \"{text}\""),
             format!("\"{text}\" tidak bisa diubah ke angka"),
             "Tulis angka saja, misalnya 12 atau 3.5.",
         )
