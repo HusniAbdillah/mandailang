@@ -1,12 +1,16 @@
-<p>
-  <img src="brand/app-icon.svg" alt="" width="96" height="96">
-</p>
+<a href="https://mandailang.pages.dev">
+  <img src="brand/banner.svg" alt="MandaiLang: ngoding dalam bahasa Mandailing" width="100%">
+</a>
 
 # MandaiLang
 
 Bahasa pemrograman dengan kata kunci bahasa Mandailing, untuk pemula sampai developer ahli. Tujuannya mengenalkan bahasa Mandailing lewat ngoding.
 
-*A programming language whose keywords are in Mandailing, a language of North Sumatra, Indonesia. Errors come in Mandailing with an Indonesian translation.*
+**[Coba di mandailang.pages.dev](https://mandailang.pages.dev)**. Programnya langsung jalan di peramban, tanpa instalasi dan tanpa akun.
+
+*A programming language whose keywords are in Mandailing, a language of North Sumatra, Indonesia. Errors come in Mandailing with an Indonesian translation. Try it at [mandailang.pages.dev](https://mandailang.pages.dev).*
+
+## Contoh
 
 ```
 baen nama = sapai "Ise goarmu? "
@@ -17,6 +21,12 @@ salolot i <= 3
     i = i + 1
 sidung
 ```
+
+Program ini menanyakan nama, lalu menyapa tiga kali.
+
+[![Playground MandaiLang: editor dengan arti di bawah tiap kata kunci, hasil program, dan pelajaran](docs/images/playground.png)](https://mandailang.pages.dev)
+
+## Kata kunci
 
 | Kata | Arti sehari-hari | Di program |
 |---|---|---|
@@ -34,9 +44,11 @@ Sumber tiap kata ada di [docs/VOCABULARY.md](docs/VOCABULARY.md).
 
 ## Memakai di komputer
 
-Perlu [Rust](https://rustup.rs) 1.88 atau lebih baru.
+Paket unduhan belum dirilis. Untuk sekarang, pasang dari kode sumber dengan [Rust](https://rustup.rs) 1.88 atau lebih baru.
 
 ```
+git clone https://github.com/mandailang/mandailang.git
+cd mandailang
 cargo install --path crates/cli
 mdl examples/hello.mdlg
 ```
@@ -50,7 +62,7 @@ mdl examples/hello.mdlg
 
 Pewarnaan sintaks untuk VS Code ada di [editors/vscode](editors/vscode).
 
-## Playground
+## Menjalankan playground sendiri
 
 Perlu Node.js 22 atau lebih baru dan target WebAssembly untuk Rust.
 
@@ -69,7 +81,8 @@ npm run dev
 - [Tutorial](docs/TUTORIAL.md): sembilan langkah dari nol
 - [Spesifikasi](docs/SPEC.md): aturan lengkap bahasanya
 - [Kosakata](docs/VOCABULARY.md): arti dan sumber tiap kata
-- [Keputusan](docs/DECISIONS.md): alasan di balik desainnya
+- [Sistem desain](docs/DESIGN.md): warna, huruf, ornamen bolang, dan logo
+- [Keputusan](docs/DECISIONS.md): alasan di balik rancangannya
 
 ## Mengembangkan
 
@@ -80,6 +93,7 @@ crates/wasm      antarmuka WebAssembly
 web              playground
 editors/vscode   ekstensi VS Code
 examples         contoh program, juga tampil di playground
+brand            logo dan gambar merek
 tests            program acuan dan keluaran yang diharapkan
 ```
 
@@ -94,7 +108,9 @@ cd web && npm run build && npm test
 
 Keluaran di `tests/expected` diperiksa di komputer dan di WebAssembly, jadi keduanya selalu berperilaku sama. Kalau perubahan keluaran memang disengaja, jalankan `UPDATE_EXPECTED=1 cargo test --package mandailang-core --test programs`, lalu periksa selisihnya.
 
-Koreksi dari penutur Mandailing sangat dinanti, terutama untuk [daftar pertanyaan di kosakata](docs/VOCABULARY.md#daftar-pertanyaan-untuk-peninjau).
+## Mengoreksi kata
+
+Koreksi dari penutur Mandailing sangat dinanti. [Tulis di sini](https://github.com/mandailang/mandailang/issues/new) kata yang keliru, bentuk yang benar, dan daerah asalmu. Yang paling perlu dijawab ada di [daftar pertanyaan](docs/VOCABULARY.md#daftar-pertanyaan-untuk-peninjau).
 
 ## Lisensi
 
