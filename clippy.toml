@@ -1,0 +1,3 @@
+# A key is frozen when it enters a map, set, or heap, so its order cannot change
+# even though its type could.
+ignore-interior-mutability = ["mandailang_core::runtime::value::Key"]
