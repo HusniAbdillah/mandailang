@@ -1,0 +1,25 @@
+# Text with values in it, and the functions for text and numbers.
+
+baen nama = "Lokot"
+baen umur = 12
+tuliskon "\(nama) berumur \(umur + 1) tahun: \([nama, umur])."
+tuliskon "\(umur)\(umur)", "kurung \\(biasa)", "" + "\(1 + (2 * 3))"
+tuliskon 1, "dua", [3], botul, kosong
+
+tuliskon upper("Aek é"), lower("DOLOK"), "[" + trim("  a b ") + "]", reverse("héran"), reverse([1, 2])
+tuliskon gonti("a-b-c", "-", "+"), gonti("aaa", "aa", "b"), jalaki("héran", "ran"), jalaki("aek", "x"), jalaki([4, 7], 7)
+tuliskon adong("dolok", "lok"), adong([1, 2], 3), ord("a"), chr(98), chr(ord("é"))
+tuliskon tulisan(3.14159, 2), tulisan(2, 3), tulisan(-0.5, 0), tulisan(5, 0)
+tuliskon round(2.5), round(-2.5), round(7), floor(-2.5), ceil(2.1), abs(-3), abs(2.5), sqrt(2), sqrt(16)
+tuliskon sin(0), cos(0), exp(0), log(1), tulisan(atan2(0, -1), 6)
+tuliskon etong([1, 2.5]), etong([]), etong({3, 4}), jenis(1), jenis("a"), jenis(botul), jenis([]), jenis(set()), jenis(heap()), jenis(kosong)
+
+tuliskon json({"a": [1, 2.5, botul, kosong], "b": {"c": "\"kutip\"\n"}, 3: {1, 2}})
+baen data = parse_json(" {\"nama\": \"Aek \\u00e9 \\ud83d\\ude00\", \"isi\": [1, -2.5, 1e3, true, null, {}]} ")
+tuliskon data, data.isi[2] + 1, json(parse_json("[]"))
+
+tuliskon date(0)
+baen t = date(1709210096)
+tuliskon t.hari, t.tanggal, t.bulan, t.tahun, t.jam, t.menit, t.detik, date(-1).tahun
+tuliskon args()
+tuliskon kosong == kosong, kosong == 0, [1, 2] < [1, 3], [1] < [1, 0]
