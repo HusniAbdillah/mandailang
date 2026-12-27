@@ -1,0 +1,54 @@
+# Maps: always in the order of their keys, whatever those are.
+
+baen stok = {"tao": 5, "aek": 3}
+stok["dolok"] = 1
+stok["aek"] += 1
+stok.tao = stok.tao * 2
+tuliskon stok, bahat(stok), stok.aek
+ganop nama : stok
+    tuliskon nama
+sidung
+ganop nama, banyak : stok
+    tuliskon "\(nama) = \(banyak)"
+sidung
+
+tuliskon adong(stok, "aek"), adong(stok, "x"), isi(stok, "x", 0), isi([1], 5, "luar")
+tuliskon apus(stok, "aek"), apus(stok, "aek"), buat(stok, "tao"), stok
+tuliskon {}, jenis({}), bahat({}), map(), map([["b", 2], ["a", 1]])
+
+# Keys of every allowed kind, sorted by kind first.
+tuliskon {[1, 2]: "list", "a": "teks", 2: "angka", 1.5: "pecahan", botul: "benar", kosong: "kosong"}
+tuliskon {1: "a", 1.0: "b"}
+
+# Changing a list that served as a key does not change the key.
+baen k = [1, 2]
+baen peta = {k: "awal"}
+tamba(k, 3)
+tuliskon peta, adong(peta, [1, 2]), adong(peta, k)
+ganop kunci : peta
+    tamba(kunci, 9)
+sidung
+tuliskon peta
+
+# The loop walks the map as it was at the start.
+baen hitung = {1: 1, 2: 2}
+ganop i, n : hitung
+    hitung[i + 10] = n
+    apus(hitung, i)
+sidung
+tuliskon hitung
+
+# Maps are shared, and copies are not.
+baen asli = {"d": [1]}
+baen sama = asli
+baen salinan = copy(asli)
+tamba(sama.d, 2)
+tuliskon asli, salinan, asli == sama, asli == salinan, {"a": 1, "b": 2} == {"b": 2, "a": 1}
+
+baen baris = [{}] * 2
+baris[0]["x"] = 1
+tuliskon baris
+
+asli["diri"] = asli
+tuliskon asli
+tuliskon itoru({1: 0, 5: 0}, 4), iginjang({1: 0, 5: 0}, 4), menek({3: 0, 2: 0}), godang({3: 0, 2: 0})

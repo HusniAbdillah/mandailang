@@ -1,0 +1,19 @@
+{"aek": 4, "dolok": 1, "tao": 10} 3 4
+aek
+dolok
+tao
+aek = 4
+dolok = 1
+tao = 10
+botul sala 0 luar
+botul sala 10 {"dolok": 1}
+{} map 0 {} {"a": 1, "b": 2}
+{1.5: "pecahan", 2: "angka", botul: "benar", kosong: "kosong", [1, 2]: "list", "a": "teks"}
+{1: "b"}
+{[1, 2]: "awal"} botul sala
+{[1, 2]: "awal"}
+{11: 1, 12: 2}
+{"d": [1, 2]} {"d": [1]} botul sala botul
+[{"x": 1}, {}]
+{"d": [1, 2], "diri": {...}}
+1 5 2 3
