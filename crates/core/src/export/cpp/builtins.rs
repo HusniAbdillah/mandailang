@@ -8,6 +8,7 @@ pub fn runner(builtin: Builtin) -> Option<&'static str> {
     Some(match builtin {
         Builtin::Text => "run_text",
         Builtin::Number => "run_number",
+        Builtin::Big => "run_big",
         Builtin::Random => "run_random",
         Builtin::Length => "run_length",
         Builtin::Push => "run_push",

@@ -16,7 +16,7 @@ use crate::diagnostics::{Error, Result};
 use arguments::{decimal, items, list, text};
 use collections::{count, extreme, find, has, length, map, push, remove, sort, sort_by, take};
 use divisors::{gcd, lcm};
-use numbers::{fixed, math, outside, random, rounded, sum, to_number};
+use numbers::{fixed, math, outside, random, rounded, sum, to_big, to_number};
 use permutations::{next_permutation, permutations};
 use texts::{char_of, code_of, join, replace, split};
 
@@ -24,6 +24,7 @@ use texts::{char_of, code_of, join, replace, split};
 pub enum Builtin {
     Text,
     Number,
+    Big,
     Random,
     Length,
     Push,
@@ -86,9 +87,10 @@ const ANY: usize = usize::MAX;
 
 /// Name, function, and the fewest and most arguments it takes. In the order
 /// of the variants.
-pub const BUILTINS: [(&str, Builtin, usize, usize); 55] = [
+pub const BUILTINS: [(&str, Builtin, usize, usize); 56] = [
     ("tulisan", Builtin::Text, 1, 2),
     ("angko", Builtin::Number, 1, 1),
+    ("big", Builtin::Big, 1, 1),
     ("parbaeni", Builtin::Random, 2, 2),
     ("bahat", Builtin::Length, 1, 2),
     ("tamba", Builtin::Push, 2, 3),
@@ -201,6 +203,7 @@ impl Builtin {
                 (_, other) => Ok(Value::text(other.to_string())),
             },
             Builtin::Number => to_number(&args[0]),
+            Builtin::Big => to_big(&args[0]),
             Builtin::Random => random(&args[0], &args[1], world),
             Builtin::Length => match args {
                 [target, item] => count(target, item),
@@ -288,6 +291,7 @@ impl Builtin {
                     .checked_abs()
                     .map(Value::Int)
                     .ok_or_else(Error::number_too_large),
+                Value::Big(n) => Ok(Value::big(n.absolute())),
                 other => math(decimal(name, other)?.abs()),
             },
             Builtin::Root => {

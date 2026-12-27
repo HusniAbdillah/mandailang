@@ -5,7 +5,7 @@ use std::collections::VecDeque;
 use std::rc::Rc;
 
 use super::sequence::{MAX_DEPTH, repeat};
-use super::{Target, Text, Value, collection, number};
+use super::{Target, Text, Value, big, collection, number};
 use crate::MAX_SIZE;
 use crate::diagnostics::{Error, Result};
 use crate::syntax::BinaryOp;
@@ -13,6 +13,9 @@ use crate::syntax::BinaryOp;
 pub fn binary(op: BinaryOp, a: &Value, b: &Value) -> Result<Value> {
     if let Some(result) = number::apply(op, a, b) {
         return Ok(result);
+    }
+    if let Some(result) = big::apply(op, a, b) {
+        return result;
     }
     Ok(match (op, a, b) {
         (BinaryOp::Eq, ..) => Value::bool(equals(a, b, 0)?),
@@ -269,6 +272,7 @@ pub(super) fn not_comparable(name: &str) -> Error {
 pub fn invert(n: &Value) -> Result<Value> {
     match n {
         Value::Int(n) => Ok(Value::Int(!n)),
+        Value::Big(_) => Err(big::no_bits("~")),
         n => Err(Error::type_mismatch(
             format!(
                 "tanda ~ hanya untuk bilangan bulat, bukan {}",
@@ -299,6 +303,7 @@ pub fn negate(n: &Value) -> Result<Value> {
             .map(Value::Int)
             .ok_or_else(Error::number_too_large),
         Value::Float(a) => Ok(Value::float(-a.get())),
+        Value::Big(a) => Ok(Value::big(a.negate())),
         n => Err(Error::type_mismatch(
             format!("tanda - tidak bisa dipakai untuk {}", n.type_name()),
             "Pakai - di depan angka.",

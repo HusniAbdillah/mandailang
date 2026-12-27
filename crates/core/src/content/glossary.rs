@@ -75,7 +75,7 @@ const fn common(
 }
 
 #[rustfmt::skip]
-pub const GLOSSARY: [Entry; 75] = [
+pub const GLOSSARY: [Entry; 76] = [
     keyword("baen", "buat", "buat", "Membuat variabel.", "baen umur = 12", "Kamus BRIN, hlm. 57"),
     keyword("tuliskon", "tampilkan", "tuliskan", "Menampilkan nilai di layar.", "tuliskon \"Horas\"", "Wikipedia bahasa Mandailing"),
     keyword("sapai", "tanyakan", "tanyakan", "Meminta jawaban dari pengguna.", "baen nama = sapai \"Ise goarmu? \"", "Kamus Angkola Mandailing 2016, hlm. 234"),
@@ -122,6 +122,7 @@ pub const GLOSSARY: [Entry; 75] = [
     builtin("simpan", "simpan", "simpan", "Menyimpan teks ke file. Hanya di mdl.", "simpan(\"hasil.txt\", \"3 5\")", "Kamus BRIN, hlm. 260"),
     builtin("sannari", "sekarang", "sekarang", "Waktu sekarang, dalam detik sejak awal 1970.", "date(sannari())", "Kamus Angkola Mandailing 2016, hlm. 197"),
     common("date", "tanggal", "tanggal", "Tanggal dan jam dari suatu waktu, menurut UTC.", "date(0).tahun"),
+    common("big", "bilangan besar", "besar", "Bilangan bulat yang boleh lebih panjang dari 19 angka.", "big(\"123456789012345678901\")"),
     common("list", "list", "daftar", "List baru dari isi teks, set, heap, atau kunci map.", "list({3, 5})"),
     common("map", "map", "peta", "Map baru dari list berisi pasangan.", "map([[\"a\", 1]])"),
     common("set", "set", "himpunan", "Set baru: tiap isi hanya sekali, selalu urut.", "set([3, 5, 3])"),

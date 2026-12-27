@@ -3,7 +3,7 @@
 use super::arguments::{decimal, items, text, wrong_type};
 use crate::diagnostics::{Error, Result};
 use crate::runtime::number::ParseError;
-use crate::runtime::{Value, World, number, ops};
+use crate::runtime::{Big, Value, World, big, number, ops};
 
 pub(super) fn math(result: f64) -> Result<Value> {
     number::from_float(result).ok_or_else(Error::number_too_large)
@@ -11,7 +11,7 @@ pub(super) fn math(result: f64) -> Result<Value> {
 
 pub(super) fn rounded(name: &str, value: &Value, round: fn(f64) -> f64) -> Result<Value> {
     match value {
-        Value::Int(_) => Ok(value.clone()),
+        Value::Int(_) | Value::Big(_) => Ok(value.clone()),
         other => math(round(decimal(name, other)?)),
     }
 }
@@ -51,19 +51,54 @@ pub(super) fn fixed(value: &Value, digits: &Value) -> Result<Value> {
 
 /// A list converts item by item, as in `angko(sarak("3 5"))`.
 pub(super) fn to_number(value: &Value) -> Result<Value> {
+    each(value, one_number)
+}
+
+/// `big("123")`, or item by item as `angko`.
+pub(super) fn to_big(value: &Value) -> Result<Value> {
+    each(value, one_big)
+}
+
+fn each(value: &Value, convert: fn(&Value) -> Result<Value>) -> Result<Value> {
     match value {
         Value::List(d) => {
             let items = d.0.borrow();
-            let numbers: Result<Vec<_>> = items.iter().map(one_number).collect();
+            let numbers: Result<Vec<_>> = items.iter().map(convert).collect();
             numbers.map(Value::list)
         }
-        other => one_number(other),
+        other => convert(other),
+    }
+}
+
+fn one_big(value: &Value) -> Result<Value> {
+    match value {
+        Value::Big(_) => Ok(value.clone()),
+        Value::Int(n) => Ok(Value::big(Big::from(*n))),
+        Value::Text(t) => match Big::parse(t.as_str().trim()) {
+            Ok(n) => Ok(Value::big(n)),
+            Err(big::ParseError::Malformed) => Err(Error::not_a_whole_number(t.as_str())),
+            Err(big::ParseError::TooLarge) => Err(Error::big_too_long()),
+        },
+        Value::Float(n) => Err(Error::type_mismatch(
+            format!("big(...) memerlukan bilangan bulat, bukan {}", n.get()),
+            "Bulatkan dulu dengan round(...), atau pakai // 1.",
+        )),
+        other => Err(wrong_type(
+            "big",
+            "teks atau bilangan bulat",
+            other,
+            "big(\"123456789012345678901234567890\")",
+        )),
     }
 }
 
 fn one_number(value: &Value) -> Result<Value> {
     match value {
         Value::Int(_) | Value::Float(_) => Ok(value.clone()),
+        Value::Big(n) => n
+            .to_int()
+            .map(Value::Int)
+            .ok_or_else(Error::number_too_large),
         _ => {
             let text = text("angko", value, "angko(\"12\")")?.as_str();
             number::parse(text.trim()).map_err(|e| match e {
@@ -94,7 +129,7 @@ pub(super) fn sum(value: &Value) -> Result<Value> {
     use crate::syntax::BinaryOp::Add;
     let mut total = Value::Int(0);
     for item in items("etong", Some(value))? {
-        if !matches!(item, Value::Int(_) | Value::Float(_)) {
+        if !matches!(item, Value::Int(_) | Value::Float(_) | Value::Big(_)) {
             return Err(wrong_type(
                 "etong",
                 "list berisi angka",

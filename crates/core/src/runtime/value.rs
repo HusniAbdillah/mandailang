@@ -7,7 +7,7 @@ use std::fmt;
 use std::rc::Rc;
 
 use super::multiset::Counts;
-use super::{Builtin, Text, ops};
+use super::{Big, Builtin, Text, ops};
 use crate::diagnostics::Error;
 
 /// Every variant holds nothing or exactly eight bytes, which lets the compiler
@@ -19,6 +19,8 @@ pub enum Value {
     Int(i64),
     /// A fraction, or a number too large to be exact. Never infinite or NaN.
     Float(Real),
+    /// A whole number of any length. It never changes.
+    Big(Rc<Big>),
     Text(Rc<Text>),
     Bool(Truth),
     List(Rc<List>),
@@ -222,6 +224,10 @@ impl Value {
         Value::Bool(if b { Truth::Yes } else { Truth::No })
     }
 
+    pub fn big(n: Big) -> Self {
+        Value::Big(Rc::new(n))
+    }
+
     pub fn text(t: impl Into<Text>) -> Value {
         Value::Text(Rc::new(t.into()))
     }
@@ -303,6 +309,7 @@ impl Value {
     pub fn type_name(&self) -> &'static str {
         match self {
             Value::Int(_) | Value::Float(_) => "angka",
+            Value::Big(_) => "big",
             Value::Text(_) => "teks",
             Value::Bool(_) => "benar/salah",
             Value::List(_) => "list",
@@ -334,6 +341,7 @@ impl Value {
         let (open, close) = match self {
             Value::Int(n) => return write!(f, "{n}"),
             Value::Float(n) => return write!(f, "{}", n.get()),
+            Value::Big(n) => return write!(f, "{n}"),
             Value::Text(t) if parents.is_empty() => return f.write_str(t.as_str()),
             Value::Text(t) => return write_quoted(t.as_str(), f),
             Value::Bool(Truth::Yes) => return f.write_str("botul"),

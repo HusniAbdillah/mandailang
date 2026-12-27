@@ -8,7 +8,7 @@
 
 use std::cmp::Ordering;
 
-use super::Value;
+use super::{Value, big};
 use crate::syntax::BinaryOp;
 
 /// Up to here every whole `f64` is exact.
@@ -29,8 +29,8 @@ pub fn from_float(n: f64) -> Option<Value> {
     }
 }
 
-/// Applies an operator to two numbers. `None` means that one of them is not a
-/// number or that there is no result; [`super::ops::binary`] tells why.
+/// Applies an operator to two numbers. `None` means that one of them is not
+/// such a number or that there is no result; [`super::ops::binary`] tells why.
 pub fn apply(op: BinaryOp, a: &Value, b: &Value) -> Option<Value> {
     let (x, y) = match (a, b) {
         (Value::Int(x), Value::Int(y)) => return integers(op, *x, *y),
@@ -158,7 +158,7 @@ pub fn compare(a: &Value, b: &Value) -> Option<Ordering> {
         (Value::Float(a), Value::Float(b)) => a.get().partial_cmp(&b.get()),
         (Value::Int(a), Value::Float(b)) => Some(compare_mixed(*a, b.get())),
         (Value::Float(a), Value::Int(b)) => Some(compare_mixed(*b, a.get()).reverse()),
-        _ => None,
+        _ => big::compare(a, b),
     }
 }
 

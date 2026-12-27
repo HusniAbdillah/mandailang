@@ -27,7 +27,7 @@ fn write_value(value: &Value, out: &mut String, depth: usize) -> Result<()> {
         return Err(Error::text_too_long());
     }
     match value {
-        Value::Int(_) | Value::Float(_) => {
+        Value::Int(_) | Value::Float(_) | Value::Big(_) => {
             write!(out, "{value}").expect("writing to a String cannot fail");
         }
         Value::Text(t) => write_text(t.as_str(), out),
