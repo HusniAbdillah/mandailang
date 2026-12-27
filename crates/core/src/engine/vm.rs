@@ -327,11 +327,13 @@ impl Vm {
                 }
             }};
         }
+        // The index is cloned because a map may keep a list that nobody else
+        // refers to, and a variable that is only borrowed does not count.
         macro_rules! set_index {
             ($list:expr, $index:expr, $value:expr) => {{
                 let (list, index) = ($list, $index);
                 if let Some(value) = set_item(list, index, $value) {
-                    check!(sequence::set(list, index, value));
+                    check!(sequence::set(list, &index.clone(), value));
                 }
             }};
         }
@@ -514,7 +516,8 @@ impl Vm {
                 Op::UpdateIndexBoth(op, list, index) => {
                     let value = pop!();
                     let list = operand!(list);
-                    check!(sequence::update(list, operand!(index), op, &value));
+                    let index = copy(operand!(index));
+                    check!(sequence::update(list, &index, op, &value));
                 }
                 Op::Slice(end) => {
                     let last = match end {

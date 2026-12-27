@@ -52,3 +52,16 @@ tuliskon baris
 asli["diri"] = asli
 tuliskon asli
 tuliskon itoru({1: 0, 5: 0}, 4), iginjang({1: 0, 5: 0}, 4), menek({3: 0, 2: 0}), godang({3: 0, 2: 0})
+
+# A key stays as it was when it was used.
+karejo kunci_tetap()
+    baen m = {}
+    baen k = [1]
+    m[k] = 5
+    tamba(k, 2)
+    m[k] = 7
+    m[k] += 1
+    tamba(k, 3)
+    mulak m
+sidung
+tuliskon kunci_tetap()
