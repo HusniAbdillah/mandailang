@@ -1,0 +1,34 @@
+# title: Siapa satu kelompok
+# about: Menggabungkan pasangan teman menjadi kelompok dengan disjoint set.
+
+baen orang = ["Lokot", "Butet", "Togu", "Taing", "Rina", "Husni"]
+baen teman = [["Lokot", "Butet"], ["Togu", "Taing"], ["Butet", "Taing"], ["Rina", "Husni"]]
+
+baen ketua = {}
+ganop nama : orang
+    ketua[nama] = nama
+sidung
+
+karejo jalaki_ketua(nama)
+    anggo ketua[nama] != nama
+        # Langsung menunjuk ke ketua, supaya pencarian berikutnya singkat.
+        ketua[nama] = jalaki_ketua(ketua[nama])
+    sidung
+    mulak ketua[nama]
+sidung
+
+ganop a, b : teman
+    ketua[jalaki_ketua(a)] = jalaki_ketua(b)
+sidung
+
+baen kelompok = {}
+ganop nama : orang
+    baen k = jalaki_ketua(nama)
+    kelompok[k] = isi(kelompok, k, []) + [nama]
+sidung
+
+tuliskon "Ada \(bahat(kelompok)) kelompok"
+ganop k, anggota : kelompok
+    tuliskon padomu(anggota, ", ")
+sidung
+tuliskon "Lokot dan Togu sekelompok:", jalaki_ketua("Lokot") == jalaki_ketua("Togu")
