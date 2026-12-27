@@ -75,7 +75,7 @@ const fn common(
 }
 
 #[rustfmt::skip]
-pub const GLOSSARY: [Entry; 70] = [
+pub const GLOSSARY: [Entry; 74] = [
     keyword("baen", "buat", "buat", "Membuat variabel.", "baen umur = 12", "Kamus BRIN, hlm. 57"),
     keyword("tuliskon", "tampilkan", "tuliskan", "Menampilkan nilai di layar.", "tuliskon \"Horas\"", "Wikipedia bahasa Mandailing"),
     keyword("sapai", "tanyakan", "tanyakan", "Meminta jawaban dari pengguna.", "baen nama = sapai \"Ise goarmu? \"", "Kamus Angkola Mandailing 2016, hlm. 234"),
@@ -143,6 +143,10 @@ pub const GLOSSARY: [Entry; 70] = [
     common("atan2", "sudut", "arkus tangen", "Sudut titik (x, y) dalam radian, ditulis y lebih dulu.", "atan2(1, 1)"),
     common("log", "logaritma", "logaritma", "Logaritma natural.", "log(10)"),
     common("exp", "eksponensial", "eksponensial", "Bilangan e dipangkatkan.", "exp(1)"),
+    common("gcd", "FPB", "faktor persekutuan terbesar", "Pembagi terbesar dari beberapa bilangan bulat atau isi list.", "gcd(12, 18)"),
+    common("lcm", "KPK", "kelipatan persekutuan terkecil", "Kelipatan terkecil dari beberapa bilangan bulat atau isi list.", "lcm(4, 6)"),
+    common("next_permutation", "urutan berikutnya", "permutasi berikutnya", "Mengubah list ke urutan berikutnya. Setelah yang terakhir, listnya kembali ke urutan pertama dan hasilnya sala.", "next_permutation(d)"),
+    common("permutations", "semua urutan", "permutasi", "List berisi semua urutan yang mungkin.", "permutations([1, 2, 3])"),
     common("json", "ke JSON", "JSON", "Menulis nilai sebagai JSON.", "json({\"a\": 1})"),
     common("parse_json", "dari JSON", "urai JSON", "Membaca nilai dari teks JSON.", "parse_json(\"[1, 2]\")"),
     common("args", "argumen", "argumen", "Kata yang ditulis setelah nama program di mdl.", "args()"),

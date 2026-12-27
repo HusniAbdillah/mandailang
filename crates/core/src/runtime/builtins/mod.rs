@@ -2,7 +2,9 @@
 
 mod arguments;
 mod collections;
+mod divisors;
 mod numbers;
+mod permutations;
 mod texts;
 
 use std::cmp::Ordering;
@@ -13,7 +15,9 @@ use super::{Value, World, date, json, sequence};
 use crate::diagnostics::{Error, Result};
 use arguments::{decimal, items, list, text};
 use collections::{extreme, find, has, length, map, push, remove, sort, sort_by, take};
+use divisors::{gcd, lcm};
 use numbers::{fixed, math, outside, random, rounded, sum, to_number};
+use permutations::{next_permutation, permutations};
 use texts::{char_of, code_of, join, replace, split};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -65,6 +69,10 @@ pub enum Builtin {
     ArcTangent,
     Logarithm,
     Exponential,
+    CommonDivisor,
+    CommonMultiple,
+    NextPermutation,
+    Permutations,
     ToJson,
     FromJson,
     Args,
@@ -77,7 +85,7 @@ const ANY: usize = usize::MAX;
 
 /// Name, function, and the fewest and most arguments it takes. In the order
 /// of the variants.
-pub const BUILTINS: [(&str, Builtin, usize, usize); 50] = [
+pub const BUILTINS: [(&str, Builtin, usize, usize); 54] = [
     ("tulisan", Builtin::Text, 1, 2),
     ("angko", Builtin::Number, 1, 1),
     ("parbaeni", Builtin::Random, 2, 2),
@@ -125,6 +133,10 @@ pub const BUILTINS: [(&str, Builtin, usize, usize); 50] = [
     ("atan2", Builtin::ArcTangent, 2, 2),
     ("log", Builtin::Logarithm, 1, 1),
     ("exp", Builtin::Exponential, 1, 1),
+    ("gcd", Builtin::CommonDivisor, 1, ANY),
+    ("lcm", Builtin::CommonMultiple, 1, ANY),
+    ("next_permutation", Builtin::NextPermutation, 1, 1),
+    ("permutations", Builtin::Permutations, 1, 1),
     ("json", Builtin::ToJson, 1, 1),
     ("parse_json", Builtin::FromJson, 1, 1),
     ("args", Builtin::Args, 0, 0),
@@ -290,6 +302,10 @@ impl Builtin {
                 math(n.ln())
             }
             Builtin::Exponential => math(decimal(name, &args[0])?.exp()),
+            Builtin::CommonDivisor => gcd(args),
+            Builtin::CommonMultiple => lcm(args),
+            Builtin::NextPermutation => next_permutation(&args[0]),
+            Builtin::Permutations => permutations(&args[0]),
             Builtin::ToJson => json::write(&args[0]),
             Builtin::FromJson => {
                 json::read(text(name, &args[0], "parse_json(\"[1, 2]\")")?.as_str())

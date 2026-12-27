@@ -57,7 +57,7 @@
     },
     {
       "name": "support.function.builtin.mandailang",
-      "match": "(?<![\\p{L}\\p{N}_])(tulisan|angko|jenis|bahat|tamba|buat|apus|adong|isi|jalaki|susun|gonti|pili|menek|godang|itoru|iginjang|etong|sarak|padomu|parbaeni|tolak|baca|simpan|sannari|date|list|map|set|heap|copy|reverse|upper|lower|trim|ord|chr|abs|sqrt|round|floor|ceil|sin|cos|atan2|log|exp|json|parse_json|args)(?=\\s*\\()"
+      "match": "(?<![\\p{L}\\p{N}_])(tulisan|angko|jenis|bahat|tamba|buat|apus|adong|isi|jalaki|susun|gonti|pili|menek|godang|itoru|iginjang|etong|sarak|padomu|parbaeni|tolak|baca|simpan|sannari|date|list|map|set|heap|copy|reverse|upper|lower|trim|ord|chr|abs|sqrt|round|floor|ceil|sin|cos|atan2|log|exp|gcd|lcm|next_permutation|permutations|json|parse_json|args)(?=\\s*\\()"
     },
     {
       "name": "entity.name.function.call.mandailang",

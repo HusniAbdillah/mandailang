@@ -38,6 +38,18 @@ pub(super) fn decimal(name: &str, value: &Value) -> Result<f64> {
     }
 }
 
+pub(super) fn whole_number(name: &str, value: &Value) -> Result<i64> {
+    let found = match value {
+        Value::Int(n) => return Ok(*n),
+        Value::Float(n) => n.get().to_string(),
+        other => other.type_name().to_string(),
+    };
+    Err(Error::type_mismatch(
+        format!("{name}(...) memerlukan bilangan bulat, bukan {found}"),
+        format!("Contoh: {name}(12, 18)."),
+    ))
+}
+
 /// Every item of a collection, or nothing without one.
 pub(super) fn items(name: &str, collection: Option<&Value>) -> Result<Vec<Value>> {
     Ok(match collection {

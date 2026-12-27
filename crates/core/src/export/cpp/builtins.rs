@@ -50,6 +50,10 @@ pub fn runner(builtin: Builtin) -> Option<&'static str> {
         Builtin::ArcTangent => "run_atan2",
         Builtin::Logarithm => "run_log",
         Builtin::Exponential => "run_exp",
+        Builtin::CommonDivisor => "run_gcd",
+        Builtin::CommonMultiple => "run_lcm",
+        Builtin::NextPermutation => "run_next_permutation",
+        Builtin::Permutations => "run_permutations",
         Builtin::ReadFile
         | Builtin::WriteFile
         | Builtin::Date
