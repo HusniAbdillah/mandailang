@@ -89,7 +89,7 @@ export class Output {
   #noteTruncation(): void {
     if (this.#root.querySelector(".output-truncated")) return;
     this.#root.prepend(
-      element("p", "output-note output-truncated", "Keluarannya sangat panjang, jadi bagian awalnya tidak ditampilkan."),
+      element("p", "output-note output-truncated", "Outputnya sangat panjang, jadi bagian awalnya tidak ditampilkan."),
     );
   }
 }
