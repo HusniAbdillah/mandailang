@@ -9,9 +9,9 @@ import { MOTIFS, type MotifId } from "../ornament/bolang.ts";
 import { woven } from "../ornament/woven.ts";
 import { type IconName, iconMarkup } from "./icons.ts";
 import { type Page, PAGES } from "./pages.ts";
+import { plainText } from "./plain-text.ts";
+import { REPOSITORY, SITE, structuredData } from "./search-engines.ts";
 
-const SITE = "https://mandailang.pages.dev/";
-const REPOSITORY = "https://github.com/mandailang/mandailang";
 const REPORT = `${REPOSITORY}/issues/new/choose`;
 
 const CONTENT_SECURITY_POLICY = [
@@ -26,7 +26,6 @@ const CONTENT_SECURITY_POLICY = [
   "form-action 'none'",
 ].join("; ");
 
-/** Asks for the text fonts early, so that text does not change shape on arrival. */
 /** What every page needs, but would otherwise find only after its styles and scripts. */
 const PRELOADS = [
   { file: /(host-grotesk|geist-mono)-latin-wght-normal.*\.woff2$/, as: "font", type: "font/woff2" },
@@ -69,6 +68,7 @@ export function layout(): Plugin {
           .replace("<!-- head -->", head(page))
           .replace("<!-- header -->", header(page, root))
           .replace("<!-- footer -->", page.app ? closing() : footer(root) + closing())
+          .replace(/<!-- text (\w+) -->/, (_, name: string) => plainText(name))
           .replace(/<!-- woven (\w+) -->/g, (_, motif: string) => strip(motif))
           .replace(/\{icon (\w+)\}/g, (_, name: string) => iconMarkup(name as IconName));
       },
@@ -111,6 +111,7 @@ function head({ path, title, description }: Page): string {
     <meta property="og:description" content="${description}" />
     <meta property="og:url" content="${SITE}${path}" />
     <meta property="og:image" content="${SITE}social.png" />
+    <meta property="og:image:alt" content="MandaiLang: ngoding dalam bahasa Mandailing" />
     <meta property="og:locale" content="id_ID" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0e0a09" />
@@ -118,7 +119,8 @@ function head({ path, title, description }: Page): string {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <style>${TRANSITIONS}</style>
     <link rel="stylesheet" href="/src/styles/main.css" />
-    <script type="speculationrules">${PRERENDER}</script>`;
+    <script type="speculationrules">${PRERENDER}</script>
+    ${path === "" ? structuredData(description) : ""}`;
 }
 
 function menuLinks(root: string, current?: Page): string {
