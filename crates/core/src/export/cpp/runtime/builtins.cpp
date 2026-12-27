@@ -121,7 +121,7 @@ V run_push(V* a, int count, int at) {
         if (a[1].kind != INT) wrong_type(at, "tamba", "posisi berupa angka", a[1], "tamba(d, 0, 4)");
         if (a[1].i < 0 || a[1].i > Int(items.size()))
             fail(at, INDEX, "inda adong isi i indeks " + show(a[1]), "list berisi " + size + " nilai, jadi potongan " + show(a[1]) + " tidak ada",
-                 "Potongan yang terpanjang adalah [0.." + size + "]; batas akhirnya tidak ikut.");
+                 "Potongan yang terpanjang adalah [0.." + size + "], tanpa batas akhirnya.");
         items.insert(a[1].i, a[2]);
     } else if (a[0].kind == SET) {
         set_of(a[0]).insert(key(a[1], at));

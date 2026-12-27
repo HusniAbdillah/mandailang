@@ -282,13 +282,13 @@ impl Parser {
         let hint = match self.kind() {
             TokenKind::Symbol("=") => "Untuk membandingkan, pakai == bukan =.".to_string(),
             TokenKind::Symbol("==" | "!=" | "<" | "<=" | ">" | ">=") => {
-                "Satu perbandingan hanya punya dua sisi; sambung dengan dohot.".to_string()
+                "Satu perbandingan hanya punya dua sisi. Sambung dengan dohot.".to_string()
             }
             TokenKind::Symbol(")" | "]" | "\\)") => {
                 "Hapus kurung penutup yang berlebih.".to_string()
             }
             TokenKind::Symbol("{" | "}") => {
-                "Blok tidak memakai kurung kurawal; tutup dengan sidung.".to_string()
+                "Blok tidak memakai kurung kurawal. Tutup dengan sidung.".to_string()
             }
             TokenKind::Symbol(":") => {
                 "Hapus \":\"; isi blok cukup ditulis di baris berikutnya.".to_string()

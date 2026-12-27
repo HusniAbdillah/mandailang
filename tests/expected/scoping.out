@@ -8,4 +8,4 @@
 --- error ---
 Sala [MDL002] baris 25: inda adong goar "ganda"
   Artinya: nama "ganda" belum dibuat.
-  Saran: ganda dibuat di blok lain atau di baris setelah ini; buat dulu di luar blok.
+  Saran: ganda dibuat di blok lain atau di baris setelah ini. Buat dulu di luar blok.

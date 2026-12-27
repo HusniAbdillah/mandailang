@@ -221,7 +221,7 @@ fn number_token(source: &str, start: usize, end: usize) -> Result<TokenKind> {
                 "angka \"{}\" tidak ditulis dengan benar",
                 &source[start..word_end(source, end)]
             ),
-            "Tulis angka seperti 12 atau 3.5; nama tidak boleh diawali angka.",
+            "Tulis angka seperti 12 atau 3.5. Nama tidak boleh diawali angka.",
         ));
     }
     match number::parse(&source[start..end]) {

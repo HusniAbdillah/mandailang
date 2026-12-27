@@ -208,7 +208,7 @@ pub fn keyword(word: &str) -> Option<&'static str> {
 pub fn for_name<'a>(name: &str, declared: impl Iterator<Item = &'a str> + Clone) -> String {
     if declared.clone().any(|d| d == name) {
         return format!(
-            "{name} dibuat di blok lain atau di baris setelah ini; buat dulu di luar blok."
+            "{name} dibuat di blok lain atau di baris setelah ini. Buat dulu di luar blok."
         );
     }
     let guess = equivalent(name).or_else(|| {

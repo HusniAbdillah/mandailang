@@ -120,8 +120,8 @@ impl Error {
     /// `kind` is "list" or "teks".
     pub fn index_out_of_range(kind: &str, index: i64, len: usize) -> Self {
         let hint = match (len, kind) {
-            (0, "list") => "Listnya masih kosong; isi dulu dengan tamba(list, nilai).".into(),
-            (0, _) => "Teksnya kosong; periksa dulu dengan bahat(...).".into(),
+            (0, "list") => "Listnya masih kosong. Isi dulu dengan tamba(list, nilai).".into(),
+            (0, _) => "Teksnya kosong. Periksa dulu dengan bahat(...).".into(),
             _ => format!(
                 "Indeks mulai dari 0, jadi yang tersedia 0 sampai {}.",
                 len - 1
@@ -153,7 +153,7 @@ impl Error {
         let hint = if backwards {
             "Batas awalnya harus lebih kecil dari batas akhirnya.".to_string()
         } else {
-            format!("Potongan yang terpanjang adalah [0..{len}]; batas akhirnya tidak ikut.")
+            format!("Potongan yang terpanjang adalah [0..{len}], tanpa batas akhirnya.")
         };
         Self::new(
             ErrorCode::Index,

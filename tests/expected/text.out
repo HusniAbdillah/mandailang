@@ -15,4 +15,4 @@ so ra h
 --- error ---
 Sala [MDL006] baris 36: inda adong isi i indeks 6..
   Artinya: teks berisi 5 huruf, jadi potongan 6.. tidak ada.
-  Saran: Potongan yang terpanjang adalah [0..5]; batas akhirnya tidak ikut.
+  Saran: Potongan yang terpanjang adalah [0..5], tanpa batas akhirnya.

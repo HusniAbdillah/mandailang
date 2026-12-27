@@ -9,8 +9,8 @@ const char* unit(const Str& kind) { return kind == "teks" ? "huruf" : "nilai"; }
     if (index.kind == FLOAT) wrong(at, "indeks " + kind + " harus bilangan bulat, bukan " + show(index), hint);
     if (index.kind != INT) wrong(at, "indeks " + kind + " harus angka, bukan " + type_name(index), hint);
     if (size) hint = "Indeks mulai dari 0, jadi yang tersedia 0 sampai " + std::to_string(size - 1) + ".";
-    else if (kind == "list") hint = "Listnya masih kosong; isi dulu dengan tamba(list, nilai).";
-    else hint = "Teksnya kosong; periksa dulu dengan bahat(...).";
+    else if (kind == "list") hint = "Listnya masih kosong. Isi dulu dengan tamba(list, nilai).";
+    else hint = "Teksnya kosong. Periksa dulu dengan bahat(...).";
     fail(at, INDEX, "inda adong isi i indeks " + show(index),
          kind + " berisi " + std::to_string(size) + " " + unit(kind) + ", tidak ada indeks " + show(index), hint);
 }
@@ -78,7 +78,7 @@ V slice(Three t, const char* dots, int at) {
         Str kind = type_name(t.a), range = show(t.b) + dots + show(t.c), length = std::to_string(size);
         fail(at, INDEX, "inda adong isi i indeks " + range, kind + " berisi " + length + " " + unit(kind) + ", jadi potongan " + range + " tidak ada",
              !open && first > past ? Str("Batas awalnya harus lebih kecil dari batas akhirnya.")
-                                   : "Potongan yang terpanjang adalah [0.." + length + "]; batas akhirnya tidak ikut.");
+                                   : "Potongan yang terpanjang adalah [0.." + length + "], tanpa batas akhirnya.");
     }
     if (t.a.kind == LIST) return list(items_of(t.a).copy(first, past));
     size_t from = offset(text_of(t.a), first);
