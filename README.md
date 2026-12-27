@@ -13,7 +13,7 @@ baen nama = sapai "Ise goarmu? "
 
 baen i = 1
 salolot i <= 3
-    suratkon "Horas, " + nama + "!"
+    tuliskon "Horas, " + nama + "!"
     i = i + 1
 sidung
 ```
@@ -21,12 +21,12 @@ sidung
 | Kata | Arti sehari-hari | Di program |
 |---|---|---|
 | `baen` | buat | membuat variabel |
-| `suratkon` | tuliskan | menampilkan nilai |
+| `tuliskon` | tuliskan | menampilkan nilai |
 | `sapai` | tanyakan | meminta jawaban |
 | `anggo`, `anggo inda` | kalau, kalau tidak | jika, jika tidak |
 | `salolot` | selama | mengulang |
 | `karejo`, `mulak` | kerja, kembali | fungsi, kembalikan nilai |
-| `tutu`, `gabus` | benar, bohong | benar, salah |
+| `botul`, `sala` | betul, salah | benar, salah |
 | `dohot`, `sanga` | dan, atau | dan, atau |
 | `sidung` | selesai | menutup blok |
 
