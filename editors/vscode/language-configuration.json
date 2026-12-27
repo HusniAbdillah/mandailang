@@ -16,12 +16,12 @@
   ],
   "wordPattern": { "pattern": "[\\p{L}_][\\p{L}\\p{N}_]*", "flags": "u" },
   "indentationRules": {
-    "increaseIndentPattern": "^\\s*(anggo|salolot|karejo)\\b.*$",
-    "decreaseIndentPattern": "^\\s*(sidung|anggo\\s+inda)\\s*(#.*)?$"
+    "increaseIndentPattern": "^\\s*(anggo|salolot|ganop|karejo)\\b.*$",
+    "decreaseIndentPattern": "^\\s*(sidung\\b|anggo\\s+inda\\b)"
   },
   "folding": {
     "markers": {
-      "start": "^\\s*(anggo(?!\\s+inda)|salolot|karejo)\\b",
+      "start": "^\\s*(anggo(?!\\s+inda)|salolot|ganop|karejo)\\b",
       "end": "^\\s*sidung\\b"
     }
   }

@@ -22,7 +22,7 @@
     },
     {
       "name": "keyword.control.mandailang",
-      "match": "(?<![\\p{L}\\p{N}_])(anggo\\s+inda|anggo|inda|salolot|mulak|sidung)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(anggo\\s+inda|anggo|inda|salolot|ganop|honti|torus|mulak|sidung)(?![\\p{L}\\p{N}_])"
     },
     {
       "name": "storage.type.mandailang",
@@ -42,7 +42,7 @@
     },
     {
       "name": "support.function.builtin.mandailang",
-      "match": "(?<![\\p{L}\\p{N}_])(tulisan|angko|parbaeni|bahat|tamba)(?=\\s*\\()"
+      "match": "(?<![\\p{L}\\p{N}_])(tulisan|angko|parbaeni|bahat|tamba|susun|menek|godang|sarak|padomu)(?=\\s*\\()"
     },
     {
       "name": "entity.name.function.call.mandailang",
@@ -50,8 +50,8 @@
     },
     {
       "name": "constant.numeric.mandailang",
-      "match": "(?<![\\p{L}\\p{N}_.])\\d+(\\.\\d+)?(?![\\p{L}\\p{N}_.])"
+      "match": "(?<![\\p{L}\\p{N}_])\\d+(\\.\\d+)?(?![\\p{L}\\p{N}_])"
     },
-    { "name": "keyword.operator.mandailang", "match": "==|!=|<=|>=|[-+*/%=<>!]" }
+    { "name": "keyword.operator.mandailang", "match": "\\*\\*=?|//=?|\\.\\.=?|[-+*/%=<>!]=?|:" }
   ]
 }
