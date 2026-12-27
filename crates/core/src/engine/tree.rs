@@ -7,11 +7,13 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
+use super::compiler::internal;
 use crate::MAX_CALL_DEPTH;
 use crate::diagnostics::{Error, Result, suggest};
-use crate::runtime::{BUILTINS, Builtin, Rng, Value, ops, sequence};
+use crate::runtime::{Builtin, Shape, Target, Value, World, collection, ops, sequence};
 use crate::syntax::{
-    Expr, ExprKind, Function, LogicalOp, Program, Range, Sequence, Stmt, StmtKind, declared_names,
+    Expr, ExprKind, Function, LogicalOp, Program, Range, Sequence, Sources, Stmt, StmtKind,
+    declared_names, parse_internal,
 };
 
 /// What the interpreter needs from its surroundings.
@@ -22,6 +24,19 @@ pub trait Host {
 }
 
 type Scope = HashMap<Rc<str>, Value>;
+
+#[derive(Clone)]
+enum Definition {
+    /// Index into [`Interpreter::table`].
+    Code(u32),
+    Shape(Rc<Shape>),
+}
+
+struct Code {
+    function: Rc<Function>,
+    /// For an unnamed function: the outer variables it takes along.
+    captured: Vec<Rc<str>>,
+}
 
 enum Flow {
     Next,
@@ -35,37 +50,72 @@ pub struct Interpreter<'h> {
     globals: Scope,
     /// Block scopes of the running function, innermost last.
     scopes: Vec<Scope>,
-    functions: HashMap<Rc<str>, Rc<Function>>,
+    definitions: HashMap<Rc<str>, Definition>,
+    /// Every function so far, those of the prelude first.
+    table: Vec<Code>,
     declared: Vec<Rc<str>>,
     depth: usize,
     /// Calls nest on the native stack here, so the tests lower this from
     /// [`MAX_CALL_DEPTH`], in both engines alike.
     pub max_depth: usize,
-    rng: Rng,
+    pub world: World,
+    pub sources: Sources,
 }
 
 impl<'h> Interpreter<'h> {
     pub fn new(host: &'h mut dyn Host, seed: u64) -> Self {
+        let mut table = Vec::new();
+        for s in parse_internal(include_str!("prelude.mdlg")) {
+            if let StmtKind::Function(function) = s.kind {
+                let captured = Vec::new();
+                table.push(Code { function, captured });
+            }
+        }
         Interpreter {
             host,
             globals: Scope::new(),
             scopes: Vec::new(),
-            functions: HashMap::new(),
+            definitions: HashMap::new(),
+            table,
             declared: Vec::new(),
             depth: 0,
             max_depth: MAX_CALL_DEPTH,
-            rng: Rng::new(seed),
+            world: World::new(seed),
+            sources: Sources::default(),
         }
     }
 
     pub fn run(&mut self, program: &Program) -> Result<()> {
         declared_names(program, &mut self.declared);
         for s in program {
-            if let StmtKind::Function(f) = &s.kind {
-                self.functions.insert(f.name.clone(), f.clone());
+            match &s.kind {
+                StmtKind::Function(f) => {
+                    let code = self.register(f, Vec::new);
+                    self.definitions
+                        .insert(f.name.clone(), Definition::Code(code));
+                }
+                StmtKind::Shape(shape) => {
+                    let definition = Definition::Shape(shape.clone());
+                    self.definitions.insert(shape.name.clone(), definition);
+                }
+                _ => {}
             }
         }
-        self.stmts(program).map(|_| ())
+        let result = self.stmts(program);
+        result.map(|_| ()).map_err(|e| self.sources.place(e))
+    }
+
+    /// The number of a function, which stays the same however often its
+    /// definition is reached.
+    fn register(&mut self, f: &Rc<Function>, captured: impl FnOnce() -> Vec<Rc<str>>) -> u32 {
+        let known = self.table.iter().position(|c| Rc::ptr_eq(&c.function, f));
+        known.unwrap_or_else(|| {
+            self.table.push(Code {
+                function: f.clone(),
+                captured: captured(),
+            });
+            self.table.len() - 1
+        }) as u32
     }
 
     fn stmts(&mut self, stmts: &[Stmt]) -> Result<Flow> {
@@ -98,12 +148,23 @@ impl<'h> Interpreter<'h> {
         self.globals.get_mut(name)
     }
 
-    fn undefined_variable(&self, name: &str) -> Error {
-        if self.functions.contains_key(name) || BUILTINS.iter().any(|(n, ..)| *n == name) {
-            return Error::undefined_name(
-                name,
-                format!("{name} adalah fungsi; panggil dengan {name}(...)."),
-            );
+    fn local(&self, name: &str) -> Option<&Value> {
+        self.scopes.iter().rev().find_map(|scope| scope.get(name))
+    }
+
+    /// The function called `name` as a value.
+    fn function_value(&self, name: &Rc<str>) -> Option<Value> {
+        let target = match self.definitions.get(name) {
+            Some(Definition::Code(code)) => Target::Slot(*code),
+            Some(Definition::Shape(shape)) => Target::Constructor(shape.clone()),
+            None => Target::Builtin(Builtin::from_name(name)?),
+        };
+        Some(Value::function(name.clone(), target, Vec::new()))
+    }
+
+    fn undefined_variable(&self, name: &Rc<str>) -> Error {
+        if self.function_value(name).is_some() {
+            return ops::not_a_variable(name);
         }
         self.undefined(name)
     }
@@ -160,6 +221,21 @@ impl<'h> Interpreter<'h> {
                 }
                 .map_err(|e| e.at(stmt.line))?;
             }
+            StmtKind::AssignField {
+                target,
+                name,
+                op,
+                value,
+            } => {
+                let target = self.expr(target)?;
+                let value = self.expr(value)?;
+                match op {
+                    Some(op) => collection::update_field(&target, name, *op, &value),
+                    None => collection::set_field(&target, name, value),
+                }
+                .map_err(|e| e.at(stmt.line))?;
+            }
+            StmtKind::Block(stmts) => return self.block(stmts),
             StmtKind::Print(value) => {
                 let v = self.expr(value)?;
                 self.host.write(&format!("{v}\n"));
@@ -185,23 +261,31 @@ impl<'h> Interpreter<'h> {
                 }
             }
             StmtKind::For {
-                name,
+                names,
                 sequence,
                 body,
-            } => return self.for_loop(name, sequence, body, stmt.line),
+            } => return self.for_loop(names, sequence, body, stmt.line),
             StmtKind::Break => return Ok(Flow::Break),
             StmtKind::Continue => return Ok(Flow::Continue),
-            StmtKind::Function(_) => {}
+            StmtKind::Try {
+                body,
+                error,
+                rescue,
+            } => {
+                return self.block(body).or_else(|e| {
+                    let e = Value::error(&self.sources.place(e));
+                    self.block_with(Scope::from([(error.clone(), e)]), rescue)
+                });
+            }
+            StmtKind::Function(_) | StmtKind::Shape(_) => {}
+            StmtKind::Use(_) => unreachable!("the linker replaces these"),
+            StmtKind::Yield(value) => return Ok(Flow::Return(self.expr_or_call(value)?)),
             StmtKind::Return(value) => return Ok(Flow::Return(self.expr(value)?)),
             StmtKind::Call(call) => {
                 self.call(call)?;
             }
             StmtKind::Show(value) => {
-                let v = if matches!(value.kind, ExprKind::Call(..)) {
-                    self.call(value)?
-                } else {
-                    self.expr(value)?
-                };
+                let v = self.expr_or_call(value)?;
                 if !matches!(v, Value::Nothing) {
                     self.host.write(&format!("{v}\n"));
                 }
@@ -212,20 +296,30 @@ impl<'h> Interpreter<'h> {
 
     fn for_loop(
         &mut self,
-        name: &Rc<str>,
+        names: &[Rc<str>],
         sequence: &Sequence,
         body: &[Stmt],
         line: u32,
     ) -> Result<Flow> {
         let at = |e: Error| e.at(line);
         let round = |tree: &mut Self, item: Value| {
-            tree.block_with(Scope::from([(name.clone(), item)]), body)
+            let scope: Scope = match names {
+                [name] => Scope::from([(name.clone(), item)]),
+                _ => {
+                    let items = sequence::unpack(&item, names.len()).map_err(at)?;
+                    names.iter().cloned().zip(items).collect()
+                }
+            };
+            tree.block_with(scope, body)
         };
         match sequence {
             Sequence::Items(items) => {
-                let items = self.expr(items)?;
+                let mut items = self.expr(items)?;
                 let mut cursor = 0;
-                while let Some(item) = sequence::next_item(&items, &mut cursor).map_err(at)? {
+                let pairs = names.len() > 1;
+                while let Some(item) =
+                    sequence::next_item(&mut items, &mut cursor, pairs).map_err(at)?
+                {
                     match round(self, item)? {
                         Flow::Next | Flow::Continue => {}
                         Flow::Break => break,
@@ -253,35 +347,94 @@ impl<'h> Interpreter<'h> {
         Ok(Flow::Next)
     }
 
-    fn call(&mut self, call: &Expr) -> Result<Value> {
-        let ExprKind::Call(name, args) = &call.kind else {
-            unreachable!("the parser only builds call statements from calls");
-        };
-        let args = args
-            .iter()
-            .map(|a| self.expr(a))
-            .collect::<Result<Vec<_>>>()?;
-        self.invoke(name, args).map_err(|e| {
-            // Errors from inside the function already carry their own line.
-            if e.line == 0 { e.at(call.line) } else { e }
-        })
+    /// Evaluates an expression. If it is a call, it need not return a value.
+    fn expr_or_call(&mut self, expr: &Expr) -> Result<Value> {
+        if expr.callee().is_some() {
+            self.call(expr)
+        } else {
+            self.expr(expr)
+        }
     }
 
-    fn invoke(&mut self, name: &str, args: Vec<Value>) -> Result<Value> {
-        let Some(f) = self.functions.get(name).cloned() else {
-            return match Builtin::from_name(name) {
-                Some(b) => b.call(&args, &mut self.rng),
-                None => Err(self.undefined(name)),
-            };
+    fn call(&mut self, call: &Expr) -> Result<Value> {
+        let result = match &call.kind {
+            ExprKind::Call(name, args) => {
+                let variable = self.lookup(name).cloned();
+                let args = self.exprs(args)?;
+                self.call_name(name, variable, args, call.line)
+            }
+            ExprKind::CallValue(callee, args) => {
+                let callee = self.expr(callee)?;
+                let args = self.exprs(args)?;
+                self.call_value(&callee, args)
+            }
+            _ => unreachable!("the parser only builds call statements from calls"),
         };
+        // Errors from inside the function already carry their own line.
+        result.map_err(|e| if e.line == 0 { e.at(call.line) } else { e })
+    }
+
+    /// A variable that holds a function goes before a function of that name.
+    fn call_name(
+        &mut self,
+        name: &Rc<str>,
+        variable: Option<Value>,
+        args: Vec<Value>,
+        line: u32,
+    ) -> Result<Value> {
+        if let Some(callee @ Value::Function(_)) = &variable {
+            return self.call_value(callee, args);
+        }
+        match self.definitions.get(name).cloned() {
+            Some(Definition::Code(code)) => return self.call_code(code, args, &[]),
+            Some(Definition::Shape(shape)) => return collection::construct(&shape, args),
+            None => {}
+        }
+        let builtin = match line {
+            // Only the prelude has no lines.
+            0 => Builtin::internal(name).or_else(|| Builtin::from_name(name)),
+            _ => Builtin::from_name(name),
+        };
+        if let Some(builtin) = builtin {
+            return self.call_builtin(builtin, args);
+        }
+        match variable {
+            Some(value) => Err(ops::not_callable(&value)),
+            None => Err(self.undefined(name)),
+        }
+    }
+
+    fn call_value(&mut self, callee: &Value, args: Vec<Value>) -> Result<Value> {
+        let Value::Function(callee) = callee else {
+            return Err(ops::not_callable(callee));
+        };
+        match &callee.target {
+            Target::Slot(code) => self.call_code(*code, args, &callee.captured),
+            Target::Builtin(builtin) => self.call_builtin(*builtin, args),
+            Target::Constructor(shape) => collection::construct(shape, args),
+        }
+    }
+
+    fn call_builtin(&mut self, builtin: Builtin, args: Vec<Value>) -> Result<Value> {
+        match internal(builtin, args.len()) {
+            Some(code) => self.call_code(code, args, &[]),
+            None => builtin.call(&args, &mut self.world),
+        }
+    }
+
+    fn call_code(&mut self, code: u32, args: Vec<Value>, captured: &[Value]) -> Result<Value> {
+        let code = &self.table[code as usize];
+        let f = code.function.clone();
         if f.params.len() != args.len() {
-            return Err(Error::arity(name, f.params.len(), args.len()));
+            return Err(Error::arity(&f.name, f.params.len(), args.len()));
         }
         if self.depth >= self.max_depth {
-            return Err(Error::call_depth(name));
+            return Err(Error::call_depth(&f.name));
         }
         self.depth += 1;
-        let locals = f.params.iter().cloned().zip(args).collect();
+        let params = f.params.iter().cloned().zip(args);
+        let captured = code.captured.iter().cloned().zip(captured.iter().cloned());
+        let locals = params.chain(captured).collect();
         let caller = std::mem::replace(&mut self.scopes, vec![locals]);
         let flow = self.stmts(&f.body);
         self.scopes = caller;
@@ -292,16 +445,54 @@ impl<'h> Interpreter<'h> {
         })
     }
 
+    fn exprs(&mut self, exprs: &[Expr]) -> Result<Vec<Value>> {
+        exprs.iter().map(|e| self.expr(e)).collect()
+    }
+
     fn expr(&mut self, expr: &Expr) -> Result<Value> {
         let at = |e: Error| e.at(expr.line);
         Ok(match &expr.kind {
             ExprKind::Literal(v) => v.clone(),
             ExprKind::Name(name) => match self.lookup(name) {
                 Some(v) => v.clone(),
-                None => return Err(at(self.undefined_variable(name))),
+                None => match self.function_value(name) {
+                    Some(function) => function,
+                    None => return Err(at(self.undefined(name))),
+                },
             },
-            ExprKind::List(items) => {
-                Value::list(items.iter().map(|i| self.expr(i)).collect::<Result<_>>()?)
+            ExprKind::List(items) => Value::list(self.exprs(items)?),
+            ExprKind::Map(entries) => {
+                let mut pairs = Vec::new();
+                for (key, value) in entries {
+                    pairs.push((self.expr(key)?, self.expr(value)?));
+                }
+                let pairs = pairs
+                    .into_iter()
+                    .map(|(key, value)| Ok((collection::key(&key)?, value)));
+                Value::map(pairs.collect::<Result<_>>().map_err(at)?)
+            }
+            ExprKind::Set(items) => {
+                let items = self.exprs(items)?;
+                let keys: Result<_> = items.iter().map(collection::key).collect();
+                Value::set(keys.map_err(at)?)
+            }
+            ExprKind::Template(parts) => {
+                let parts = self.exprs(parts)?;
+                ops::concat(&parts).map_err(at)?
+            }
+            ExprKind::Field(target, name) => {
+                let target = self.expr(target)?;
+                collection::get_field(&target, name).map_err(at)?
+            }
+            ExprKind::Lambda(function) => {
+                let taken: Vec<_> = function
+                    .outer
+                    .iter()
+                    .filter_map(|name| Some((name.clone(), self.local(name)?.clone())))
+                    .collect();
+                let (names, values) = taken.into_iter().unzip();
+                let code = self.register(function, || names);
+                Value::function(function.name.clone(), Target::Slot(code), values)
             }
             ExprKind::Index(list, index) => {
                 let list = self.expr(list)?;
@@ -314,21 +505,25 @@ impl<'h> Interpreter<'h> {
                 let end = range.end.as_ref().map(|e| self.expr(e)).transpose()?;
                 sequence::slice(&target, &start, end.as_ref(), range.inclusive).map_err(at)?
             }
-            ExprKind::Call(name, _) => match self.call(expr)? {
+            ExprKind::Call(..) | ExprKind::CallValue(..) => match self.call(expr)? {
                 Value::Nothing => {
-                    let builtin = !self.functions.contains_key(name);
+                    let name = expr.callee().expect("this is a call");
+                    let builtin =
+                        Builtin::from_name(name).is_some() && !self.definitions.contains_key(name);
                     return Err(at(ops::missing_value(name, builtin)));
                 }
                 v => v,
             },
             ExprKind::Ask(prompt) => {
-                self.host.write(prompt.as_str());
+                let prompt = self.expr(prompt)?;
+                self.host.write(&prompt.to_string());
                 match self.host.read_line() {
                     Some(line) => Value::text(line),
                     None => return Err(at(Error::input_exhausted())),
                 }
             }
             ExprKind::Neg(e) => ops::negate(&self.expr(e)?).map_err(at)?,
+            ExprKind::Invert(e) => ops::invert(&self.expr(e)?).map_err(at)?,
             ExprKind::Not(e) => ops::not(&self.expr(e)?).map_err(at)?,
             ExprKind::Binary(op, a, b) => {
                 let a = self.expr(a)?;
