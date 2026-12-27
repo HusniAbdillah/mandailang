@@ -1,6 +1,6 @@
 // Preview and download of the code card.
 
-import { type CardContent, drawCard } from "../share/card.ts";
+import { type CardContent, drawCard, type Shape } from "../share/card.ts";
 import { byId } from "./dom.ts";
 import { toast } from "./toast.ts";
 
@@ -11,6 +11,16 @@ export function setUpCardDialog(): (content: CardContent) => Promise<void> {
   const canvas = byId("card-canvas", HTMLCanvasElement);
   const hint = byId("card-hint", HTMLParagraphElement);
   const share = byId("card-share", HTMLButtonElement);
+
+  const shapes = [...dialog.querySelectorAll<HTMLInputElement>("input[name=card-shape]")];
+  let content: CardContent | undefined;
+
+  async function redraw(): Promise<void> {
+    if (!content) return;
+    await drawCard(canvas, content, shapes.find(({ checked }) => checked)?.value as Shape);
+    share.hidden = !navigator.canShare?.({ files: [await toFile(canvas)] });
+  }
+  for (const shape of shapes) shape.addEventListener("change", () => void redraw());
 
   byId("card-close", HTMLButtonElement).addEventListener("click", () => dialog.close());
   byId("card-download", HTMLButtonElement).addEventListener("click", async () => {
@@ -25,14 +35,14 @@ export function setUpCardDialog(): (content: CardContent) => Promise<void> {
       await navigator.share({ files: [await toFile(canvas)] });
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
-      toast("Gambarnya tidak bisa dibagikan dari sini. Unduh dulu, lalu bagikan filenya.");
+      toast("Gambarnya tidak bisa dibagikan dari sini. Download dulu, lalu bagikan filenya.");
     }
   });
 
-  return async (content) => {
-    await drawCard(canvas, content);
-    hint.hidden = content.output !== "";
-    share.hidden = !navigator.canShare?.({ files: [await toFile(canvas)] });
+  return async (next) => {
+    content = next;
+    hint.hidden = next.output !== "";
+    await redraw();
     dialog.showModal();
   };
 }

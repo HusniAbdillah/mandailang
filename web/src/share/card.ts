@@ -1,9 +1,10 @@
-// Draws a program, its output, and the meaning of its words as one image,
-// sized for social media.
+// Draws a program and its output as one image for social media: upright for
+// stories and status updates, or wide for posts. The lit roof of the home page
+// stays in sight however long the program is.
 
 import type { Token, Tokenizer } from "../editor/tokens.ts";
-import type { GlossaryEntry } from "../engine/wasm.ts";
-import { MOTIFS, TILE_HEIGHT, type Dye, type MotifId } from "../ornament/bolang.ts";
+import { type Point, roofPicture } from "../ornament/roof-light.ts";
+import { type Piece, wrapLine } from "./wrap.ts";
 
 export interface CardContent {
   source: string;
@@ -11,196 +12,289 @@ export interface CardContent {
   tokenizer: Tokenizer;
 }
 
-const MARK_URL = `${import.meta.env.BASE_URL}icon.svg`;
-const WIDTH = 1080;
-const HEIGHT = 1350;
-const MARGIN = 64;
-const PADDING = 40;
-const INNER = WIDTH - 2 * (MARGIN + PADDING);
+export type Shape = "upright" | "wide";
 
-const SANS = '"Atkinson Hyperlegible Next", sans-serif';
-const MONO = '"Atkinson Hyperlegible Mono", monospace';
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+interface Layout {
+  width: number;
+  height: number;
+  /** Where the boards of the roof cross. */
+  apex: Point;
+  roofScale: number;
+  /** The room for the windows, which stand at its bottom. */
+  room: Box;
+  /** The output stands below the program, or beside it. */
+  stacked: boolean;
+  outputWidth: number;
+  /** The least it takes when it has many lines, and the most. */
+  outputHeight: Range;
+  /** The top of the logo, and whether it is centred. */
+  logo: { y: number; centred: boolean };
+}
+
+interface Range {
+  least: number;
+  most: number;
+}
+
+// The image is only made on the editor page, one folder below the site root.
+const LOGO_URL = "../logo.svg";
+const ADDRESS = "mandailang.pages.dev";
+
+const LOGO_HEIGHT = 76;
+
+const LAYOUTS: Record<Shape, Layout> = {
+  // Apps cover the upper and lower seventh of a story with their own controls.
+  upright: {
+    width: 1080,
+    height: 1920,
+    apex: { x: 540, y: 290 },
+    roofScale: 2,
+    room: { x: 64, y: 480, width: 952, height: 1040 },
+    stacked: true,
+    outputWidth: 952,
+    outputHeight: { least: 347, most: 560 },
+    logo: { y: 1578, centred: true },
+  },
+  wide: {
+    width: 1920,
+    height: 1080,
+    apex: { x: 1525, y: 190 },
+    roofScale: 1.75,
+    room: { x: 110, y: 196, width: 1700, height: 800 },
+    stacked: false,
+    outputWidth: 570,
+    outputHeight: { least: 560, most: 560 },
+    logo: { y: 72, centred: false },
+  },
+};
+const GAP = 40;
+const PADDING = 52;
+
+const CODE_SIZE: Range = { least: 25, most: 50 };
+/** At this size and below, a long line is folded rather than drawn smaller. */
+const FOLD_SIZE = 32;
+/** Row heights relative to the font size: with a meaning below, without one, and empty. */
+const ROW = { annotated: 2.05, plain: 1.6, empty: 0.9 };
+const OUTPUT_SIZE = 33;
+const OUTPUT_ROW = 51;
+
+const SANS = '"Host Grotesk Variable", sans-serif';
+const MONO = '"Geist Mono Variable", monospace';
 
 const COLORS = {
-  background: "#c8201e",
+  page: "#0e0a09",
+  window: "rgb(20 14 13 / 95%)",
+  edge: "rgb(255 226 190 / 22%)",
+  halo: "rgb(255 250 243 / 6%)",
   ink: "#fffaf3",
-  code: "#17110f",
-  output: "#0d0908",
-  light: "#fffaf3",
-  quiet: "#c9b9b0",
+  quiet: "#b7a9a1",
 };
-const RADIUS = 6;
-
-const DYES: Record<Dye, string> = { lomlom: "#17110f", rara: "#c8201e", bontar: "#fffaf3" };
-const BAND_HEIGHT = 40;
-
 const TOKEN_COLORS: Record<Token["kind"], string> = {
   keyword: "#f7ca6c",
   builtin: "#f7ca6c",
   text: "#ffb3a1",
   number: "#9fdcb8",
   comment: COLORS.quiet,
-  plain: COLORS.light,
+  plain: COLORS.ink,
 };
 
-const MAX_CODE_SIZE = 38;
-const MIN_CODE_SIZE = 22;
-/** Row height relative to the font size; leaves room for the meanings. */
-const ROW = 2;
-const MAX_WORDS = 6;
-const OUTPUT_SIZE = 26;
-const OUTPUT_ROW = 36;
-const MAX_OUTPUT_ROWS = 5;
-const WORD_ROW = 74;
-
-export async function drawCard(canvas: HTMLCanvasElement, content: CardContent): Promise<void> {
-  const mark = new Image();
-  mark.src = MARK_URL;
+export async function drawCard(canvas: HTMLCanvasElement, content: CardContent, shape: Shape): Promise<void> {
+  const layout = LAYOUTS[shape];
+  const logo = new Image();
+  logo.src = LOGO_URL;
   await Promise.all([
-    mark.decode(),
-    document.fonts.load(`800 40px ${SANS}`),
-    document.fonts.load(`700 40px ${SANS}`),
-    document.fonts.load(`400 40px ${SANS}`),
-    document.fonts.load(`700 40px ${MONO}`),
-    document.fonts.load(`400 40px ${MONO}`),
+    logo.decode(),
+    ...[`500 40px ${SANS}`, `400 40px ${SANS}`, `500 40px ${MONO}`, `400 40px ${MONO}`].map((font) => document.fonts.load(font)),
   ]);
 
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
+  canvas.width = layout.width;
+  canvas.height = layout.height;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("This browser cannot draw on a canvas");
-
-  context.fillStyle = COLORS.background;
-  context.fillRect(0, 0, WIDTH, HEIGHT);
-  drawBand(context, "sancangDuri", 0);
-  drawHeader(context, mark);
-
-  const lines = content.source
-    .trimEnd()
-    .split("\n")
-    .map((line) => content.tokenizer.line(line));
-  const words = usedWords(lines);
-  const output = content.output.trimEnd() ? content.output.trimEnd().split("\n") : [];
-
-  // Lay out from the bottom up; the code gets whatever height remains.
-  const wordRows = Math.ceil(words.length / 3);
-  const wordsTop = HEIGHT - MARGIN - wordRows * WORD_ROW;
-  drawWords(context, words, wordsTop);
-
-  const outputRows = Math.min(output.length, MAX_OUTPUT_ROWS + 1);
-  const outputHeight = outputRows > 0 ? 62 + outputRows * OUTPUT_ROW : 0;
-  const top = 180;
-  const bottom = wordsTop - 44;
-  context.save();
-  context.beginPath();
-  context.roundRect(MARGIN, top, WIDTH - 2 * MARGIN, bottom - top, RADIUS);
-  context.clip();
-  context.fillStyle = COLORS.code;
-  context.fillRect(MARGIN, top, WIDTH - 2 * MARGIN, bottom - top);
-  drawCode(context, lines, top + PADDING, bottom - outputHeight - PADDING);
-  if (outputRows > 0) drawOutput(context, output, bottom - outputHeight, bottom);
-  context.restore();
-}
-
-function drawBand(context: CanvasRenderingContext2D, id: MotifId, top: number): void {
-  const { width, shapes } = MOTIFS[id];
-  const scale = BAND_HEIGHT / TILE_HEIGHT;
-  context.save();
-  context.translate(0, top);
-  context.scale(scale, scale);
-  context.fillStyle = DYES.lomlom;
-  context.fillRect(0, 0, WIDTH / scale, TILE_HEIGHT);
-  for (let x = 0; x < WIDTH / scale; x += width) {
-    for (const { dye, path } of shapes) {
-      context.fillStyle = DYES[dye];
-      context.fill(new Path2D(path));
-    }
-    context.translate(width, 0);
-  }
-  context.restore();
-}
-
-function drawHeader(context: CanvasRenderingContext2D, mark: HTMLImageElement): void {
   context.textBaseline = "alphabetic";
-  context.drawImage(mark, MARGIN, 64, 88, 88);
-  context.fillStyle = COLORS.ink;
-  context.font = `800 54px ${SANS}`;
-  context.fillText("MandaiLang", MARGIN + 112, 126);
+
+  drawBackground(context, layout);
+  drawLogo(context, logo, layout);
+  drawWindows(context, content, layout);
 }
 
-function drawCode(context: CanvasRenderingContext2D, lines: Token[][], top: number, bottom: number): void {
-  const height = bottom - top;
-  let size = Math.min(MAX_CODE_SIZE, Math.floor(height / (lines.length * ROW)));
-  context.font = `700 100px ${MONO}`;
+function drawWindows(context: CanvasRenderingContext2D, { source, output, tokenizer }: CardContent, layout: Layout): void {
+  const { room, stacked, outputWidth } = layout;
+  const lines = source.trimEnd().split("\n").map((line) => tokenizer.line(line));
+  const results = output.trimEnd() ? output.trimEnd().split("\n") : [];
+  const width = stacked ? room.width : room.width - outputWidth - GAP;
+  const wanted = Math.min(outputRoom(results.length), layout.outputHeight.most);
+  // Below each other, the output gives way to the program, but not entirely.
+  const least = Math.min(wanted, layout.outputHeight.least);
+  const most = stacked && least > 0 ? room.height - least - GAP : room.height;
+  const { rows, rest, size } = fitCode(context, lines, width - 2 * PADDING, most - 2 * PADDING);
+  const codeHeight = (codeRows(rows) + (rest > 0 ? ROW.plain : 0)) * size + 2 * PADDING;
+  const outputHeight = stacked && least > 0 ? Math.min(wanted, room.height - codeHeight - GAP) : wanted;
+
+  const tallest = Math.max(codeHeight, outputHeight);
+  const bottom = room.y + (stacked ? room.height : (room.height + tallest) / 2);
+  const codeBottom = stacked && outputHeight > 0 ? bottom - outputHeight - GAP : bottom;
+  drawCode(context, { rows, rest, size }, { x: room.x, y: codeBottom - codeHeight, width, height: codeHeight });
+  if (outputHeight === 0) return;
+  drawOutput(context, results, {
+    x: room.x + room.width - outputWidth,
+    y: bottom - outputHeight,
+    width: outputWidth,
+    height: outputHeight,
+  });
+}
+
+/** The height that shows `count` lines of output, or nothing without any. */
+function outputRoom(count: number): number {
+  return count > 0 ? (count + 1) * OUTPUT_ROW + 2 * PADDING - 12 : 0;
+}
+
+function codeRow(row: Piece[]): number {
+  if (row.some(({ entry }) => entry)) return ROW.annotated;
+  return row.some(({ text }) => text.trim()) ? ROW.plain : ROW.empty;
+}
+
+function codeRows(rows: Piece[][]): number {
+  return rows.reduce((sum, row) => sum + codeRow(row), 0);
+}
+
+interface FittedCode {
+  rows: Piece[][];
+  /** How many lines were left out. */
+  rest: number;
+  size: number;
+}
+
+/** The largest size at which the program fits. Long lines are folded when it would become too small. */
+function fitCode(
+  context: CanvasRenderingContext2D,
+  lines: Piece[][],
+  width: number,
+  height: number,
+): FittedCode {
+  context.font = `400 100px ${MONO}`;
   const advance = context.measureText("0").width / 100;
-  const longest = Math.max(1, ...lines.map((line) => line.reduce((sum, { text }) => sum + [...text].length, 0)));
-  size = Math.max(MIN_CODE_SIZE, Math.min(size, Math.floor(INNER / (longest * advance))));
-
-  const capacity = Math.floor(height / (size * ROW));
-  const shown = lines.length > capacity ? lines.slice(0, capacity - 1) : lines;
-  let y = top + size;
-  for (const line of shown) {
-    let x = MARGIN + PADDING;
-    for (const { kind, text, entry } of line) {
-      const bold = kind === "keyword" || kind === "builtin";
-      context.font = `${bold ? 700 : 400} ${size}px ${MONO}`;
-      context.fillStyle = TOKEN_COLORS[kind];
-      const visible = clip(context, text, MARGIN + PADDING + INNER - x);
-      context.fillText(visible, x, y);
-      if (entry) {
-        const width = context.measureText(text).width;
-        context.font = `400 ${Math.round(size * 0.62)}px ${SANS}`;
-        context.fillStyle = COLORS.quiet;
-        context.fillText(entry.indonesian, x, y + size * 0.72);
-        x += width;
-      } else {
-        x += context.measureText(text).width;
-      }
-      if (visible !== text) break;
-    }
-    y += size * ROW;
+  const fold = (size: number) => lines.map((line) => wrapLine(line, Math.floor(width / (size * advance))));
+  for (let size = CODE_SIZE.most; size >= CODE_SIZE.least; size--) {
+    const rows = fold(size).flat();
+    const folded = rows.length > lines.length;
+    if (codeRows(rows) * size <= height && (!folded || size <= FOLD_SIZE)) return { rows, rest: 0, size };
   }
-  if (shown.length < lines.length) {
-    context.font = `400 ${size}px ${SANS}`;
-    context.fillStyle = COLORS.quiet;
-    context.fillText(`dan ${lines.length - shown.length} baris lagi`, MARGIN + PADDING, y);
+  const size = CODE_SIZE.least;
+  const kept = fold(size);
+  while (kept.length > 1 && (codeRows(kept.flat()) + ROW.plain) * size > height) kept.pop();
+  while (kept.at(-1)?.flat().every(({ text }) => !text.trim())) kept.pop();
+  return { rows: kept.flat(), rest: lines.length - kept.length, size };
+}
+
+function drawBackground(context: CanvasRenderingContext2D, { width, height, apex, roofScale }: Layout): void {
+  context.fillStyle = COLORS.page;
+  context.fillRect(0, 0, width, height);
+  const roof = roofPicture(width, height, apex, roofScale);
+  if (roof) {
+    context.drawImage(roof, 0, 0);
+    return;
+  }
+  const middle = apex.y + 400;
+  const glow = context.createRadialGradient(apex.x, middle, 0, apex.x, middle, 900);
+  glow.addColorStop(0, "rgb(214 58 34 / 55%)");
+  glow.addColorStop(1, "rgb(200 32 30 / 0%)");
+  context.fillStyle = glow;
+  context.fillRect(0, 0, width, height);
+}
+
+function drawLogo(context: CanvasRenderingContext2D, logo: HTMLImageElement, { width, room, logo: place }: Layout): void {
+  const logoWidth = (LOGO_HEIGHT * logo.naturalWidth) / logo.naturalHeight;
+  context.font = `400 34px ${SANS}`;
+  const whole = logoWidth + GAP + context.measureText(ADDRESS).width;
+  const x = place.centred ? (width - whole) / 2 : room.x;
+  context.drawImage(logo, x, place.y, logoWidth, LOGO_HEIGHT);
+  context.fillStyle = COLORS.quiet;
+  context.fillText(ADDRESS, x + logoWidth + GAP, place.y + 62);
+}
+
+/** A window with the double edge that the playground has on the home page. */
+function drawWindow(context: CanvasRenderingContext2D, { x, y, width, height }: Box): void {
+  const edge = (away: number): void => {
+    context.beginPath();
+    context.roundRect(x - away, y - away, width + 2 * away, height + 2 * away, 28 + away);
+  };
+  context.save();
+  context.shadowColor = "rgb(0 0 0 / 80%)";
+  context.shadowBlur = 90;
+  context.shadowOffsetY = 36;
+  context.fillStyle = COLORS.window;
+  edge(0);
+  context.fill();
+  context.restore();
+  for (const [away, line, color] of [
+    [0, 2, COLORS.edge],
+    [7, 12, COLORS.halo],
+  ] as const) {
+    edge(away);
+    context.lineWidth = line;
+    context.strokeStyle = color;
+    context.stroke();
   }
 }
 
-function drawOutput(context: CanvasRenderingContext2D, output: string[], top: number, bottom: number): void {
-  context.fillStyle = COLORS.output;
-  context.fillRect(MARGIN, top, WIDTH - 2 * MARGIN, bottom - top);
-  context.fillStyle = COLORS.light;
+function drawCode(context: CanvasRenderingContext2D, { rows, rest, size }: FittedCode, box: Box): void {
+  drawWindow(context, box);
+  let y = box.y + PADDING + size;
+  for (const row of rows) {
+    let x = box.x + PADDING;
+    for (const { kind, text, entry } of row) {
+      context.font = `${entry ? 500 : 400} ${size}px ${MONO}`;
+      context.fillStyle = TOKEN_COLORS[kind];
+      context.fillText(text, x, y);
+      const { width } = context.measureText(text);
+      if (entry) {
+        context.font = `400 ${Math.round(size * 0.6)}px ${SANS}`;
+        context.fillStyle = COLORS.quiet;
+        context.fillText(entry.indonesian, x, y + size * 0.76);
+      }
+      x += width;
+    }
+    y += size * codeRow(row);
+  }
+  if (rest > 0) drawRest(context, rest, size, box.x + PADDING, y);
+}
+
+function drawOutput(context: CanvasRenderingContext2D, lines: string[], box: Box): void {
+  drawWindow(context, box);
+  const x = box.x + PADDING;
+  let y = box.y + PADDING + 20;
+  context.fillStyle = COLORS.quiet;
+  context.font = `500 28px ${SANS}`;
+  context.fillText("Hasil", x, y);
+
+  const shown = fitting(lines, Math.floor((box.height - 2 * PADDING + 12) / OUTPUT_ROW + 0.01) - 1);
+  context.fillStyle = COLORS.ink;
   context.font = `400 ${OUTPUT_SIZE}px ${MONO}`;
-  let y = top + 31 + OUTPUT_SIZE;
-  const shown = output.length > MAX_OUTPUT_ROWS + 1 ? output.slice(0, MAX_OUTPUT_ROWS) : output;
+  y += OUTPUT_ROW + 4;
   for (const line of shown) {
-    context.fillText(clip(context, line, INNER), MARGIN + PADDING, y);
+    context.fillText(clip(context, line, box.width - 2 * PADDING), x, y);
     y += OUTPUT_ROW;
   }
-  if (shown.length < output.length) {
-    context.font = `400 ${OUTPUT_SIZE}px ${SANS}`;
-    context.fillStyle = COLORS.quiet;
-    context.fillText(`dan ${output.length - shown.length} baris lagi`, MARGIN + PADDING, y);
-  }
+  if (shown.length < lines.length) drawRest(context, lines.length - shown.length, 28, x, y);
 }
 
-function drawWords(context: CanvasRenderingContext2D, words: GlossaryEntry[], top: number): void {
-  const column = (WIDTH - 2 * MARGIN) / 3;
-  for (const [index, { word, literal }] of words.entries()) {
-    const x = MARGIN + (index % 3) * column;
-    const y = top + Math.floor(index / 3) * WORD_ROW + 30;
-    context.fillStyle = COLORS.ink;
-    context.font = `700 32px ${SANS}`;
-    context.fillText(word, x, y);
-    context.font = `400 25px ${SANS}`;
-    context.fillText(literal, x, y + 31);
-  }
+/** The lines that fit in `rows`, keeping a row for the note about the rest. */
+function fitting<Line>(lines: Line[], rows: number): Line[] {
+  return lines.length > rows ? lines.slice(0, Math.max(rows - 1, 1)) : lines;
 }
 
-function usedWords(lines: Token[][]): GlossaryEntry[] {
-  const entries = lines.flat().flatMap(({ entry }) => entry ?? []);
-  return [...new Set(entries)].slice(0, MAX_WORDS);
+function drawRest(context: CanvasRenderingContext2D, count: number, size: number, x: number, y: number): void {
+  context.font = `400 ${size}px ${SANS}`;
+  context.fillStyle = COLORS.quiet;
+  context.fillText(`dan ${count} baris lagi`, x, y);
 }
 
 function clip(context: CanvasRenderingContext2D, text: string, width: number): string {
