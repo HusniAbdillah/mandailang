@@ -2,7 +2,7 @@
 
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab, undo } from "@codemirror/commands";
-import { EditorState, StateEffect, StateField } from "@codemirror/state";
+import { EditorState, StateEffect, StateField, Transaction } from "@codemirror/state";
 import {
   Decoration,
   type DecorationSet,
@@ -95,7 +95,15 @@ export class Editor {
     this.#view.dispatch({
       changes: { from: 0, to: this.#view.state.doc.length, insert: text },
       selection: { anchor: 0 },
-      scrollIntoView: true,
+    });
+    this.#view.scrollDOM.scrollTop = 0;
+  }
+
+  /** Adds text at the end without moving the page, and not as a step for `undo`. */
+  append(text: string): void {
+    this.#view.dispatch({
+      changes: { from: this.#view.state.doc.length, insert: text },
+      annotations: Transaction.addToHistory.of(false),
     });
   }
 
