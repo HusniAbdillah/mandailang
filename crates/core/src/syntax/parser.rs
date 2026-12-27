@@ -132,7 +132,7 @@ impl Parser {
         self.depth += 1;
         if self.depth > MAX_NESTING {
             return Err(Error::syntax(
-                format!("kurung atau blok bersarang lebih dari {MAX_NESTING} tingkat"),
+                format!("kurung atau blok bertingkat lebih dari {MAX_NESTING} tingkat"),
                 "Pecah menjadi beberapa variabel atau fungsi.",
             )
             .at(self.line()));
@@ -332,12 +332,12 @@ impl Parser {
         if self.depth > 0 {
             return Err(Error::syntax(
                 "karejo tidak boleh berada di dalam blok lain",
-                "Pindahkan karejo ke tingkat teratas program.",
+                "Pindahkan karejo ke luar blok.",
             )
             .at(line));
         }
         self.advance();
-        let name = self.name("karejo nama(isian)")?;
+        let name = self.name("karejo nama(parameter)")?;
         if let Some((_, previous)) = self.functions.iter().find(|(n, _)| *n == name) {
             return Err(Error::syntax(
                 format!("karejo {name} sudah dibuat di baris {previous}"),
@@ -350,7 +350,7 @@ impl Parser {
         if !self.eat_symbol("(") {
             return Err(Error::syntax(
                 format!("setelah karejo {name} harus ada tanda kurung"),
-                format!("Tulis karejo {name}() atau karejo {name}(isian)."),
+                format!("Tulis karejo {name}() atau karejo {name}(parameter)."),
             )
             .at(line));
         }
@@ -360,8 +360,8 @@ impl Parser {
                 let p = self.name("karejo nama(a, b)")?;
                 if params.contains(&p) {
                     return Err(Error::syntax(
-                        format!("isian {p} ditulis dua kali"),
-                        "Beri nama berbeda untuk tiap isian.",
+                        format!("parameter {p} ditulis dua kali"),
+                        "Beri nama berbeda untuk tiap parameter.",
                     )
                     .at(line));
                 }
@@ -637,8 +637,8 @@ impl Parser {
                     let args = self.expr_list(")", open_line)?;
                     if args.len() > MAX_ARGS {
                         return Err(Error::syntax(
-                            format!("panggilan {n}(...) memuat lebih dari {MAX_ARGS} isian"),
-                            "Kumpulkan isiannya dalam sebuah daftar.",
+                            format!("panggilan {n}(...) memuat lebih dari {MAX_ARGS} argumen"),
+                            "Kumpulkan argumennya dalam sebuah list.",
                         )
                         .at(line));
                     }

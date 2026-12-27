@@ -53,7 +53,7 @@ fn mdl001_syntax() {
         "anggo botul\nkarejo f()\nsidung\nsidung",
         Syntax,
         2,
-        "tingkat teratas",
+        "ke luar blok",
     );
     check("mulak 1", Syntax, 1, "tuliskon");
     check("karejo f()\nmulak\nsidung", Syntax, 2, "mulak hasil");

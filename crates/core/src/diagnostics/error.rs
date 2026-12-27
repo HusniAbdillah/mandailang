@@ -94,14 +94,14 @@ impl Error {
         Self::new(
             ErrorCode::Arity,
             "inda sarupo etongan ni isi na",
-            format!("{name} memerlukan {expected} isian, tetapi diberi {given}"),
+            format!("{name} memerlukan {expected} argumen, tetapi diberi {given}"),
             format!("Isi tanda kurung {name}(...) dengan {expected} nilai."),
         )
     }
 
     pub fn index_out_of_range(index: &str, len: usize) -> Self {
         let hint = if len == 0 {
-            "Daftarnya masih kosong; isi dulu dengan tamba(daftar, nilai).".to_string()
+            "Listnya masih kosong; isi dulu dengan tamba(list, nilai).".to_string()
         } else {
             format!(
                 "Indeks mulai dari 0, jadi yang tersedia 0 sampai {}.",
@@ -111,7 +111,7 @@ impl Error {
         Self::new(
             ErrorCode::Index,
             format!("inda adong isi i indeks {index}"),
-            format!("daftar berisi {len} nilai, tidak ada indeks {index}"),
+            format!("list berisi {len} nilai, tidak ada indeks {index}"),
             hint,
         )
     }
@@ -147,7 +147,7 @@ impl Error {
         Self::new(
             ErrorCode::Input,
             "inda adong isi na",
-            "sapai menunggu jawaban, tetapi masukan sudah habis",
+            "sapai menunggu jawaban, tetapi input sudah habis",
             "Jalankan program lagi dan ketik jawabannya.",
         )
     }
