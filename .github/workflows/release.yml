@@ -1,26 +1,55 @@
-# Builds the downloadable packages. A version tag also collects them in a draft
-# release, which stays hidden until a maintainer publishes it. See
-# docs/RELEASING.md.
-name: Packages
+# Builds the downloadable packages. Started by hand from the Actions tab. The
+# version comes from Cargo.toml and the notes from CHANGELOG.md. The release
+# starts as a draft, and publishing it creates the tag. See docs/RELEASING.md.
+name: Release
+run-name: ${{ inputs.dry-run && 'Uji coba' || 'Rilis' }} dari ${{ github.ref_name }}
 
 on:
   workflow_dispatch:
-  push:
-    tags: ["v*"]
+    inputs:
+      dry-run:
+        description: Uji coba saja, tanpa membuat rilis
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
-  version:
-    if: github.ref_type == 'tag'
+  check:
     runs-on: ubuntu-latest
+    permissions:
+      # Only those who can write see drafts.
+      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
-      - name: Check that the tag matches the packages
-        run: test "$GITHUB_REF_NAME" = "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)"
+        with:
+          persist-credentials: false
+      - id: version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Check that this version is ready
+        if: ${{ !inputs.dry-run }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          test "$GITHUB_REF" = refs/heads/main || fail "Rilis hanya bisa dibuat dari main."
+          grep -Eq "^## $VERSION \([0-9]{4}-[0-9]{2}-[0-9]{2}\)" CHANGELOG.md ||
+            fail "CHANGELOG.md belum punya tanggal untuk $VERSION. Jalankan scripts/prepare-release.sh."
+          releases=$(gh release list --limit 100 --json tagName --jq '.[].tagName')
+          if grep -Fqx "v$VERSION" <<< "$releases"; then
+            fail "Rilis atau draf v$VERSION sudah ada."
+          fi
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo test --workspace
 
   command:
+    needs: check
     strategy:
       fail-fast: false
       matrix:
@@ -31,6 +60,7 @@ jobs:
           - { os: macos-latest, target: x86_64-apple-darwin }
           # Statically linked, so it runs on any distribution.
           - { os: ubuntu-latest, target: x86_64-unknown-linux-musl }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -56,13 +86,14 @@ jobs:
         run: |
           mv package mandailang
           mkdir package
-          tar -czf package/mandailang-${{ matrix.target }}.tar.gz mandailang
+          tar -czf "package/mandailang-${{ needs.check.outputs.version }}-${{ matrix.target }}.tar.gz" mandailang
       - uses: actions/upload-artifact@v7
         with:
           name: mandailang-${{ matrix.target }}
           path: package
 
   vscode:
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -74,11 +105,16 @@ jobs:
           path: editors/vscode/*.vsix
 
   release:
-    if: github.ref_type == 'tag'
-    needs: [version, command, vscode]
+    if: ${{ !inputs.dry-run }}
+    needs: [check, command, vscode]
     runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
     permissions:
       contents: write
+      # Both are for the attestation.
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -88,13 +124,17 @@ jobs:
         run: |
           mkdir release
           mv packages/mandailang-x86_64-pc-windows-msvc mandailang
-          zip --recurse-paths release/mandailang-x86_64-pc-windows-msvc.zip mandailang
+          zip --recurse-paths "release/mandailang-$VERSION-x86_64-pc-windows-msvc.zip" mandailang
           mv packages/*/*.tar.gz packages/*/*.vsix release/
           (cd release && sha256sum -- * > SHA256SUMS)
-          bash scripts/release-notes.sh "${GITHUB_REF_NAME#v}" > notes.md
+          bash scripts/release-notes.sh "$VERSION" > notes.md
+      # Proves that this workflow built the files from this repository.
+      - uses: actions/attest@v4
+        with:
+          subject-path: release/*
       - name: Create the draft release
         run: >
-          gh release create "$GITHUB_REF_NAME" release/* --draft --verify-tag
-          --title "MandaiLang ${GITHUB_REF_NAME#v}" --notes-file notes.md
+          gh release create "v$VERSION" release/* --draft --target "$GITHUB_SHA"
+          --title "MandaiLang $VERSION" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}
