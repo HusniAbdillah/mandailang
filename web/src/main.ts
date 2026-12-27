@@ -13,11 +13,14 @@ import { renderStories } from "./panels/stories.ts";
 import { renderTutorial } from "./panels/tutorial.ts";
 import { loadDraft, saveDraft } from "./share/draft.ts";
 import { fromHash, toHash } from "./share/link.ts";
+import { upgrade } from "./share/upgrade.ts";
 import { setUpCardDialog } from "./ui/card-dialog.ts";
 import { byId } from "./ui/dom.ts";
 import { Output } from "./ui/output.ts";
 import { setUpTabs } from "./ui/tabs.ts";
 import { toast } from "./ui/toast.ts";
+
+const UPGRADED = "Kata-kata di program ini sudah disesuaikan dengan MandaiLang terbaru.";
 
 async function start(): Promise<void> {
   const response = await fetch(wasmUrl);
@@ -38,9 +41,18 @@ async function start(): Promise<void> {
   const output = new Output(byId("output", HTMLElement));
   const openCard = setUpCardDialog();
 
+  const linked = fromHash(location.hash);
+  const saved = linked === undefined ? loadDraft() : undefined;
+  const found = linked ?? saved ?? EXAMPLES[0]?.code ?? "";
+  const source = upgrade(found);
+  if (source !== found) {
+    if (saved !== undefined) saveDraft(source);
+    toast(UPGRADED);
+  }
+
   const editor = new Editor({
     parent: codePane,
-    source: fromHash(location.hash) ?? loadDraft() ?? EXAMPLES[0]?.code ?? "",
+    source,
     glossary: about.glossary,
     tokenizer,
     onRun: run,
@@ -96,14 +108,16 @@ async function start(): Promise<void> {
   }
 
   /** Replaces the program but keeps the old one within reach. */
-  function open(source: string): void {
+  function open(source: string, notice = ""): void {
     if (!stopButton.hidden) runner.stop();
     showScript(false);
     const previous = editor.source;
     editor.source = source;
     workspace.scrollIntoView({ block: "start" });
     if (previous !== source && previous.trim()) {
-      toast("Program di editor diganti.", { label: "Kembalikan", run: () => editor.undo() });
+      toast(notice || "Program di editor diganti.", { label: "Kembalikan", run: () => editor.undo() });
+    } else if (notice) {
+      toast(notice);
     }
   }
 
@@ -154,8 +168,10 @@ async function start(): Promise<void> {
 
   window.addEventListener("hashchange", () => {
     const source = fromHash(location.hash);
-    if (source !== undefined) open(source);
-    else if (location.hash.startsWith("#kode=")) toast("Tautan ini rusak, jadi programnya tidak bisa dibuka.");
+    if (source !== undefined) {
+      const upgraded = upgrade(source);
+      open(upgraded, upgraded === source ? "" : UPGRADED);
+    } else if (location.hash.startsWith("#kode=")) toast("Tautan ini rusak, jadi programnya tidak bisa dibuka.");
   });
 
   byId("version", HTMLElement).textContent = about.version;
