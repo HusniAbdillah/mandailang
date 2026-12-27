@@ -1,0 +1,14 @@
+[-2, 1.5, 3, 3]
+["Lian", "butet", "ucok"]
+[[1], [1, "z"], [2, "a"], [2, "b"]]
+[1, 3, -2, "ucok"]
+[[-2, 1.5, 3, 3], [100, 3]]
+[[0, 7, 0], [0, 0, -1]]
+[]
+[1, 3, 1]
+[1, 1, [2, 1]]
+[[10, 22, 30], 2]
+--- error ---
+Sala [MDL005] baris 45: inda sarupo etongan ni isi na
+  Artinya: ada 2 nama, tetapi listnya berisi 4 nilai.
+  Saran: Samakan banyaknya nama dengan banyaknya isi list.

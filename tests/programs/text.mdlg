@@ -1,0 +1,36 @@
+# Indexing, slicing, splitting, and joining text.
+baen t = "horas"
+tuliskon t[0] + t[4]
+tuliskon [t[1..3], t[..2], t[2..], t[1..=3], t[5..], t[..]]
+baen aksara = "ᯄᯬᯒᯚ᯲ é"
+tuliskon aksara[2]
+tuliskon aksara[6..]
+tuliskon bahat(aksara)
+
+tuliskon sarak("  3   5\t8 ")
+tuliskon sarak("a,b,,c", ",")
+tuliskon sarak("né", "")
+tuliskon padomu([1, "dua", 2.5, [3]], " ")
+tuliskon padomu(sarak("so ra h", ""))
+tuliskon padomu([])
+
+baen gabungan = ""
+ganop i : 0..5
+    gabungan += tulisan(i)
+    baen salinan = gabungan
+    salinan += "!"
+sidung
+tuliskon gabungan
+gabungan += gabungan
+tuliskon gabungan
+
+karejo palindrom(t)
+    ganop i : 0..bahat(t) // 2
+        anggo t[i] != t[bahat(t) - 1 - i]
+            mulak sala
+        sidung
+    sidung
+    mulak botul
+sidung
+tuliskon [palindrom("katak"), palindrom("manuk")]
+tuliskon t[6..]

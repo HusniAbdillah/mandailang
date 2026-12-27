@@ -1,0 +1,44 @@
+# Whole numbers are exact to 64 bits; fractions appear only when needed.
+tuliskon 1000000006 * 1000000005 % 1000000007
+tuliskon 9223372036854775807
+tuliskon -9223372036854775807 - 1
+tuliskon 9007199254740993 + 0
+tuliskon 3037000499 * 3037000499
+tuliskon 9223372036854775806 / 2
+tuliskon 7 / 2
+tuliskon 7 / 2 * 2
+tuliskon [7 // 2, -7 // 2, 7 % -2, -7 % 2]
+tuliskon [7.5 // 2, 7.5 % 2, 1 // 0.1]
+tuliskon [2 ** 10, 2 ** 62, (-3) ** 3, 2 ** -1]
+tuliskon -2 ** 2
+tuliskon 2 ** 3 ** 2
+tuliskon [144 ** 0.5, 2 ** 0.5]
+tuliskon 9007199254740993 == 9007199254740992.0
+tuliskon 12.0
+tuliskon angko(["3", " -4 ", "5.0", 6])
+
+# Exact where a 53-bit fraction would already be off.
+karejo pangkat_mod(a, n, m)
+    baen hasil = 1
+    a %= m
+    salolot n > 0
+        anggo n % 2 == 1
+            hasil = hasil * a % m
+        sidung
+        a = a * a % m
+        n //= 2
+    sidung
+    mulak hasil
+sidung
+tuliskon pangkat_mod(2, 1000000000000, 1000000007)
+
+baen x = 10
+x += 5
+x -= 1
+x *= 3
+x /= 4
+tuliskon x
+x **= 2
+tuliskon x
+baen besar = 4611686018427387904
+besar *= 2

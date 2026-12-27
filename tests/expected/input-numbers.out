@@ -1,0 +1,7 @@
+[3, 5, 6]
+Goar? Ucok
+0
+--- error ---
+Sala [MDL008] baris 12: inda bisa manjadi angko: "lima"
+  Artinya: "lima" tidak bisa diubah ke angka.
+  Saran: Tulis angka saja, misalnya 12 atau 3.5.

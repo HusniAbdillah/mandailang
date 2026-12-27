@@ -1,0 +1,18 @@
+hs
+["or", "ho", "ras", "ora", "", "horas"]
+ᯒ
+é
+7
+["3", "5", "8"]
+["a", "b", "", "c"]
+["n", "é"]
+1 dua 2.5 [3]
+so ra h
+
+01234
+0123401234
+[botul, sala]
+--- error ---
+Sala [MDL006] baris 36: inda adong isi i indeks 6..
+  Artinya: teks berisi 5 huruf, jadi potongan 6.. tidak ada.
+  Saran: Potongan yang terpanjang adalah [0..5]; batas akhirnya tidak ikut.

@@ -1,0 +1,12 @@
+# Several numbers per line, as contest problems give them.
+baen n, m = angko(sarak(sapai))
+baen d = angko(sarak(sapai))
+baen total = 0
+ganop x : d
+    total += x
+sidung
+tuliskon [n, m, total]
+baen nama = sapai "Goar? "
+tuliskon nama
+tuliskon bahat(sapai)
+tuliskon angko(sarak(sapai))

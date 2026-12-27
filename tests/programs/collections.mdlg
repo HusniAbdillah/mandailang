@@ -1,0 +1,45 @@
+# Sorting, extremes, slices, repetition, and unpacking.
+baen d = [3, 1.5, -2, 3]
+susun(d)
+tuliskon d
+baen nama = ["ucok", "butet", "Lian"]
+susun(nama)
+tuliskon nama
+baen pasangan = [[2, "b"], [1, "z"], [2, "a"], [1]]
+susun(pasangan)
+tuliskon pasangan
+tuliskon [menek(3, 1, 2), godang(3, 1, 2), menek(d), godang(nama)]
+
+baen potong = d[1..3]
+potong[0] = 100
+tuliskon [d, potong]
+
+baen papan = [[0] * 3] * 2
+papan[0][1] += 7
+papan[1][2] -= 1
+tuliskon papan
+tuliskon [1, 2] * 0
+
+baen a, b = [1, 2]
+baen b, c = [a + b, a]
+tuliskon [a, b, c]
+karejo tukar(p)
+    baen x, y = p
+    baen y, z = [x, y]
+    anggo botul
+        baen x, w = [z, y]
+        z = [x, w]
+    sidung
+    mulak [x, y, z]
+sidung
+tuliskon tukar([1, 2])
+
+baen i = 0
+karejo geser()
+    i += 1
+    mulak i
+sidung
+baen e = [10, 20, 30]
+e[geser()] += geser()
+tuliskon [e, i]
+baen a, b = d
