@@ -13,18 +13,18 @@ sidung
 
 karejo tangga(jumlah)
     anggo jumlah != 7 dohot jumlah != 9
-        suratkon "Bagas Godang bertangga pitu (7) sanga sambilan (9)."
-        mulak gabus
+        tuliskon "Bagas Godang martangga pitu (7) sanga sambilan (9)."
+        mulak sala
     sidung
     baen i = 1
     salolot i <= jumlah
-        suratkon ulangi("  ", jumlah - i) + ulangi("##", i)
+        tuliskon ulangi("  ", jumlah - i) + ulangi("##", i)
         i = i + 1
     sidung
-    mulak tutu
+    mulak botul
 sidung
 
 anggo tangga(7)
-    suratkon "Pitu anak tangga."
+    tuliskon "Pitu anak tangga."
 sidung
 tangga(8)
