@@ -1,6 +1,8 @@
 // Preview and download of the code card.
 
-import { type CardContent, drawCard, type Shape } from "../share/card.ts";
+import { drawCard } from "../share/card/card.ts";
+import type { CardContent } from "../share/card/fit.ts";
+import type { Shape } from "../share/card/layout.ts";
 import { byId } from "./dom.ts";
 import { toast } from "./toast.ts";
 
