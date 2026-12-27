@@ -97,7 +97,19 @@ Juga **menunggu keputusan pemilik proyek**.
 | tulis file | `simpan` | simpan | BRIN 260 (`Mdl simpan`) | tinggi |
 | waktu sekarang | `sannari` | sekarang | KAM 197 | tinggi |
 
-Istilah yang dipakai programmer di mana pun tidak diterjemahkan, supaya pengetahuannya terbawa ke bahasa lain: `list`, `map`, `set`, `multiset`, `heap`, `big`, `gcd`, `lcm`, `next_permutation`, `permutations`, `copy`, `reverse`, `upper`, `lower`, `trim`, `ord`, `chr`, `abs`, `sqrt`, `round`, `floor`, `ceil`, `sin`, `cos`, `atan2`, `log`, `exp`, `date`, `json`, `parse_json`, dan `args`.
+### Kata pengganti istilah Inggris
+
+Dipilih pemilik proyek pada 27 Desember 2026: hanya kata yang artinya sama di kamus. *Baris* untuk `list`, *ias* "bersih" untuk `trim`, dan *udut* "sambung" untuk `next_permutation` tidak dipakai karena artinya bergeser.
+
+| Konsep | Nama awal | Terpilih | Arti | Sumber | Keyakinan |
+|---|---|---|---|---|---|
+| himpunan | set | **`lugut`** | kumpul, himpun | TPP; KAM 153 (`Mdl`). Bentuk Angkolanya *luhut* | tinggi |
+| salin | copy | **`tiru`** | tiru, contoh | TPP; KAM 229 | tinggi |
+| balik urutan | reverse | **`balik`** | balik | TPP; KAM 48 *mambalik* "membalik" | tinggi |
+| bulatkan | round | **`hibul`** | bulat | TPP; KAM 118 *pahibulkon* "membulatkan" | tinggi |
+| tanggal dan jam | date | **`ari`** | hari, tanggal | TPP; KAM 37 | tinggi |
+
+Istilah yang dipakai programmer di mana pun tidak diterjemahkan, supaya pengetahuannya terbawa ke bahasa lain: `list`, `map`, `multiset`, `heap`, `big`, `gcd`, `lcm`, `next_permutation`, `permutations`, `upper`, `lower`, `trim`, `ord`, `chr`, `abs`, `sqrt`, `floor`, `ceil`, `sin`, `cos`, `atan2`, `log`, `exp`, `json`, `parse_json`, dan `args`.
 
 Semua nama lama (`manang`, `suratkon`, `tutu`, `gabus`, `teks`, `surat`, `angka`, `acak`, `panjang`, `ginjang`, `tambah`) tetap dikenali pesan error, yang lalu menyarankan kata barunya. Link program yang dibagikan sebelum kosakata berubah jadi mudah diperbaiki.
 
