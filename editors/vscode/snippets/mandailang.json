@@ -11,12 +11,12 @@
   },
   "Jika": {
     "prefix": "anggo",
-    "body": ["anggo ${1:tutu}", "    $0", "sidung"],
+    "body": ["anggo ${1:botul}", "    $0", "sidung"],
     "description": "anggo: jalankan blok jika syaratnya benar"
   },
   "Jika, jika tidak": {
     "prefix": "anggo inda",
-    "body": ["anggo ${1:tutu}", "    $2", "anggo inda", "    $0", "sidung"],
+    "body": ["anggo ${1:botul}", "    $2", "anggo inda", "    $0", "sidung"],
     "description": "anggo dan anggo inda: pilih salah satu dari dua blok"
   },
   "Selama": {
