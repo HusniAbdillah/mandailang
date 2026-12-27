@@ -1,0 +1,178 @@
+.culture-hero {
+  display: grid;
+  gap: 1rem 3rem;
+  margin-top: calc(-1 * var(--header));
+  padding: calc(var(--header) + clamp(2rem, 5vw, 4rem)) max(var(--gutter), (100vw - var(--content)) / 2 + var(--gutter)) 0;
+  border-bottom: 1px solid var(--line);
+  background: radial-gradient(46rem 30rem at 72% 75%, rgb(200 32 30 / 36%), rgb(233 120 60 / 8%) 55%, transparent 75%);
+}
+
+.culture-hero h1 {
+  font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.culture-hero-text p {
+  max-width: 28rem;
+  margin: 1.25rem 0 1.75rem;
+  color: var(--quiet);
+  font-size: 1.25rem;
+}
+
+.gable {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  margin: 0 auto;
+}
+
+.gable-board {
+  fill: var(--omas);
+}
+
+/* The one entrance on the site: the rows are woven from the eaves up. */
+.gable-row {
+  animation: weave 520ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(120ms * var(--row));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes weave {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (min-width: 56rem) {
+  .culture-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .gable {
+    max-width: 34rem;
+  }
+}
+
+.stories {
+  columns: 21rem;
+  column-gap: clamp(2rem, 4vw, 4rem);
+  margin-top: 1.75rem;
+}
+
+.story {
+  display: grid;
+  justify-items: start;
+  gap: 0.7rem;
+  padding: 1.5rem 0 2.75rem;
+  border-top: 1px solid var(--line);
+  break-inside: avoid;
+}
+
+.story h3 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+.counsels {
+  display: grid;
+  gap: 0.35rem;
+  padding-left: 1.4rem;
+  font-weight: 700;
+}
+
+.literal {
+  display: block;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.bolang {
+  display: grid;
+  gap: 2.5rem 3rem;
+}
+
+.bolang-intro > p {
+  max-width: 36rem;
+  margin-top: 1.25rem;
+}
+
+.dyes,
+.motifs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dyes {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 36rem;
+  margin-top: 1.75rem;
+}
+
+.dye {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1rem;
+  padding: 0.9rem 1.25rem 1rem;
+  border-radius: var(--control-radius);
+}
+
+.dye strong {
+  font-size: 1.25rem;
+}
+
+.dye p {
+  grid-column: 1 / -1;
+}
+
+.swatch-rara {
+  background: var(--rara);
+  color: var(--bontar);
+}
+
+.swatch-bontar {
+  background: var(--bontar);
+  color: #1a1210;
+}
+
+.swatch-lomlom {
+  background: var(--lomlom);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.motifs {
+  display: grid;
+  gap: 2.25rem var(--gutter);
+}
+
+.motif .band {
+  border-radius: var(--control-radius);
+}
+
+.motif h3 {
+  margin: 0.85rem 0 0.15rem;
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+.motif-meaning {
+  color: var(--quiet);
+}
+
+@media (min-width: 40rem) {
+  .motifs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+  }
+}
+
+@media (min-width: 64rem) {
+  .bolang {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  }
+}

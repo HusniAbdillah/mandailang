@@ -1,0 +1,330 @@
+/* Examples, the dictionary, and the reference. */
+#examples {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+/* A list of examples beside the program being pointed at. */
+.showcase ul {
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+.showcase h2 {
+  margin: 3.5rem 0 1.1rem;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.showcase li {
+  position: relative;
+  padding: 1.05rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.showcase li::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, var(--omas-bright), rgb(200 32 30 / 70%), transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 420ms var(--ease);
+}
+
+.showcase a {
+  display: grid;
+  gap: 0.15rem;
+  color: var(--quiet);
+  text-decoration: none;
+}
+
+/* The whole row opens the example. */
+.showcase a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.showcase strong {
+  color: var(--ink);
+  font-size: 1.3125rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  transition: color 200ms;
+}
+
+.showcase a:hover strong {
+  color: var(--omas-bright);
+}
+
+.showcase-preview {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 0 clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+
+  .showcase h2:first-child {
+    margin-top: 0;
+  }
+
+  .showcase strong {
+    color: var(--quiet);
+  }
+
+  .showcase .chosen::before {
+    transform: none;
+  }
+
+  .showcase .chosen strong {
+    color: var(--ink);
+  }
+
+  .showcase li .caption {
+    display: none;
+  }
+
+  .showcase-preview {
+    position: sticky;
+    top: calc(var(--header) + 1.5rem);
+    display: flex;
+    flex-direction: column;
+    height: min(34rem, 100vh - var(--header) - 3rem);
+    overflow: hidden;
+    border-radius: 1.25rem;
+    background: radial-gradient(32rem 22rem at 100% 0, rgb(200 32 30 / 30%), rgb(233 120 60 / 6%) 55%, transparent 80%), var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .showcase-preview .code-view {
+    flex: 1;
+    padding: 1.25rem 1.75rem 0;
+    overflow: hidden;
+    background: none;
+    box-shadow: none;
+    mask-image: linear-gradient(#000 70%, transparent);
+    animation: appear 260ms ease-out;
+  }
+
+  .showcase-preview .caption {
+    padding: 1rem 1.75rem 1.4rem;
+    font-size: 0.875rem;
+  }
+}
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 2rem 0 0.75rem;
+}
+
+.search-box {
+  position: relative;
+  flex: 1 1 20rem;
+}
+
+.search-box .icon {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  color: var(--quiet);
+  pointer-events: none;
+}
+
+.search-box input {
+  width: 100%;
+  height: 3.35rem;
+  padding: 0 1rem 0 3rem;
+  border: 1px solid #85766e;
+  border-radius: 1rem;
+  background: var(--surface);
+  font-size: 1.125rem;
+}
+
+.segments {
+  display: flex;
+  gap: 0.2rem;
+  padding: 0.3rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.segment {
+  display: inline-grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--quiet);
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms;
+}
+
+.segment > input {
+  position: absolute;
+  opacity: 0;
+}
+
+.segment:has(> :focus-visible) {
+  outline: 2px solid var(--omas-bright);
+}
+
+.segment:has(> :checked),
+.segment[aria-pressed="true"] {
+  background: rgb(255 250 243 / 12%);
+  color: var(--ink);
+}
+
+.dictionary {
+  padding: 0;
+  list-style: none;
+}
+
+.dictionary-entry {
+  display: grid;
+  gap: 1rem 2.5rem;
+  padding: 1.75rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.dictionary-entry .aksara {
+  display: block;
+  color: var(--quiet);
+}
+
+.dictionary-entry h2 {
+  font-size: 2rem;
+  font-weight: 500;
+}
+
+.dictionary-use {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.dictionary-entry:target {
+  background: linear-gradient(90deg, rgb(233 178 74 / 14%), transparent);
+}
+
+@media (min-width: 48rem) {
+  .dictionary-entry {
+    grid-template-columns: 18rem minmax(0, 1fr);
+  }
+}
+
+.reference {
+  max-width: var(--content);
+  margin: 0 auto;
+}
+
+.reference .page {
+  min-width: 0;
+  padding: clamp(1.5rem, 4vw, 3.5rem) var(--gutter) 5rem;
+}
+
+.reference .contents a {
+  display: block;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--control-radius);
+}
+
+.reference .contents a:hover {
+  background: rgb(255 250 243 / 5%);
+}
+
+.reference .contents a[aria-current] {
+  background: rgb(255 250 243 / 9%);
+  color: var(--ink);
+}
+
+@media (min-width: 64rem) {
+  .reference {
+    display: grid;
+    grid-template-columns: 16rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .reference .contents {
+    position: sticky;
+    top: var(--header);
+    display: block;
+    width: auto;
+    height: auto;
+    max-height: calc(100dvh - var(--header));
+    padding: clamp(1.5rem, 4vw, 3.5rem) 0 2rem calc(var(--gutter) - 0.75rem);
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .reference .contents-button {
+    display: none;
+  }
+
+  .reference .page {
+    padding-left: 2.5rem;
+  }
+}
+
+.prose section {
+  max-width: 50rem;
+  margin-top: 3rem;
+}
+
+.prose section > * + * {
+  margin-top: 1rem;
+}
+
+.prose h2 {
+  font-size: 1.75rem;
+}
+
+.prose h2 code {
+  padding: 0;
+  background: none;
+}
+
+.prose ul {
+  display: grid;
+  gap: 0.4rem;
+  padding-left: 1.25rem;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.prose th,
+.prose td {
+  padding: 0.6rem 1rem 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.expected {
+  padding: 1rem 1.25rem;
+  border-radius: var(--control-radius);
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: 0.9375rem / 1.65 var(--mono);
+  overflow-x: auto;
+}
