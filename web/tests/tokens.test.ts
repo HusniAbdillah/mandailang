@@ -30,8 +30,20 @@ test("text, comments, and plain names are left alone", () => {
   assert.deepEqual(brief('"belum ditutup'), ['text:"belum ditutup']);
 });
 
+test("values inside a text are code", () => {
+  assert.deepEqual(brief('"a \\(tulisan((1) + b)) \\n)" + "\\(x)"'), [
+    'text:"a ',
+    "builtin:tulisan:teks",
+    "number:1",
+    'text: \\n)"',
+    'text:"',
+    'text:"',
+  ]);
+  assert.deepEqual(brief('"\\(m) # x" # y'), ['text:"', 'text: # x"', "comment:# y"]);
+});
+
 test("tokens always cover the whole line", () => {
-  for (const line of ["", "   ", 'baen a = "x', "salolot i<=3 # y", "ᯄ @ é"]) {
+  for (const line of ["", "   ", 'baen a = "x', "salolot i<=3 # y", "ᯄ @ é", '"\\(a)\\', '"\\((1)) x" ) "\\\\']) {
     assert.equal(tokenizer.line(line).map(({ text }) => text).join(""), line);
   }
 });
