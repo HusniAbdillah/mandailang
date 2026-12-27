@@ -187,7 +187,8 @@ Pesannya didefinisikan di `web/src/engine/protocol.ts`. Dua sisi penghubung mesi
 - Program berhenti setelah 5 detik menghitung, tidak termasuk waktu menunggu jawaban. Worker yang tidak menjawab tombol Hentikan dalam 1 detik diganti baru.
 - Angka acaknya memakai SplitMix64, yang tidak cocok untuk kata sandi atau keperluan keamanan.
 - Program dan hasilnya ditampilkan sebagai teks, bukan HTML.
-- `web/public/_headers` melarang situs ditampilkan di dalam situs lain dan melarang browser menebak jenis file. Content-Security-Policy belum dipasang.
+- `web/public/_headers` melarang situs ditampilkan di dalam situs lain dan melarang browser menebak jenis file.
+- Tiap halaman punya Content-Security-Policy, yang ditulis di `web/src/site/layout.ts`. Browser hanya menjalankan script, gaya, dan worker dari situs ini sendiri.
 
 ### Saat pengunjung ramai
 
