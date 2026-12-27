@@ -7,8 +7,12 @@ import { EditorState, type Extension } from "@codemirror/state";
 import type { GlossaryEntry } from "../engine/wasm.ts";
 
 const UNIT = "    ";
-const OPENS_BLOCK = /^\s*(anggo|salolot|karejo)(?![\p{L}\p{N}_])/u;
-const CLOSES_BLOCK = /^\s*(sidung|anggo\s+inda)\s*(#.*)?$/u;
+const OPENS_BLOCK = /^\s*(anggo|salolot|ganop|karejo|cubo)(?![\p{L}\p{N}_])/u;
+/** The name after `anggo sala` must not be the beginning of `dohot` or `sanga`. */
+const CLOSES_BLOCK =
+  /^\s*(sidung|anggo\s+inda|anggo\s+sala\s+(?!(?:do?h?o?t?|sa?n?g?a?)(?![\p{L}\p{N}_]))[\p{L}_][\p{L}\p{N}_]*)\s*(#.*)?$/u;
+const OPENS_BRACKET = /[([{]\s*(#.*)?$/;
+const CLOSES_BRACKET = /^\s*[)\]}]/;
 
 const indentation = indentService.of((context, position) => {
   const line = context.state.doc.lineAt(position);
@@ -19,8 +23,8 @@ const indentation = indentService.of((context, position) => {
   const previous = context.state.doc.line(above).text;
   const level = context.lineIndent(context.state.doc.line(above).from);
   const text = context.textAfterPos(position);
-  const deeper = OPENS_BLOCK.test(previous) ? UNIT.length : 0;
-  const shallower = CLOSES_BLOCK.test(text) ? UNIT.length : 0;
+  const deeper = OPENS_BLOCK.test(previous) || OPENS_BRACKET.test(previous) ? UNIT.length : 0;
+  const shallower = CLOSES_BLOCK.test(text) || CLOSES_BRACKET.test(text) ? UNIT.length : 0;
   return Math.max(0, level + deeper - shallower);
 });
 
