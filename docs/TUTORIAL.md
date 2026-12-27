@@ -136,7 +136,7 @@ Luas bagas: 48
 
 ## 8. Menyimpan banyak nilai
 
-Daftar ditulis di dalam kurung siku. Isinya dibaca dengan nomor urut yang dimulai dari 0. `bahat(...)` ("banyak") menghitung isinya dan `tamba(...)` ("tambah") menambah isi di akhir.
+List ditulis di dalam kurung siku. Isinya dibaca dengan nomor urut yang dimulai dari 0. `bahat(...)` ("banyak") menghitung isinya dan `tamba(...)` ("tambah") menambah isi di akhir.
 
 ```mandailang
 baen bilangan = ["sada", "dua", "tolu"]
@@ -179,6 +179,6 @@ Tiga latihan yang memakai semua yang sudah kamu pelajari:
 
 1. Tampilkan angka 1 sampai 20, tetapi hanya yang genap. Petunjuk: `i % 2 == 0`.
 2. Tanyakan dua angka, lalu tampilkan mana yang lebih besar.
-3. Buat daftar lima makanan kesukaanmu, lalu tampilkan bernomor.
+3. Buat list lima makanan kesukaanmu, lalu tampilkan bernomor.
 
-Setelah itu, buka contoh di galeri dan ubah sesukamu. Aturan lengkap bahasanya ada di [SPEC.md](SPEC.md).
+Setelah itu, buka program contoh dan ubah sesukamu. Aturan lengkap bahasanya ada di [dokumentasi](SPEC.md).
