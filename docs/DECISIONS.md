@@ -23,16 +23,29 @@ Catatan keputusan yang belum diatur PRD, atau yang menyimpang darinya.
 - **Fungsi buatan sendiri boleh menggantikan fungsi bawaan.** Menambah fungsi bawaan di versi berikutnya tidak akan merusak program lama.
 - **Nama yang tidak ada baru jadi error saat dijalankan.** Bagian yang benar tetap menghasilkan output, jadi pemula melihat sejauh mana programnya jalan.
 - **Perbandingan tidak bisa dirangkai.** `0 < x < 10` ditolak dengan saran memakai `dohot`, bukan diam-diam salah arti.
-- **Teks tidak bisa diindeks.** Potongan teks bisa menyusul bila ada kebutuhan nyata.
+- **Bilangan bulat tepat, dan berhenti kalau tidak muat.** Versi 0.1 memakai pecahan 64-bit untuk semua angka, jadi `1000000006 * 1000000005 % 1000000007` salah tanpa peringatan. Sekarang hasil yang tidak muat menjadi MDL007.
+- **Pemula melihat satu jenis angka.** Bilangan bulat dan pecahan disimpan berbeda, tetapi keduanya bernama "angka", dan `6 / 3` tetap `2`.
+- **Teks dihitung per huruf, bukan per byte.** `bahat("é")` adalah 1. Isinya tidak bisa diubah, jadi aman dipakai sebagai kunci.
+- **Map dan set selalu urut.** Outputnya sama di setiap jalan dan di semua platform, `itoru` serta `iginjang` jadi mungkin, dan tidak ada input yang sengaja membuatnya lambat.
+- **Satu list untuk tumpukan dan antrean.** Menambah dan mengambil di kedua ujungnya sama cepat, jadi tidak perlu jenis lain.
+- **Kunci dibekukan.** List yang menjadi kunci disalin. Mengubah list aslinya tidak bisa merusak urutan map.
+- **Nilai dihitung dari kiri ke kanan.** Ini ditetapkan karena `sapai`, `buat`, dan `tamba` di satu baris memberi hasil yang bergantung pada urutannya.
+- **Istilah umum tidak diterjemahkan.** `sqrt`, `map`, dan `json` sama di hampir semua bahasa, jadi pengetahuannya terbawa. Kata Mandailing dipakai untuk kata kunci dan pekerjaan sehari-hari yang memang punya padanan.
+- **Tanpa class dan inheritance.** `bontuk`, fungsi, dan `x.f(a)` sudah cukup untuk program sampai ukuran sedang, dan aturannya jauh lebih sedikit.
+- **Fungsi tanpa nama hanya satu ekspresi.** Yang lebih panjang lebih mudah dibaca kalau punya nama.
+- **`pake` menyatukan nama.** Tidak ada ruang nama terpisah. Dua fungsi dengan nama sama ditolak dengan menyebut kedua tempatnya.
+- **File hanya bisa dipakai di `mdl`.** Situs menjalankan program orang lain dari link, jadi program di sana tidak boleh menyentuh apa pun di luar layarnya.
 - **Input habis memakai MDL008.** Kode yang ada paling dekat dengan masalahnya, jadi tidak perlu kode baru.
 - **Batas ukuran 10 juta** menghentikan program yang kabur sebelum memori habis.
 
 ## Arsitektur
 
 - **Tanpa dependensi Rust.** Inti, CLI, dan WebAssembly hanya memakai pustaka standar. Build cepat, ukuran kecil, dan tidak ada rantai pasok yang perlu diawasi.
-- **Dua mesin di inti.** Interpreter pohon dipertahankan sebagai pembanding: 4.000 program acak dijalankan di keduanya dan hasilnya harus sama. Produk hanya memakai mesin virtual.
+- **Dua mesin di inti.** Interpreter pohon dipertahankan sebagai pembanding: ribuan program acak dijalankan di keduanya dan hasilnya harus sama. Produk hanya memakai mesin virtual.
 - **Mesin virtual bisa dijeda.** `run(anggaran)` kembali saat selesai, saat butuh jawaban, atau saat anggarannya habis. CLI dan web memakai antarmuka yang sama.
-- **Instruksi gabungan.** Perbandingan yang diikuti lompatan dan `x = x + konstanta` masing-masing menjadi satu instruksi, karena muncul di hampir setiap perulangan.
+- **Operan di dalam instruksi.** Instruksi membaca variabel dan konstanta langsung, tanpa menaruhnya di tumpukan lebih dulu. Perbandingan yang diikuti lompatan menjadi satu instruksi. Bersama jalan pintas untuk bilangan bulat, ini membuat 0.5 sekitar dua kali lebih cepat dari 0.1.
+- **`susun`, `gonti`, dan `pili` ditulis dalam MandaiLang sendiri** di `engine/prelude.mdlg`, sepanjang menerima fungsi. Mesinnya jadi tidak perlu memanggil fungsi pengguna dari dalam fungsi bawaan, sehingga jeda dan batas waktunya tetap berlaku.
+- **Ekspor C++ membawa aturan bahasa, bukan menebaknya.** `mdl cpp` menyertakan versi C++ dari nilai dan fungsi bawaan, jadi hasil dan pesan errornya sama, termasuk saat angka tidak muat. Harganya: programnya tetap lebih lambat dari C++ yang ditulis tangan. Bagian yang tidak dipakai dibuang supaya muat di batas 64 KB Codeforces.
 - **WebAssembly tanpa wasm-bindgen.** Antarmukanya sekitar sepuluh fungsi yang bertukar teks JSON. Pembungkus TypeScript-nya pendek dan tidak perlu alat tambahan saat build.
 - **File output yang sama untuk semua platform.** `tests/expected` diperiksa oleh tes inti, tes CLI, dan tes WebAssembly. Itu cara memastikan komputer dan web berperilaku sama.
 - **Playground diterbitkan lewat Cloudflare Pages** di `mandailang.pages.dev`: gratis, kunjungan tanpa batas, dan alamatnya pendek. Cloudflare menjalankan `scripts/build-site.sh` setiap ada push ke `main`. Situsnya statis dengan alamat relatif, jadi pindah hosting cukup dengan menyalin `web/dist`.
