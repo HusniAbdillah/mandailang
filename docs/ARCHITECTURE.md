@@ -99,6 +99,53 @@ Situsnya statis dan memakai TypeScript tanpa framework, dibangun dengan Vite.
 
 Pelajaran diambil dari `docs/TUTORIAL.md`, dokumentasi dari `docs/SPEC.md`, dan contoh dari `examples`. Mengubah file itu langsung mengubah situsnya.
 
+## Tanpa backend dan database
+
+Cloudflare Pages hanya mengirim file. Program dijalankan di browser pengunjung, jadi tidak ada server aplikasi maupun database.
+
+```mermaid
+flowchart TD
+    push["Push ke main"] --> build["Cloudflare Pages<br>membangun dan menguji situs"]
+    build --> files["HTML, CSS, JavaScript,<br>dan mesin WebAssembly"]
+    files --> page["Halaman di browser"]
+    page -->|"kode program"| worker["Web Worker<br>menjalankan mesin"]
+    worker -->|"hasil"| page
+    page <-->|"program terakhir"| storage["localStorage"]
+```
+
+| Kebutuhan | Cara memenuhinya |
+|---|---|
+| Menjalankan program | WebAssembly di Web Worker |
+| Menyimpan program dan kemajuan belajar | `localStorage` di browser itu saja; hilang kalau datanya dihapus |
+| Membagikan program | kode ada di link setelah `#kode=`; bagian setelah `#` tidak dikirim ke server |
+| Pelajaran, contoh, dan kamus | dimasukkan saat situs dibangun |
+
+Akun, papan peringkat, dan penyimpanan lintas perangkat baru bisa dibuat kalau ada backend.
+
+### Keamanan
+
+- Program tidak bisa membaca file, membuka jaringan, atau menyentuh halaman. Hubungannya dengan halaman hanya lewat pesan.
+- Program berhenti setelah 5 detik menghitung. Worker yang tidak menjawab tombol Hentikan dalam 1 detik diganti baru.
+- Program dan hasilnya ditampilkan sebagai teks, bukan HTML.
+- `web/public/_headers` melarang situs ditampilkan di dalam situs lain dan melarang browser menebak jenis file. Content-Security-Policy belum dipasang.
+
+### Saat pengunjung ramai
+
+File dikirim dari jaringan Cloudflare, dan tiap pengunjung menjalankan programnya sendiri. Jadi pengunjung yang banyak tidak saling memperlambat. Permintaan file statis [gratis dan tidak dibatasi](https://developers.cloudflare.com/pages/functions/pricing/). Yang dibatasi adalah [pembangunan situs](https://developers.cloudflare.com/pages/platform/limits/): 500 kali sebulan di paket gratis.
+
+File di `assets` memakai nama yang berubah bersama isinya, jadi browser boleh menyimpannya lama. Halaman HTML selalu diperiksa ulang supaya versi baru langsung terpakai.
+
+### Race condition
+
+Tidak ada data bersama antarpengunjung, jadi tidak ada yang bisa saling menimpa di server. Di dalam satu browser:
+
+| Keadaan | Yang terjadi |
+|---|---|
+| Jalankan ditekan berkali-kali | hanya satu program berjalan; tombolnya kembali setelah program selesai |
+| Hentikan ditekan saat program sibuk | program bekerja dalam potongan sekitar 12 milidetik, jadi perintah berhenti sempat masuk |
+| Program dijalankan lagi | mesin dan memorinya baru, tanpa sisa program sebelumnya |
+| Editor dibuka di dua tab | **belum ditangani:** keduanya menyimpan ke tempat yang sama, jadi perubahan terakhir menimpa yang lain |
+
 ## Tes
 
 | Tes | Yang dijaga |
