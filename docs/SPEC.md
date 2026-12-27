@@ -8,13 +8,13 @@ Dokumen ini menetapkan perilaku bahasa. Bila dokumen dan program berbeda, anggap
 karejo gordang(n)
     baen i = 1
     salolot i <= n
-        suratkon i
+        tuliskon i
         i = i + 1
     sidung
 sidung
 
 baen nama = sapai "Ise goarmu? "
-suratkon "Horas, " + nama
+tuliskon "Horas, " + nama
 gordang(9)
 ```
 
@@ -29,7 +29,7 @@ gordang(9)
 
 Kata kunci berikut tidak bisa menjadi nama:
 
-`baen` `suratkon` `sapai` `anggo` `inda` `salolot` `karejo` `mulak` `tutu` `gabus` `dohot` `sanga` `sidung`
+`baen` `tuliskon` `sapai` `anggo` `inda` `salolot` `karejo` `mulak` `botul` `sala` `dohot` `sanga` `sidung`
 
 ## Tata bahasa
 
@@ -38,7 +38,7 @@ program    = { pernyataan } ;
 pernyataan = "baen" NAMA "=" ekspresi
            | NAMA "=" ekspresi
            | NAMA indeks { indeks } "=" ekspresi
-           | "suratkon" ekspresi
+           | "tuliskon" ekspresi
            | "anggo" ekspresi blok [ "anggo inda" blok ] "sidung"
            | "salolot" ekspresi blok "sidung"
            | "karejo" NAMA "(" [ parameter ] ")" blok "sidung"
@@ -54,7 +54,7 @@ kali       = unary { ("*"|"/"|"%") unary } ;
 unary      = [ "-" | "!" ] akhiran ;
 akhiran    = utama { indeks } ;
 indeks     = "[" ekspresi "]" ;
-utama      = ANGKA | TEKS | "tutu" | "gabus" | NAMA | panggilan
+utama      = ANGKA | TEKS | "botul" | "sala" | NAMA | panggilan
            | "sapai" TEKS | "(" ekspresi ")" | daftar ;
 daftar     = "[" [ ekspresi { "," ekspresi } ] "]" ;
 panggilan  = NAMA "(" [ ekspresi { "," ekspresi } ] ")" ;
@@ -70,7 +70,7 @@ Tiap pernyataan diakhiri baris baru; begitu juga syarat `anggo`, syarat `salolot
 |---|---|---|
 | angka | `12`, `3.5` | floating point 64-bit; bilangan bulat ditampilkan tanpa `.0` |
 | teks | `"horas"` | Unicode, tidak bisa diubah isinya |
-| benar/salah | `tutu`, `gabus` | |
+| benar/salah | `botul`, `sala` | |
 | daftar | `[1, "dua", [3]]` | isinya boleh campur; dibagi, bukan disalin |
 
 Dua variabel bisa menunjuk daftar yang sama: setelah `baen b = a`, mengubah `b[0]` juga mengubah `a[0]`.
@@ -88,19 +88,19 @@ Dari yang paling lemah sampai paling kuat:
 
 | Operator | Berlaku untuk |
 |---|---|
-| `sanga` | benar/salah; berhenti jika sisi kiri `tutu` |
-| `dohot` | benar/salah; berhenti jika sisi kiri `gabus` |
+| `sanga` | benar/salah; berhenti jika sisi kiri `botul` |
+| `dohot` | benar/salah; berhenti jika sisi kiri `sala` |
 | `==` `!=` | semua jenis; jenis berbeda berarti tidak sama; daftar dibandingkan isinya |
 | `<` `<=` `>` `>=` | dua angka, atau dua teks (menurut urutan kode Unicode) |
 | `+` `-` | dua angka; `+` juga menyambung dua teks |
 | `*` `/` `%` | dua angka; tanda hasil `%` mengikuti angka yang dibagi |
 | `-` `!` di depan | angka untuk `-`; benar/salah untuk `!` |
 
-Perbandingan tidak bisa dirangkai: tulis `0 < x dohot x < 10`, bukan `0 < x < 10`. Angka dan teks tidak digabung otomatis; pakai `surat(...)`.
+Perbandingan tidak bisa dirangkai: tulis `0 < x dohot x < 10`, bukan `0 < x < 10`. Angka dan teks tidak digabung otomatis; pakai `tulisan(...)`.
 
 ## Perintah
 
-- `suratkon x` menampilkan `x` lalu pindah baris. Teks di dalam daftar tampil berkutip.
+- `tuliskon x` menampilkan `x` lalu pindah baris. Teks di dalam daftar tampil berkutip.
 - `sapai "..."` menampilkan pertanyaan tanpa pindah baris, lalu menunggu satu baris jawaban. Hasilnya selalu teks.
 - `anggo` dan `salolot` memerlukan syarat bernilai benar/salah.
 
@@ -121,10 +121,10 @@ Perbandingan tidak bisa dirangkai: tulis `0 < x dohot x < 10`, bukan `0 < x < 10
 
 | Fungsi | Hasil |
 |---|---|
-| `surat(x)` | `x` sebagai teks |
-| `angka(t)` | teks menjadi angka; spasi di tepi diabaikan; MDL008 jika tidak bisa |
-| `acak(a, b)` | bilangan bulat acak dari `a` sampai `b`, keduanya ikut |
-| `ginjang(x)` | banyaknya karakter teks (titik kode Unicode) atau isi daftar |
+| `tulisan(x)` | `x` sebagai teks |
+| `angko(t)` | teks menjadi angka; spasi di tepi diabaikan; MDL008 jika tidak bisa |
+| `parbaeni(a, b)` | bilangan bulat acak dari `a` sampai `b`, keduanya ikut |
+| `bahat(x)` | banyaknya karakter teks (titik kode Unicode) atau isi daftar |
 | `tamba(d, x)` | menambah `x` di akhir daftar `d`; tidak mengembalikan nilai |
 
 ## Error
@@ -170,7 +170,7 @@ MDL001 ditemukan sebelum program berjalan. Error lain muncul saat barisnya dijal
 | `mdl fmt file.mdlg` | merapikan indentasi; isi baris tidak diubah |
 | `mdl --version` | menampilkan versi |
 
-`mandailang` adalah nama lain untuk `mdl`. Kode keluar: 0 berhasil, 1 error program, 2 salah pemakaian (termasuk file tidak ada atau bukan UTF-8). Keluaran program masuk ke stdout, error ke stderr. Variabel lingkungan `MANDAILANG_SEED` membuat hasil `acak` sama di setiap jalan.
+`mandailang` adalah nama lain untuk `mdl`. Kode keluar: 0 berhasil, 1 error program, 2 salah pemakaian (termasuk file tidak ada atau bukan UTF-8). Keluaran program masuk ke stdout, error ke stderr. Variabel lingkungan `MANDAILANG_SEED` membuat hasil `parbaeni` sama di setiap jalan.
 
 Di mode interaktif, ekspresi tanpa perintah langsung ditampilkan nilainya. Blok yang belum ditutup menunggu baris berikutnya; dua baris kosong berturut-turut membatalkannya.
 
@@ -188,4 +188,4 @@ Playground bisa menampilkan program dalam aksara Batak bentuk Mandailing. Ini ta
 | sa | ᯚ | ca | ᯚ᯦ | ya | ᯛ |
 | nga | ᯝ | la | ᯞ | nya | ᯠ |
 
-Tanda vokal: *e* ◌ᯩ, *i* ◌ᯪ, *o* ◌ᯬ, *u* ◌ᯮ. Bunyi *-ng* di akhir suku kata ditulis ◌ᯰ, dan ◌᯲ mematikan vokal. Bunyi serapan memakai huruf terdekat: *f* dan *v* menjadi *p*, *z* menjadi *j*, *q* menjadi *k*, *x* menjadi *ks*. Angka dan tanda baca tidak diubah.
+Tanda vokal: *e* ◌ᯩ, *i* ◌ᯪ, *o* ◌ᯬ, *u* ◌ᯮ. Bunyi *-ng* di akhir suku kata ditulis ◌ᯰ, dan ◌᯲ mematikan vokal. Tanda ◌᯦ (*tompi*) membedakan *ka* dari *ha* dan *ca* dari *sa*; sebagian naskah tidak memakainya, termasuk untuk *k* di akhir suku kata. Di sini tanda itu selalu ditulis supaya bacaannya tidak ganda. Bunyi serapan memakai huruf terdekat: *f* dan *v* menjadi *p*, *z* menjadi *j*, *q* menjadi *k*, *x* menjadi *ks*. Angka dan tanda baca tidak diubah.
