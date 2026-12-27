@@ -26,7 +26,7 @@
   },
   "Fungsi": {
     "prefix": "karejo",
-    "body": ["karejo ${1:nama}(${2:isian})", "    mulak ${0:nilai}", "sidung"],
+    "body": ["karejo ${1:nama}(${2:parameter})", "    mulak ${0:nilai}", "sidung"],
     "description": "karejo: buat fungsi"
   }
 }
