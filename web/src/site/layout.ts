@@ -1,6 +1,8 @@
 // Vite plugin that puts the shared head, header, and footer around each page,
 // so an HTML file holds only what is particular to it.
 
+import { readFileSync } from "node:fs";
+
 import type { Plugin } from "vite";
 
 import { MOTIFS, type MotifId } from "../ornament/bolang.ts";
@@ -160,9 +162,16 @@ function footer(root: string, version: string): string {
           <span>Versi ${version}, lisensi MIT</span>
         </div>
       </div>
-      <div class="site-footer-name" aria-hidden="true">MandaiLang</div>
+      ${WORDMARK}
     </footer>`;
 }
+
+/** The name as the logo writes it: its last two shapes, without the roof. */
+const WORDMARK = (() => {
+  const logo = readFileSync(new URL("../../public/logo.svg", import.meta.url), "utf8");
+  const shapes = logo.match(/<path [^>]*>/g)?.slice(-2) ?? [];
+  return `<svg class="site-footer-name" viewBox="262 84 856 160" aria-hidden="true">${shapes.join("")}</svg>`;
+})();
 
 function strip(motif: string): string {
   if (!(motif in MOTIFS)) throw new Error(`there is no motif called ${motif}`);
