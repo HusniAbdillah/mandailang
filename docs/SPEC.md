@@ -92,17 +92,17 @@ Tiap pernyataan diakhiri baris baru; begitu juga syarat `anggo`, syarat `salolot
 | kosong | `kosong` | tidak ada isinya; hanya sama dengan `kosong` |
 | list | `[1, "dua", [3]]` | berurutan, isinya boleh campur |
 | map | `{"aek": 3, "dolok": 5}` | pasangan kunci dan nilai, selalu urut menurut kunci |
-| set | `{3, 5}` | tiap isi hanya sekali, selalu urut; yang kosong ditulis `set()` |
-| multiset | `multiset([3, 5, 3])` | seperti set, tetapi isi yang sama boleh berulang |
+| lugut | `{3, 5}` | himpunan (*set*): tiap isi hanya sekali, selalu urut; yang kosong ditulis `lugut()` |
+| multiset | `multiset([3, 5, 3])` | seperti lugut, tetapi isi yang sama boleh berulang |
 | heap | `heap([5, 3])` | antrean prioritas; yang terkecil keluar lebih dulu |
 | bontuk | `Titik(3, 4)` | nilai dengan nama untuk tiap isinya |
 | karejo | `karejo(x): x * 2` | fungsi juga sebuah nilai |
 
 Bilangan bulat tepat dari -9223372036854775808 sampai 9223372036854775807. Kalau hasil hitungannya di luar itu, program berhenti dengan MDL007, bukan memberi angka yang salah. Pecahan yang nilainya bulat menjadi bilangan bulat, jadi `6 / 3` adalah `2`.
 
-List, map, set, multiset, heap, dan bontuk dibagi, bukan disalin: setelah `baen b = a`, mengubah `b[0]` juga mengubah `a[0]`. Pakai `copy(a)` untuk salinan yang terpisah.
+List, map, lugut, multiset, heap, dan bontuk dibagi, bukan disalin: setelah `baen b = a`, mengubah `b[0]` juga mengubah `a[0]`. Pakai `tiru(a)` untuk salinan yang terpisah.
 
-Kunci map serta isi set, multiset, dan heap harus angka, big, teks, benar/salah, `kosong`, atau list dan bontuk yang berisi itu. Kunci disalin saat disimpan, jadi tidak bisa berubah dari luar.
+Kunci map serta isi lugut, multiset, dan heap harus angka, big, teks, benar/salah, `kosong`, atau list dan bontuk yang berisi itu. Kunci disalin saat disimpan, jadi tidak bisa berubah dari luar.
 
 ## Variabel dan blok
 
@@ -126,11 +126,11 @@ Dari yang paling lemah sampai paling kuat:
 | `dohot` | benar/salah; berhenti jika sisi kiri `sala` |
 | `==` `!=` | semua jenis; jenis berbeda berarti tidak sama; list dan sejenisnya dibandingkan isinya |
 | `<` `<=` `>` `>=` | dua angka, dua teks (menurut kode Unicode), dua list, atau dua bontuk yang sama |
-| `\|` | bit atau; gabungan dua set |
-| `^` | bit yang berbeda; isi yang hanya ada di salah satu set |
-| `&` | bit dan; irisan dua set |
+| `\|` | bit atau; gabungan dua lugut |
+| `^` | bit yang berbeda; isi yang hanya ada di salah satu lugut |
+| `&` | bit dan; irisan dua lugut |
 | `<<` `>>` | menggeser bit sejauh 0 sampai 63 |
-| `+` `-` | dua angka; `+` juga menyambung dua teks atau dua list; `-` juga selisih dua set |
+| `+` `-` | dua angka; `+` juga menyambung dua teks atau dua list; `-` juga selisih dua lugut |
 | `*` `/` `//` `%` | dua angka; `[0] * 5` mengulang isi list |
 | `-` `!` `~` di depan | angka untuk `-`; benar/salah untuk `!`; bilangan bulat untuk `~` |
 | `**` | pangkat, dihitung dari kanan: `2 ** 3 ** 2` adalah 512 |
@@ -145,11 +145,11 @@ Dari yang paling lemah sampai paling kuat:
 - `tuliskon x` menampilkan `x` lalu pindah baris. `tuliskon a, b` memberi satu spasi di antaranya. Teks di dalam list tampil berkutip.
 - `sapai "..."` menampilkan pertanyaan tanpa pindah baris, lalu menunggu satu baris jawaban. `sapai` tanpa teks langsung menunggu. Hasilnya selalu teks.
 - `anggo` dan `salolot` memerlukan syarat bernilai benar/salah.
-- `ganop x : d` mengulang untuk tiap isi list, huruf teks, kunci map, atau isi set, multiset, dan heap. `ganop k, v : m` mengambil kunci dan nilai map sekaligus, dan memecah isi list berupa list.
+- `ganop x : d` mengulang untuk tiap isi list, huruf teks, kunci map, atau isi lugut, multiset, dan heap. `ganop k, v : m` mengambil kunci dan nilai map sekaligus, dan memecah isi list berupa list.
 - `ganop i : a..b` menghitung dari `a` sampai sebelum `b`; `a..=b` sampai `b`. Rentang yang terbalik tidak diulang sama sekali.
 - `honti` keluar dari perulangan terdalam, dan `torus` langsung ke putaran berikutnya.
 
-Isi yang ditambahkan ke list selama `ganop` berjalan ikut dikunjungi. Untuk map, set, multiset, dan heap, yang dikunjungi adalah isinya saat perulangan dimulai.
+Isi yang ditambahkan ke list selama `ganop` berjalan ikut dikunjungi. Untuk map, lugut, multiset, dan heap, yang dikunjungi adalah isinya saat perulangan dimulai.
 
 ## Fungsi
 
@@ -211,7 +211,7 @@ tuliskon "Panyabungan"[0..=2], [1, 2, 3][1..]
 Pan [2, 3]
 ```
 
-## Map, set, multiset, dan heap
+## Map, lugut, multiset, dan heap
 
 ```mandailang
 baen umur = {"Lokot": 12, "Butet": 9}
@@ -222,7 +222,7 @@ ganop nama, u : umur
 sidung
 tuliskon adong(umur, "Lokot"), isi(umur, "Lokot", 0)
 
-tuliskon {1, 2, 3} & {2, 3, 4}, set([5, 5, 1])
+tuliskon {1, 2, 3} & {2, 3, 4}, lugut([5, 5, 1])
 
 baen antrean = heap([[5, "dolok"], [2, "aek"]])
 tamba(antrean, [3, "ulu"])
@@ -241,7 +241,7 @@ sala 0
 2 botul multiset([3, 5])
 ```
 
-Membaca kunci yang tidak ada adalah MDL006. Mencari, menambah, dan menghapus di map, set, multiset, dan heap memerlukan waktu sebanding dengan logaritma banyaknya isi.
+Membaca kunci yang tidak ada adalah MDL006. Mencari, menambah, dan menghapus di map, lugut, multiset, dan heap memerlukan waktu sebanding dengan logaritma banyaknya isi.
 
 ## Bilangan besar
 
@@ -275,17 +275,17 @@ botul botul 30
 | `angko(t)` | teks menjadi angka, atau seluruh isi list; MDL008 jika tidak bisa |
 | `big(x)` | teks atau bilangan bulat menjadi bilangan besar, atau seluruh isi list; MDL008 jika tidak bisa |
 | `jenis(x)` | nama jenisnya, misalnya `"angka"` atau `"list"` |
-| `copy(x)` | salinan sampai ke isi terdalam |
+| `tiru(x)` | salinan sampai ke isi terdalam |
 | `tolak(pesan)` | menghentikan program dengan MDL009 dan pesan itu |
 
-### List, map, set, multiset, heap, dan teks
+### List, map, lugut, multiset, heap, dan teks
 
 | Fungsi | Hasil |
 |---|---|
 | `bahat(x)` | banyaknya huruf atau isi; `bahat(x, k)` berapa kali `k` ada di list, teks, atau multiset |
-| `tamba(d, x)` | menambah di akhir list, atau ke set, multiset, dan heap; `tamba(d, i, x)` menyisipkan di indeks `i` |
+| `tamba(d, x)` | menambah di akhir list, atau ke lugut, multiset, dan heap; `tamba(d, i, x)` menyisipkan di indeks `i` |
 | `buat(d)` | mengeluarkan isi terakhir list, atau yang terkecil dari heap; `buat(d, i)` isi di indeks atau kunci `i` |
-| `apus(m, k)` | menghapus dari map atau set, atau satu saja dari multiset; `botul` jika tadinya ada |
+| `apus(m, k)` | menghapus dari map atau lugut, atau satu saja dari multiset; `botul` jika tadinya ada |
 | `adong(x, k)` | apakah kunci, isi, atau bagian teks itu ada |
 | `isi(x, k, lain)` | `x[k]`, atau `lain` jika tidak ada |
 | `jalaki(x, k)` | indeks pertama di list atau teks, atau -1 |
@@ -294,9 +294,9 @@ botul botul 30
 | `pili(d, f)` | list baru berisi yang membuat `f` bernilai `botul` |
 | `etong(d)` | jumlah semua isi |
 | `menek(d)`, `godang(d)` | isi terkecil dan terbesar; juga `menek(a, b, ...)` |
-| `itoru(s, x)`, `iginjang(s, x)` | di set, multiset, dan map: isi terbesar yang tidak lebih dari `x`, dan isi terkecil yang tidak kurang dari `x`, atau `kosong`; di list yang urut: indeksnya |
-| `list(x)`, `map(d)`, `set(x)`, `multiset(x)`, `heap(x)` | koleksi baru dari isi `x`; tanpa argumen berarti kosong; `map` memerlukan list pasangan |
-| `reverse(x)` | teks atau list yang dibalik |
+| `itoru(s, x)`, `iginjang(s, x)` | di lugut, multiset, dan map: isi terbesar yang tidak lebih dari `x`, dan isi terkecil yang tidak kurang dari `x`, atau `kosong`; di list yang urut: indeksnya |
+| `list(x)`, `map(d)`, `lugut(x)`, `multiset(x)`, `heap(x)` | koleksi baru dari isi `x`; tanpa argumen berarti kosong; `map` memerlukan list pasangan |
+| `balik(x)` | teks atau list yang dibalik |
 | `next_permutation(d)` | mengubah list itu ke urutan berikutnya; `sala` jika sudah yang terakhir, dan listnya kembali ke urutan pertama |
 | `permutations(x)` | list berisi semua urutan isi `x`, mulai dari yang terkecil; urutan yang sama hanya sekali |
 
@@ -314,7 +314,7 @@ botul botul 30
 | Fungsi | Hasil |
 |---|---|
 | `abs(x)`, `sqrt(x)`, `exp(x)`, `log(x)` | nilai mutlak, akar, pangkat dari *e*, logaritma natural |
-| `round(x)`, `floor(x)`, `ceil(x)` | dibulatkan ke yang terdekat, ke bawah, ke atas |
+| `hibul(x)`, `floor(x)`, `ceil(x)` | dibulatkan ke yang terdekat, ke bawah, ke atas |
 | `gcd(a, b, ...)`, `lcm(a, b, ...)` | FPB dan KPK bilangan bulat, atau isi satu list; tidak pernah negatif, dan `gcd(0, 0)` adalah 0 |
 | `sin(x)`, `cos(x)`, `atan2(y, x)` | dalam radian |
 | `parbaeni(a, b)` | bilangan bulat acak dari `a` sampai `b`, keduanya ikut |
@@ -324,7 +324,7 @@ botul botul 30
 | Fungsi | Hasil |
 |---|---|
 | `sannari()` | detik sejak 1 Januari 1970 |
-| `date(s)` | map berisi `tahun`, `bulan`, `tanggal`, `hari`, `jam`, `menit`, `detik` menurut UTC |
+| `ari(s)` | map berisi `tahun`, `bulan`, `tanggal`, `hari`, `jam`, `menit`, `detik` menurut UTC |
 | `json(x)`, `parse_json(t)` | nilai menjadi teks JSON, dan sebaliknya |
 | `baca(nama)`, `simpan(nama, x)` | membaca dan menulis file teks; hanya di `mdl` |
 | `args()` | list kata setelah nama program di perintah `mdl` |
@@ -387,7 +387,7 @@ MDL001 ditemukan sebelum program berjalan. Error lain muncul saat barisnya dijal
 | panggilan fungsi bertingkat | 100.000 | MDL007 |
 | panjang teks | 10.000.000 byte | MDL007 |
 | panjang `big` | sekitar 100.000 angka | MDL007 |
-| isi list, map, set, multiset, atau heap | 10.000.000 nilai | MDL007 |
+| isi list, map, lugut, multiset, atau heap | 10.000.000 nilai | MDL007 |
 | list yang disalin, dibandingkan, atau dijadikan JSON | 200 tingkat | MDL007 |
 | waktu jalan di web, di luar waktu menunggu jawaban | 5 detik | MDL007 |
 | kurung atau blok bertingkat | 100 tingkat | MDL001 |
@@ -414,7 +414,7 @@ Di mode interaktif, ekspresi tanpa perintah langsung ditampilkan nilainya. Blok 
 
 `mdl cpp soal.mdlg > soal.cpp` menghasilkan satu file untuk GCC atau Clang dengan C++17. Hasil, urutan hitung, dan pesan errornya sama dengan aslinya. Ukurannya di bawah 64 KB untuk program soal biasa, sesuai batas Codeforces.
 
-`baca`, `simpan`, `date`, `json`, `parse_json`, dan `args` tidak tersedia di sana; ekspornya berhenti dengan MDL010. `upper` dan `lower` hanya mengenal huruf Latin dasar dan Eropa Barat.
+`baca`, `simpan`, `ari`, `json`, `parse_json`, dan `args` tidak tersedia di sana; ekspornya berhenti dengan MDL010. `upper` dan `lower` hanya mengenal huruf Latin dasar dan Eropa Barat.
 
 Periksa aturan lombanya dulu: ada lomba yang membatasi kode buatan alat.
 
