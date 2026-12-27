@@ -1,0 +1,9 @@
+Titik(x: 5, y: 3) 5 bontuk Hampa()
+8 8
+Titik(x: 15, y: 3)
+botul sala botul sala
+Garis(awal: Titik(x: 1, y: 0), akhir: Titik(x: 15, y: "atas")) atas
+[Titik(x: 1, y: 2), Titik(x: 1, y: 5), Titik(x: 2, y: 1)]
+{Titik(x: 0, y: 9): "b", Titik(x: 1, y: 1): "a"}
+botul [Titik(x: 1, y: 1), Titik(x: 2, y: 2)]
+aek-godang
