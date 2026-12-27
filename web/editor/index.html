@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <!-- head -->
+  </head>
+  <body class="app">
+    <!-- header -->
+    <main id="content" class="editor-page">
+      <h1 class="visually-hidden">Editor MandaiLang</h1>
+      <div id="playground" class="playground-host"><!-- loading --></div>
+    </main>
+
+    <div id="example-menu" class="example-menu" popover></div>
+
+    <dialog id="card-dialog" class="card-dialog" aria-labelledby="card-title">
+      <h2 id="card-title">Bagikan sebagai gambar</h2>
+      <p id="card-hint" class="caption">Jalankan programnya dulu kalau hasilnya mau ikut di gambar.</p>
+      <fieldset class="segments">
+        <legend class="visually-hidden">Bentuk gambar</legend>
+        <label class="segment"><input type="radio" name="card-shape" value="upright" checked /> Story dan status</label>
+        <label class="segment"><input type="radio" name="card-shape" value="wide" /> Mendatar</label>
+      </fieldset>
+      <canvas id="card-canvas" role="img" aria-label="Preview gambar berisi program, arti katanya, dan hasilnya"></canvas>
+      <div class="dialog-actions">
+        <button id="card-download" type="button" class="button light">Download</button>
+        <button id="card-share" type="button" class="button" hidden>Bagikan</button>
+        <button id="card-close" type="button" class="button">Tutup</button>
+      </div>
+    </dialog>
+    <!-- footer -->
+    <script type="module" src="/src/pages/editor.ts"></script>
+  </body>
+</html>

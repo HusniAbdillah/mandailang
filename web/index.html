@@ -1,136 +1,54 @@
 <!doctype html>
 <html lang="id">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"
-    />
-    <title>MandaiLang: belajar ngoding dengan bahasa Mandailing</title>
-    <meta
-      name="description"
-      content="Tulis dan jalankan program dengan kata kunci bahasa Mandailing, langsung di peramban, tanpa instalasi dan tanpa akun."
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="MandaiLang" />
-    <meta property="og:description" content="Belajar ngoding dengan bahasa Mandailing, langsung di peramban." />
-    <meta property="og:url" content="https://mandailang.pages.dev/" />
-    <meta property="og:image" content="https://mandailang.pages.dev/social.png" />
-    <meta property="og:locale" content="id_ID" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#17110f" />
-    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <!-- head -->
   </head>
   <body>
-    <header class="hero">
-      <div class="top-bar">
-        <img class="logo" src="./logo.svg" alt="MandaiLang" width="224" height="58" />
-        <nav aria-label="Halaman">
-          <a href="#workspace">Tulis program</a>
-          <a href="#bolang">Arti motif</a>
-        </nav>
-      </div>
-      <div class="hero-text">
-        <h1>Ngoding dalam bahasa Mandailing</h1>
-        <p>
-          Tulis program pertamamu dengan kata seperti <code>baen</code>, <code>tuliskon</code>, dan <code>sidung</code>.
-          Langsung jalan di peramban, tanpa instalasi dan tanpa akun.
-        </p>
-        <a class="button primary" href="#workspace">Mulai menulis</a>
-      </div>
-      <div id="gable" class="hero-gable"></div>
-    </header>
-    <div class="frieze" data-frieze></div>
-
-    <main>
-      <section id="workspace" class="workspace" aria-label="Playground">
-        <div class="toolbar">
-          <button id="toggle-gloss" type="button" class="tool" aria-pressed="true">Arti kata</button>
-          <button id="toggle-script" type="button" class="tool" aria-pressed="false">Aksara</button>
-          <button id="format" type="button" class="tool">Rapikan</button>
-          <span class="shortcut"><kbd>Ctrl</kbd> <kbd>Enter</kbd></span>
-          <button id="run" type="button" class="run" disabled>
-            Jalankan <span class="companion" lang="btm">dalankon</span>
-          </button>
-          <button id="stop" type="button" class="run stop" hidden>
-            Hentikan <span class="companion" lang="btm">so</span>
-          </button>
+    <!-- header -->
+    <main id="content">
+      <section class="hero">
+        <canvas id="roof" class="hero-roof" aria-hidden="true"></canvas>
+        <div class="hero-text">
+          <h1>
+            <span class="hero-line"><span>Ngoding dalam</span></span>
+            <span class="hero-line"><span>bahasa Mandailing</span></span>
+          </h1>
+          <p>Tulis program dengan kata sehari-hari orang Mandailing. Arti tiap kata tampil tepat di bawahnya.</p>
+          <div class="hero-actions">
+            <a class="button light" href="./learn/">Belajar dari nol</a>
+            <a class="button" href="./examples/">Lihat contoh</a>
+          </div>
         </div>
-        <div id="code" class="code"></div>
-        <pre id="script" class="script" lang="btm-Batk" hidden></pre>
-        <div class="results">
-          <div class="results-bar">
-            <h2>Hasil</h2>
-            <button id="share" type="button" class="tool">Salin tautan</button>
-            <button id="card" type="button" class="tool">Jadikan gambar</button>
-          </div>
-          <div id="output" class="output" role="log" aria-label="Hasil program" tabindex="0">
-            <p class="output-note">Tekan Jalankan untuk melihat hasilnya di sini.</p>
-          </div>
+        <div class="hero-house">
+          <div id="demo" class="playground-host"><!-- loading --></div>
         </div>
       </section>
 
-      <section class="guide" aria-label="Panduan">
-        <div id="tabs" class="tabs" role="tablist" aria-label="Panduan">
-          <button id="tab-tutorial" type="button" role="tab" aria-selected="true" aria-controls="panel-tutorial">
-            Belajar
-          </button>
-          <button id="tab-gallery" type="button" role="tab" aria-selected="false" aria-controls="panel-gallery" tabindex="-1">
-            Contoh
-          </button>
-          <button id="tab-glossary" type="button" role="tab" aria-selected="false" aria-controls="panel-glossary" tabindex="-1">
-            Kamus
-          </button>
-          <button id="tab-stories" type="button" role="tab" aria-selected="false" aria-controls="panel-stories" tabindex="-1">
-            Cerita
-          </button>
+      <section class="section" aria-labelledby="steps-title">
+        <div class="section-heading">
+          <h2 id="steps-title">Dari nol, sembilan langkah</h2>
+          <p>Sebanyak anak tangga Bagas Godang, yang berjumlah tujuh atau sembilan. Tiap langkah mengenalkan satu kata.</p>
         </div>
-        <div id="panel-tutorial" class="panel" role="tabpanel" aria-labelledby="tab-tutorial"></div>
-        <div id="panel-gallery" class="panel" role="tabpanel" aria-labelledby="tab-gallery" hidden></div>
-        <div id="panel-glossary" class="panel" role="tabpanel" aria-labelledby="tab-glossary" hidden></div>
-        <div id="panel-stories" class="panel" role="tabpanel" aria-labelledby="tab-stories" hidden></div>
+        <ol id="stairs" class="stairs"></ol>
+      </section>
+
+      <section class="section" aria-labelledby="featured-title">
+        <div class="section-heading">
+          <h2 id="featured-title">Program dari huta sendiri</h2>
+          <p>Sawah, pasar, gendang, dan rumah adat jadi bahan latihan. <a href="./examples/">Lihat semua contoh</a></p>
+        </div>
+        <div id="featured"></div>
+      </section>
+
+      <section class="section" aria-labelledby="words-title">
+        <div class="section-heading">
+          <h2 id="words-title">Tiap kata ada asalnya</h2>
+          <p>Diambil dari kamus dan penutur Mandailing, lengkap dengan aksaranya. <a href="./dictionary/">Buka kamus</a></p>
+        </div>
+        <ul id="words" class="words"></ul>
       </section>
     </main>
-
-    <section id="bolang" class="bolang" aria-labelledby="bolang-title">
-      <div class="bolang-intro">
-        <h2 id="bolang-title">Arti motif di halaman ini</h2>
-        <p>
-          Orang Mandailing menyebut motif ini bolang. Bolang umumnya dianyam dari bambu dan dipasang di tutup ari, bagian depan
-          atap Bagas Godang dan Sopo Godang. Warnanya tiga.
-        </p>
-        <ul id="dyes" class="dyes"></ul>
-        <p id="bolang-sources" class="caption"></p>
-      </div>
-      <ul id="motifs" class="motifs"></ul>
-    </section>
-
-    <footer class="site-footer">
-      <div class="frieze" data-frieze></div>
-      <p>Programmu berjalan di perangkatmu sendiri dan tidak dikirim ke mana pun.</p>
-      <p>
-        MandaiLang <span id="version"></span>, berlisensi MIT.
-        <a href="https://github.com/mandailang/mandailang" target="_blank" rel="noopener">Kode sumber</a>
-        <a href="https://github.com/mandailang/mandailang/issues" target="_blank" rel="noopener">Laporkan kata yang keliru</a>
-      </p>
-    </footer>
-
-    <div id="toast" class="toast-region" role="status"></div>
-
-    <dialog id="card-dialog" class="card-dialog" aria-labelledby="card-title">
-      <h2 id="card-title">Program sebagai gambar</h2>
-      <p id="card-hint">Jalankan programnya dulu kalau hasilnya mau ikut di gambar.</p>
-      <canvas id="card-canvas" role="img" aria-label="Pratinjau gambar berisi program, hasil, dan arti kata"></canvas>
-      <div class="dialog-actions">
-        <button id="card-download" type="button" class="button primary">Unduh PNG</button>
-        <button id="card-share" type="button" class="button" hidden>Bagikan</button>
-        <button id="card-close" type="button" class="button">Tutup</button>
-      </div>
-    </dialog>
-
-    <noscript>MandaiLang memerlukan JavaScript untuk menjalankan program.</noscript>
-    <script type="module" src="./src/main.ts"></script>
+    <!-- footer -->
+    <script type="module" src="/src/pages/home.ts"></script>
   </body>
 </html>

@@ -1,0 +1,167 @@
+// Vite plugin that puts the shared head, header, and footer around each page,
+// so an HTML file holds only what is particular to it.
+
+import type { Plugin } from "vite";
+
+import { type IconName, iconMarkup } from "./icons.ts";
+import { type Page, PAGES } from "./pages.ts";
+
+const SITE = "https://mandailang.pages.dev/";
+const REPOSITORY = "https://github.com/mandailang/mandailang";
+const REPORT = `${REPOSITORY}/issues/new`;
+
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'none'",
+  "script-src 'self' 'wasm-unsafe-eval' 'inline-speculation-rules'",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
+  "img-src 'self' data: blob:",
+  "connect-src 'self'",
+  "worker-src 'self'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join("; ");
+
+/** Asks for the text fonts early, so that text does not change shape on arrival. */
+export function preloadFonts(): Plugin {
+  return {
+    name: "mandailang-preload-fonts",
+    transformIndexHtml: {
+      order: "post",
+      handler(_, { bundle, path }) {
+        const root = path === "/index.html" ? "./" : "../";
+        return Object.keys(bundle ?? {})
+          .filter((file) => /(host-grotesk|geist-mono)-latin-wght-normal.*\.woff2$/.test(file))
+          .map((file) => ({
+            tag: "link",
+            attrs: { rel: "preload", as: "font", type: "font/woff2", crossorigin: true, href: root + file },
+            injectTo: "head" as const,
+          }));
+      },
+    },
+  };
+}
+
+export function layout(version: string): Plugin {
+  return {
+    name: "mandailang-layout",
+    transformIndexHtml: {
+      order: "pre",
+      handler(html, { path }) {
+        const page = PAGES.find((candidate) => `/${candidate.path}index.html` === path);
+        if (!page) throw new Error(`${path} is missing from src/site/pages.ts`);
+        const root = page.path ? "../" : "./";
+        return html
+          .replaceAll("<!-- loading -->", LOADING)
+          .replace("<!-- head -->", head(page))
+          .replace("<!-- header -->", header(page, root))
+          .replace("<!-- footer -->", page.app ? closing() : footer(root, version) + closing())
+          .replace(/\{icon (\w+)\}/g, (_, name: string) => iconMarkup(name as IconName));
+      },
+    },
+  };
+}
+
+// Whether a page takes part in a transition is decided at its first frame, which
+// can come before the style sheet has been read. That is why this one is inline.
+const TRANSITIONS = "@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }";
+
+const LOADING = `<div class="loading" role="status" aria-label="Memuat editor">${[
+  [38, 0],
+  [30, 0],
+  [54, 2],
+  [26, 2],
+  [16, 0],
+]
+  .map(([width, indent]) => `<span style="--w: ${width}%; --x: ${indent}rem"></span>`)
+  .join("")}</div>`;
+
+// Pages on the way to a click are prepared while the pointer rests on the link,
+// so moving between them feels like switching tabs.
+const PRERENDER = JSON.stringify({
+  prerender: [{ where: { href_matches: "/*" }, eagerness: "moderate" }],
+});
+
+// Vite rewrites addresses that start with "/" so that they fit the page's folder.
+function head({ path, title, description }: Page): string {
+  return `
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}" />
+    <title>${title}</title>
+    <meta name="description" content="${description}" />
+    <link rel="canonical" href="${SITE}${path}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MandaiLang" />
+    <meta property="og:title" content="${title}" />
+    <meta property="og:description" content="${description}" />
+    <meta property="og:url" content="${SITE}${path}" />
+    <meta property="og:image" content="${SITE}social.png" />
+    <meta property="og:locale" content="id_ID" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0e0a09" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <style>${TRANSITIONS}</style>
+    <link rel="stylesheet" href="/src/styles/main.css" />
+    <script type="speculationrules">${PRERENDER}</script>`;
+}
+
+function menuLinks(root: string, current?: Page): string {
+  return PAGES.filter(({ menu }) => menu)
+    .map((page) => {
+      const state = page === current ? ' aria-current="page"' : "";
+      const main = page.main ? ' class="in-drawer"' : "";
+      return `<a href="${root}${page.path}"${main}${state}>${page.menu}</a>`;
+    })
+    .join("\n          ");
+}
+
+function iconLink(address: string, name: IconName, label: string): string {
+  return `<a class="icon-button" href="${address}" target="_blank" rel="noopener" aria-label="${label}" title="${label}">${iconMarkup(name)}</a>`;
+}
+
+function header(page: Page, root: string): string {
+  const main = PAGES.find((candidate) => candidate.main);
+  const action =
+    main && main !== page ? `<a class="button light header-action" href="${root}${main.path}">Buka editor</a>` : "";
+  return `
+    <a class="skip-link" href="#content">Langsung ke isi</a>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="site-logo" href="${root}"><img src="/logo.svg" alt="MandaiLang, ke beranda" width="140" height="32" /></a>
+        <nav id="site-menu" class="site-menu drawer" aria-label="Menu utama" popover>
+          ${menuLinks(root, page)}
+        </nav>
+        <div class="site-actions">
+          ${iconLink(REPOSITORY, "github", "MandaiLang di GitHub")}
+          ${action}
+          <button type="button" class="icon-button menu-button" popovertarget="site-menu" aria-label="Menu">{icon menu}</button>
+        </div>
+      </div>
+    </header>`;
+}
+
+function footer(root: string, version: string): string {
+  return `
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <p>Programmu berjalan di perangkatmu sendiri dan tidak dikirim ke mana pun.</p>
+        <nav aria-label="Menu bawah">
+          ${menuLinks(root)}
+        </nav>
+        <div class="site-footer-end">
+          ${iconLink(REPOSITORY, "github", "MandaiLang di GitHub")}
+          ${iconLink(REPORT, "report", "Laporkan masalah atau kata yang keliru")}
+          <span>Versi ${version}, lisensi MIT</span>
+        </div>
+      </div>
+      <div class="site-footer-name" aria-hidden="true">MandaiLang</div>
+    </footer>`;
+}
+
+function closing(): string {
+  return `
+    <div id="toast" class="toast-region" role="status"></div>
+    <noscript>MandaiLang memerlukan JavaScript untuk menjalankan program.</noscript>`;
+}
