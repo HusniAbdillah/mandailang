@@ -1,8 +1,8 @@
 # Kosakata MandaiLang
 
-Hasil riset Tahap 0, 26 Desember 2026. Dokumen ini adalah dasar semua kata kunci, fungsi bawaan, pesan error, dan label antarmuka.
+Hasil riset Tahap 0, 26 Desember 2026, dikoreksi lewat tinjauan pertama pada 27 Desember 2026. Dokumen ini adalah dasar semua kata kunci, fungsi bawaan, pesan error, dan label antarmuka.
 
-> **Status: belum ditinjau penutur asli.** PRD mensyaratkan minimal 3 penutur dan 1 tokoh adat sebelum rilis publik. "Keyakinan tinggi" di bawah berarti *terbukti di sumber tertulis*, bukan *disetujui penutur*.
+> **Status: satu tinjauan selesai.** Pemilik proyek menjawab kedua formulir peninjau pada 27 Desember 2026, dan jawabannya sudah diterapkan. PRD mensyaratkan minimal 3 penutur dan 1 tokoh adat sebelum rilis publik, jadi tinjauan dari orang lain masih diperlukan. "Keyakinan tinggi" di bawah berarti *terbukti di sumber tertulis*; kode **TPP** berarti *dipilih dalam tinjauan pemilik proyek*.
 
 ## Sumber
 
@@ -13,6 +13,7 @@ Hasil riset Tahap 0, 26 Desember 2026. Dokumen ini adalah dasar semua kata kunci
 | **WIKI** | [Wikipedia bahasa Mandailing](https://btm.wikipedia.org), dump Desember 2026, sekitar 1.200 artikel | Dipakai sebagai korpus: angka di tabel adalah jumlah kemunculan kata. Ditulis sukarelawan, sebagian artikel terpengaruh bahasa Indonesia. |
 | **USU** | Nasution, Sembiring, Lubis (2018), *Norms and Cultural Value of Poda Na Lima in the Life of Mandailing People*, Universitas Sumatera Utara. [PDF](https://www.scitepress.org/PublishedPapers/2018/100692/100692.pdf) | Poda Na Lima. |
 | **UNI** | Everson & Kozok (2008), *Proposal for encoding the Batak script*, [N3320R](https://www.unicode.org/wg2/docs/n3320.pdf), dan [bagan kode U+1BC0](https://www.unicode.org/charts/PDF/U1BC0.pdf) | Aksara, termasuk daftar huruf Mandailing (bagian 7.5). |
+| **TPP** | Tinjauan pemilik proyek, 27 Desember 2026 | Jawaban atas formulir penutur dan formulir budaya. |
 
 Skala keyakinan: **tinggi** = tercatat di kamus dengan arti yang sama; **sedang** = arti dasar tercatat, tetapi pemakaiannya digeser atau hanya ada di korpus; **[belum diverifikasi]** = tidak ditemukan sumbernya.
 
@@ -21,15 +22,15 @@ Skala keyakinan: **tinggi** = tercatat di kamus dengan arti yang sama; **sedang*
 | Konsep | Usulan PRD | Terpilih | Arti | Sumber | Keyakinan |
 |---|---|---|---|---|---|
 | membuat variabel | baen | `baen` | buat | BRIN 57 (`Mdl baen`); KAM 15 "baen jolo alas ni huda i"; WIKI 221 | tinggi |
-| menampilkan | suratkon | `suratkon` | tuliskan | KAM 215 *surat* "tulisan", *manyuratkon* "menuliskan" | tinggi |
+| menampilkan | suratkon | **`tuliskon`** | tuliskan | TPP; WIKI *tuliskon* 2, *manuliskon* 12 ("manuliskon ilmu pangubatan") | tinggi |
 | meminta input | sapai | `sapai` | tanyakan | KAM 234 "sapai tu bagian panorangan" = tanyakan ke bagian penerangan; KAM 197 *sapa* `Mdl` "tanya" | tinggi |
 | jika | anggo | `anggo` | kalau | KAM 30 *anggo* "kalau"; BRIN 130 (`Mdl pala, anggo`); WIKI 64 | tinggi |
 | jika tidak | anggo inda | `anggo inda` | kalau tidak | KAM *inda* "tidak"; BRIN 279 (`Mdl inda`); frasa utuh muncul di WIKI 2 kali | tinggi |
 | selama | salolot | `salolot` | selama | KAM 152 *salolot* "selama; segenap waktu; semasa" | tinggi |
 | fungsi | karejo | `karejo` | kerja | KAM *karejo* "kerja"; BRIN 140; WIKI 200 | sedang: "kerja" dipakai sebagai "fungsi" |
 | kembalikan nilai | mulak | `mulak` | kembali | KAM *mulak* "1 pulang; 2 kembali"; BRIN 138, 220 | tinggi |
-| benar | tutu | `tutu` | benar | KAM 237 *tutu* "(sangat) betul; (sangat) benar" | tinggi |
-| salah | gabus | `gabus` | bohong | KAM 101 *gabus* "bohong; omong kosong"; BRIN 55 (`Mdl gabus`) | sedang: artinya "bohong", dipakai sebagai lawan *tutu* |
+| benar | tutu | **`botul`** | betul | TPP; KAM 72 *botul* "betul"; BRIN 46 (`Mdl botul`); WIKI 30, sedangkan *tutu* 8 | tinggi |
+| salah | gabus | **`sala`** | salah | TPP; KAM 34 "sala pangantusan"; WIKI 188, sedangkan *gabus* ("bohong") 1 | tinggi |
 | dan | dohot | `dohot` | dan, dengan | BRIN 77 (`Mdl dohot`); KAM *dohot*; WIKI 3.153 | tinggi |
 | atau | manang | **`sanga`** | atau | lihat di bawah | tinggi |
 | akhir blok | sidung | `sidung` | selesai | KAM 203 *sidung* "selesai"; WIKI 155 | tinggi |
@@ -49,22 +50,22 @@ Yang perlu ditanyakan ke penutur: BRIN 36 menulis `Mdl pala` untuk "atau", tetap
 
 | Konsep | Nama awal PRD | Terpilih | Arti | Sumber | Keyakinan |
 |---|---|---|---|---|---|
-| ubah ke teks | teks | **`surat`** | tulisan | KAM 215 *surat* "tulisan" | tinggi |
-| ubah ke angka | angka | `angka` | angka | KAM 31 *angka* "angka (bilangan)"; WIKI 100 | tinggi |
-| bilangan acak | acak | `acak` | acak | tidak ditemukan di KAM, BRIN, atau WIKI | **[belum diverifikasi]** |
-| panjang | panjang | **`ginjang`** | panjang | KAM 107 *ginjang* "panjang"; BRIN 202 (`Mdl ginjang`) | tinggi |
+| ubah ke teks | teks | **`tulisan`** | tulisan | TPP; KAM 233 "inda torang be huida tulisan ni buku on"; WIKI 85 | tinggi |
+| ubah ke angka | angka | **`angko`** | angka | TPP; WIKI 17 ("angko on sian The World Factbook"). KAM 32 mencatat *angko* "tanda (pada pohon)" dan KAM 31 *angka* "bilangan" | sedang: kamus dan pemakaian berbeda |
+| bilangan acak | acak | **`parbaeni`** | acak | TPP; tidak ditemukan di KAM, BRIN, atau WIKI | sedang: hanya satu peninjau |
+| banyaknya isi | panjang | **`bahat`** | banyak | TPP; KAM 46 *bahat* "banyak"; BRIN 47 "sajia bahat" = berapa banyak; WIKI 348 | tinggi |
 | tambah ke daftar | tambah | **`tamba`** | tambah | KAM 221 *tamba* "tambah" | tinggi |
 
-*ginjang* juga berarti "atas, tinggi" (KAM 107); konteks fungsi membuat artinya jelas. Nama lama dari PRD (`manang`, `teks`, `panjang`, `tambah`) tetap dikenali pesan error, yang lalu menyarankan kata baru.
+Semua nama lama (`manang`, `suratkon`, `tutu`, `gabus`, `teks`, `surat`, `angka`, `acak`, `panjang`, `ginjang`, `tambah`) tetap dikenali pesan error, yang lalu menyarankan kata barunya. Tautan program yang dibagikan sebelum kosakata berubah jadi mudah diperbaiki.
 
 ## Pesan error
 
-Setiap kalimat disusun dari kata yang tercatat di sumber, tetapi **susunan kalimatnya buatan pelaksana dan berstatus [belum diverifikasi]**.
+Setiap kalimat disusun dari kata yang tercatat di sumber. Susunannya buatan pelaksana dan sudah diterima dalam TPP, dengan dua koreksi: *tulisan* menggantikan *surat* dan *angko* menggantikan *angka*.
 
 | Kode | Kalimat Mandailing | Arti | Dasar kata |
 |---|---|---|---|
 | (awalan) | Sala | salah | KAM 34 "na sala pangantusan do ho"; BRIN 238 *salah* |
-| MDL001 | inda mangarti au surat on | aku tidak mengerti tulisan ini | KAM 39 "inda mangarti au palajaran matematika on" |
+| MDL001 | inda mangarti au tulisan on | aku tidak mengerti tulisan ini | KAM 39 "inda mangarti au palajaran matematika on"; TPP |
 | MDL001 | inda adong `sidung` | tidak ada `sidung` | BRIN 30 *adong*; WIKI "inda adong" 68 |
 | MDL002 | inda adong goar "x" | tidak ada nama "x" | BRIN 190 (`Mdl gorar, goar`); KAM 92 "ise de goarmu" |
 | MDL003 | inda sarupo jenis na | jenisnya tidak sama | BRIN 238 (`Mdl sarupo`); *jenis* WIKI 80 (serapan) |
@@ -72,7 +73,7 @@ Setiap kalimat disusun dari kata yang tercatat di sumber, tetapi **susunan kalim
 | MDL005 | inda sarupo etongan ni isi na | hitungan isinya tidak sama | KAM 100 *etongan* "hitungan"; KAM 129 *isi* |
 | MDL006 | inda adong isi i indeks 5 | tidak ada isi di indeks 5 | *indeks* WIKI 32 (serapan) |
 | MDL007 | madung malewati batas | sudah melewati batas | KAM *madung* "sudah"; BRIN 122 *malewati*, 43 *batas* |
-| MDL008 | inda bisa manjadi angka | tidak bisa menjadi angka | BRIN 54; *manjadi* WIKI 1.398 |
+| MDL008 | inda bisa manjadi angko | tidak bisa menjadi angka | BRIN 54; *manjadi* WIKI 1.398; TPP |
 | MDL008 | inda adong isi na | tidak ada isinya (masukan habis) | BRIN 30 *adong*; KAM 129 *isi* |
 
 ## Antarmuka web
@@ -81,8 +82,8 @@ Label utama memakai bahasa Indonesia agar pemula tidak tersesat; padanan Mandail
 
 | Indonesia | Mandailing | Sumber | Keyakinan |
 |---|---|---|---|
-| Jalankan | Dalankon | KAM 87 "mandalankon masin i" = menjalankan mesin; WIKI 1 | sedang |
-| Henti | Honti | BRIN 111 (`Mdl honti`) | tinggi |
+| Jalankan | Dalankon | KAM 87 "mandalankon masin i" = menjalankan mesin; WIKI 1; TPP | tinggi |
+| Hentikan | So | TPP. BRIN 111 mencatat *honti* "berhenti"; KAM 207 mencatat *so* "tidak; tiada" | sedang: kamus dan peninjau berbeda |
 | Rapikan | Pature | KAM 237 *paturehon* "memperbaiki"; WIKI 74 | sedang |
 | Hasil | Hasil | WIKI 92 (serapan) | sedang |
 | Contoh | Contoh | WIKI 55 (serapan) | sedang |
@@ -111,7 +112,8 @@ Label utama memakai bahasa Indonesia agar pemula tidak tersesat; padanan Mandail
 | arga, hepeng | harga, uang | KAM 37, 117 |
 | poken | pasar | KAM "poken on", "parbalanjoan na di poken"; BRIN 203 |
 | lasiak | cabai | BRIN 61 (`Mdl lasiak`) |
-| bahat | banyak | BRIN 27; KAM 22 "bahat doma aeran ni ..." |
+| bahat | banyak | KAM 46; BRIN 41 |
+| dongan, ari | teman, hari | KAM 95, 37 |
 
 PRD menulis "Ise goarmu? "; bentuk itu dipertahankan. KAM menyisipkan partikel penegas *de* ("ise de goarmu").
 
@@ -119,18 +121,28 @@ PRD menulis "Ise goarmu? "; bentuk itu dipertahankan. KAM menyisipkan partikel p
 
 | Fakta | Sumber | Status |
 |---|---|---|
-| Poda Na Lima: *paias rohamu, pamatangmu, parabitonmu, bagasmu, pakaranganmu* (bersihkan hati, badan, pakaian, rumah, halamanmu) | USU, hlm. 1–2; *paias* "bersihkan" KAM 124 | bersumber, menunggu tokoh adat |
-| Gordang Sambilan adalah ansambel sembilan gendang; *gordang* `Mdl` "gendang" | KAM 110; [Wikipedia Inggris](https://en.wikipedia.org/wiki/Gordang_sambilan) | bersumber, menunggu tokoh adat |
-| Nama tiap gendang berbeda antardaerah (*eneng-eneng … jangat*) | [Aural Archipelago](https://www.auralarchipelago.com/auralarchipelago/gordangsambilan) dan Wikipedia Inggris tidak sepakat | **tidak dipakai** di produk sampai ditinjau |
-| Bagas Godang: rumah raja; Sopo Godang: balai musyawarah adat | [Wikipedia: Bagas Godang](https://id.wikipedia.org/wiki/Bagas_Godang); [detik](https://www.detik.com/sumut/budaya/d-7115931/gordang-sambilan-alat-musik-khas-mandailing-pemanggil-roh-nenek-moyang) | bersumber, menunggu tokoh adat |
-| Bagas Godang bertangga "pitu sanga sambilan" (tujuh atau sembilan) anak tangga | [WIKI: Bagas Godang](https://btm.wikipedia.org/wiki/Bagas_Godang) | satu sumber, menunggu tokoh adat |
-| Dalian Na Tolu: *kahanggi, anak boru, mora* | [WIKI: Dalian Na Tolu](https://btm.wikipedia.org/wiki/Dalian_Na_Tolu); USU menulis *Nalihan/Nalian na Tolu* | **ditahan**: PRD mensyaratkan tinjauan tokoh adat lebih dulu |
+| Poda Na Lima: *paias rohamu, pamatangmu, parabitonmu, bagasmu, pakaranganmu* (bersihkan hati, badan, pakaian, rumah, halamanmu) | USU, hlm. 1–2; *paias* "bersihkan" KAM 124 | bersumber, tepat menurut TPP |
+| Gordang Sambilan adalah ansambel sembilan gendang; *gordang* `Mdl` "gendang" | KAM 110; [Wikipedia Inggris](https://en.wikipedia.org/wiki/Gordang_sambilan) | bersumber, tepat menurut TPP |
+| Nama tiap gendang berbeda antardaerah (*eneng-eneng … jangat*) | [Aural Archipelago](https://www.auralarchipelago.com/auralarchipelago/gordangsambilan) dan Wikipedia Inggris tidak sepakat | **tidak dipakai**; dikesampingkan dalam TPP |
+| Bagas Godang: rumah raja; Sopo Godang: balai musyawarah adat | [Wikipedia: Bagas Godang](https://id.wikipedia.org/wiki/Bagas_Godang); [detik](https://www.detik.com/sumut/budaya/d-7115931/gordang-sambilan-alat-musik-khas-mandailing-pemanggil-roh-nenek-moyang) | bersumber, tepat menurut TPP |
+| Bagas Godang *martangga* "pitu sanga sambilan" (tujuh atau sembilan) anak tangga | [WIKI: Bagas Godang](https://btm.wikipedia.org/wiki/Bagas_Godang) | satu sumber, tepat menurut TPP |
+| Dalihan Na Tolu: *kahanggi, anak boru, mora*; harfiahnya tungku berkaki tiga | [WIKI: Dalian Na Tolu](https://btm.wikipedia.org/wiki/Dalian_Na_Tolu) | boleh tampil menurut TPP |
+| Marsialapari: gotong royong bergilir di sawah; jumlah harinya dibalas sama | KAM 15 *marsialap ari*; [Kemdikbud (arsip)](https://web.archive.org/web/20210430130835/https://kebudayaan.kemdikbud.go.id/bpnbaceh/marsialapari-tradisi-gotong-royong-masyarakat-mandailing/); Rahmawati dkk. (2025), *Jurnal Budaya Nusantara* 7(2): 129–135 | bersumber, belum ditinjau |
+| Lubuk Larangan: bagian sungai yang ditutup, biasanya dibuka "sakali sataon", dengan denda menurut kesepakatan | [WIKI: Lubuk Larangan](https://btm.wikipedia.org/wiki/Lubuk_Larangan); [Merdeka](https://www.merdeka.com/sumut/serunya-lubuk-larangan-tradisi-unik-tangkap-ikan-sambut-lebaran.html) mencatat ada yang 1–2 tahun atau lebih | bersumber, belum ditinjau |
+| Toge Panyabungan: takjil berisi lupis, ketan hitam, tapai, dan cendol, tanpa tauge | [WIKI: Toge Panyabungan](https://btm.wikipedia.org/wiki/Toge_Panyabungan), mengutip *Katalog Warisan Budaya Takbenda Indonesia 2018*; [GNFI](https://www.goodnewsfromindonesia.id/2023/04/06/nikmatnya-buka-puasa-dengan-toge-panyabungan-santapan-ala-medan-yang-tak-mengandung-tauge) | bersumber, belum ditinjau |
+| Willem Iskander (Sati Nasution, 1840–1876) mendirikan sekolah guru di Tano Bato pada 1862; pelajarannya memuat bahasa dan aksara Mandailing | [Tirto](https://tirto.id/willem-iskander-guru-modern-tanah-batak-cwlr), mengutip Basyral Hamidy Harahap; [Wikipedia Inggris](https://en.wikipedia.org/wiki/Willem_Iskander) | bersumber, belum ditinjau |
 
-Ejaannya beragam: PRD memakai "Dalihan Na Tolu", WIKI "Dalian Na Tolu", USU "Nalian na Tolu". Ini pertanyaan untuk peninjau.
+Ejaan *Dalihan Na Tolu* mengikuti PRD dan TPP. WIKI menulis "Dalian Na Tolu" dan USU "Nalian na Tolu".
 
 ## Aksara (surat tulak-tulak)
 
 Daftar huruf Mandailing diambil dari UNI bagian 7.5, dicocokkan dengan tiga contoh di [WIKI: Uruf Tulak-tulak](https://btm.wikipedia.org/wiki/Uruf_Tulak-tulak): ᯄᯬᯒᯚ᯲ *horas*, ᯖᯬᯊ᯲ᯑᯪ *tondi*, ᯔᯑᯪᯝᯪᯊ᯲ *madingin*. Rinciannya ada di [SPEC.md](SPEC.md#aksara).
+
+Pemeriksaan ulang 27 Desember 2026:
+
+- **Huruf.** Semua huruf cocok dengan UNI 7.5. *ka* dan *ca* memang *ha* dan *sa* yang diberi *tompi*; WIKI mencatat hal yang sama: "Tompi ima pula get mangubah uruf Ha manjadi uruf Ka, dohot uruf Sa mandaji Ca".
+- **Urutan tanda.** UNI menetapkan vokal disimpan sebelum huruf mati (*tip* = ta, i, pa, pangolat), dan font yang memindahkan letaknya di layar. Keluaran kita mengikuti urutan itu.
+- **Huruf *k* di akhir.** [Wikipedia Inggris](https://en.wikipedia.org/wiki/Batak_script) mencatat tompi bersifat opsional, dan *ha* tanpa tompi dibaca *k* di akhir suku kata. Kita tetap menulis tompi agar bacaannya tidak ganda. Pembaca aksara yang terbiasa dengan naskah lama mungkin lebih suka tanpa tompi; ini masih perlu ditanyakan.
 
 ## Daftar pertanyaan untuk peninjau
 
@@ -139,11 +151,12 @@ Formulir siap kirim, tersedia dalam Word dan PDF:
 - Penutur asli (minimal 3 orang): [Word](review/speaker-review.docx), [PDF](review/speaker-review.pdf)
 - Tokoh adat (minimal 1 orang): [Word](review/culture-review.docx), [PDF](review/culture-review.pdf)
 
-Jawaban yang memuat nama atau nomor telepon peninjau tidak disimpan di repo ini. Cukup catat keputusannya di tabel di atas. Pertanyaan pokoknya:
+Jawaban yang memuat nama atau nomor telepon peninjau tidak disimpan di repo ini. Cukup catat keputusannya di tabel di atas.
 
-1. Apakah `sanga` wajar untuk "atau" di antara dua syarat?
-2. Apakah `gabus` (bohong) terasa pantas sebagai lawan `tutu`, atau ada kata lain untuk "salah" yang netral?
-3. Apakah `karejo` dimengerti sebagai "tugas/fungsi"?
-4. Apa padanan Mandailing untuk "acak"?
-5. Apakah kalimat-kalimat pesan error di atas alami?
-6. Apakah contoh budaya di galeri sudah tepat dan pantas?
+Yang masih perlu ditanyakan ke peninjau berikutnya:
+
+1. Apakah `parbaeni` umum dipakai untuk "acak"? Kata ini belum ditemukan di sumber tertulis.
+2. Apakah `angko` lebih wajar daripada *angka*? Kamus mencatat *angko* dengan arti lain.
+3. Apakah *so* dimengerti sebagai "berhenti" di sebuah tombol, atau lebih jelas *honti*?
+4. Apakah cerita Marsialapari, Lubuk Larangan, Toge Panyabungan, dan Willem Iskander sudah tepat?
+5. Untuk pembaca aksara: apakah *k* di akhir suku kata biasanya ditulis dengan tompi?
