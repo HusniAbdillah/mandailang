@@ -11,6 +11,7 @@ Catatan keputusan yang belum diatur PRD, atau yang menyimpang darinya.
 | `teks`, `angka`, `acak`, `panjang`, `tambah` diganti `tulisan`, `angko`, `parbaeni`, `bahat`, `tamba` | Padanan Mandailing dari kamus dan tinjauan yang sama. |
 | Kata lama tidak dijadikan sinonim | Satu konsep satu kata membuat program mudah dibaca dan diajarkan. Kata lama tetap dikenali, dan pesan error menyebutkan kata barunya. Playground memperbarui sendiri program simpanan dan link lama saat dibuka. |
 | Nama file dokumen berbahasa Inggris | Permintaan pemilik. KOSAKATA.md menjadi `docs/VOCABULARY.md`, KEPUTUSAN.md menjadi `docs/DECISIONS.md`. Isinya tetap berbahasa Indonesia karena pembacanya penutur dan peninjau. |
+| README punya versi Inggris, dokumen lain hanya berbahasa Indonesia | Pembaca utamanya pelajar dan penutur di Indonesia. `README.en.md` dan bagian Inggris di `CONTRIBUTING.md` cukup bagi kontributor dari luar. Menerjemahkan semuanya berarti dua salinan yang mudah berbeda. |
 | Komentar dan identifier kode berbahasa Inggris | Permintaan pemilik. Kata kunci, pesan error, dan contoh program tetap Mandailing dan Indonesia karena itu isi produk. |
 | Mesin virtual dibuat sebelum playground | Playground perlu program yang bisa dijeda untuk Henti, batas waktu, dan `sapai`. Mesin virtual bisa berhenti di tengah jalan; interpreter pohon tidak, kecuali dengan SharedArrayBuffer yang butuh header server khusus. |
 
