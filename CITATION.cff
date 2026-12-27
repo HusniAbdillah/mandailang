@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: MandaiLang
+message: If you use MandaiLang in academic work, please cite it with this information.
+type: software
+abstract: A programming language whose keywords are in Mandailing, a language of North Sumatra, Indonesia.
+authors:
+  - given-names: Husni
+    family-names: Abdillah
+version: 0.1.0
+license: MIT
+url: https://mandailang.pages.dev
+repository-code: https://github.com/mandailang/mandailang
+keywords:
+  - programming language
+  - Mandailing
+  - language preservation
+  - programming education
