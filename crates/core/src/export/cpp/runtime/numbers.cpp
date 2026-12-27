@@ -15,7 +15,15 @@ V finite(double n, int at) {
     return out;
 }
 bool is_number(const V& v) { return v.kind == INT || v.kind == FLOAT; }
+bool is_any_number(const V& v) { return is_number(v) || v.kind == BIG; }
 double real(const V& v) { return v.kind == INT ? double(v.i) : v.d; }
+
+Int whole_of_big(const V& v, int at) {
+    Int n = 0, sign = big_of(v).negative ? -1 : 1;
+    for (size_t i = big_of(v).digits.size(); i--;)
+        if (__builtin_mul_overflow(n, BASE, &n) || __builtin_add_overflow(n, sign * Int(big_of(v).digits[i]), &n)) too_large(at);
+    return n;
+}
 
 template <class T> int compare(const T& a, const T& b) { return a < b ? -1 : b < a; }
 int compare_mixed(Int a, double b) {
@@ -26,6 +34,7 @@ int compare_mixed(Int a, double b) {
     return whole ? whole : compare(std::trunc(b), b);
 }
 int compare_numbers(const V& a, const V& b) {
+    if (a.kind == BIG || b.kind == BIG) return compare_big(a, b);
     if (a.kind == INT) return b.kind == INT ? compare(a.i, b.i) : compare_mixed(a.i, b.d);
     return b.kind == INT ? -compare_mixed(b.i, a.d) : compare(a.d, b.d);
 }

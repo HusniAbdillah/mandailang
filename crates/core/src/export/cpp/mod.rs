@@ -29,7 +29,7 @@ use shake::shake;
 use spelling::{ident, quoted};
 
 /// The parts of the runtime, in an order that C++ accepts.
-const RUNTIME: [&str; 16] = [
+const RUNTIME: [&str; 17] = [
     include_str!("runtime/start.cpp"),
     include_str!("runtime/errors.cpp"),
     include_str!("runtime/values.cpp"),
@@ -43,6 +43,7 @@ const RUNTIME: [&str; 16] = [
     include_str!("runtime/calls.cpp"),
     include_str!("runtime/input_output.cpp"),
     include_str!("runtime/builtins.cpp"),
+    include_str!("runtime/big.cpp"),
     include_str!("runtime/divisors.cpp"),
     include_str!("runtime/permutations.cpp"),
     include_str!("runtime/run.cpp"),

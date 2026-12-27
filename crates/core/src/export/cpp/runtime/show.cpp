@@ -32,6 +32,13 @@ void write(Str& out, const V& v, std::vector<Object*>& parents) {
         case EMPTY: out += "kosong"; return;
         case BOOL: out += v.i ? "botul" : "sala"; return;
         case INT: out += std::to_string(v.i); return;
+        case BIG: {
+            const Digits& digits = big_of(v).digits;
+            if (big_of(v).negative) out += '-';
+            out += std::to_string(digits.empty() ? 0 : digits.back());
+            for (size_t i = digits.size(); i > 1; i--) out += std::to_string(BASE + digits[i - 2]).substr(1);
+            return;
+        }
         case FLOAT: out += decimal(v.d); return;
         case TEXT:
             if (parents.empty()) out += text_of(v).s;

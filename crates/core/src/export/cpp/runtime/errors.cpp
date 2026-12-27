@@ -18,11 +18,15 @@ struct Error {
 [[noreturn]] void limit(int at, Str meaning, Str hint) { fail(at, LIMIT, "madung malewati batas", meaning, hint); }
 [[noreturn]] void too_large(int at) {
     limit(at, "hasil hitungannya terlalu besar",
-          "Bilangan bulat paling besar adalah 9223372036854775807. Untuk sisa bagi, pakai % setelah tiap perkalian.");
+          "Bilangan bulat paling besar adalah 9223372036854775807. Untuk sisa bagi, pakai % setelah tiap perkalian. Untuk yang lebih besar, pakai big(...).");
 }
+[[noreturn]] void long_big(int at) { limit(at, "bilangannya lebih dari 100.000 angka", "Untuk sisa bagi, pakai % setelah tiap perkalian."); }
 [[noreturn]] void long_text(int at) { limit(at, "teksnya terlalu panjang", "Periksa perulangan yang terus menyambung teks."); }
 [[noreturn]] void long_list(int at) { limit(at, "isi listnya terlalu banyak", "Periksa perulangan yang terus menambah isi list."); }
 [[noreturn]] void too_deep(int at) { limit(at, "nilai yang disalin bertingkat terlalu dalam", "Buat isinya satu per satu di dalam ganop."); }
+[[noreturn]] void divide_by_zero(int at) {
+    fail(at, DIVISION, "inda bisa mambagi tu nol", "angka tidak bisa dibagi nol", "Periksa pembaginya dengan anggo sebelum membagi.");
+}
 [[noreturn]] void undefined(const char* name, const char* hint, int at) {
     fail(at, NAME, Str("inda adong goar \"") + name + "\"", Str("nama \"") + name + "\" belum dibuat", hint);
 }

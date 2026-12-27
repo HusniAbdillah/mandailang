@@ -113,7 +113,7 @@ bool arithmetic(Op op, const V& a, const V& b, V& out) {
     bool divides = op == Div || op == FloorDiv || op == Rem;
     auto zero = [](const V& v) { return v.kind == INT && v.i == 0; };
     if ((divides && zero(b)) || (op == Pow && zero(a) && real(b) < 0))
-        fail(at, DIVISION, "inda bisa mambagi tu nol", "angka tidak bisa dibagi nol", "Periksa pembaginya dengan anggo sebelum membagi.");
+        divide_by_zero(at);
     if (op == Pow && real(a) < 0 && b.kind == FLOAT)
         wrong(at, "angka negatif tidak bisa dipangkatkan dengan pecahan " + show(b), "Pastikan angkanya 0 atau lebih sebelum mencari akarnya.");
     too_large(at);
@@ -143,6 +143,7 @@ V repeat(const V& v, Int times, int at) {
 }
 [[gnu::noinline]] V slow(Op op, const V& a, const V& b, int at) {
     V out;
+    if (is_any_number(a) && is_any_number(b) && (a.kind == BIG || b.kind == BIG)) return calculate_big(op, a, b, at);
     if (is_number(a) && is_number(b)) {
         if (arithmetic(op, a, b, out)) return out;
         failure(op, a, b, at);
@@ -205,6 +206,7 @@ inline bool truth(const V& v, int at) {
 }
 V negate(const V& v, int at) {
     if (v.kind == FLOAT) return V(-v.d);
+    if (v.kind == BIG) return calculate_big(Sub, V(0), v, at);
     if (v.kind != INT) wrong(at, Str("tanda - tidak bisa dipakai untuk ") + type_name(v), "Pakai - di depan angka.");
     if (v.i == INT64_MIN) too_large(at);
     return V(-v.i);
@@ -213,7 +215,11 @@ bool invert_truth(const V& v, int at) {
     if (v.kind != BOOL) wrong(at, Str("tanda ! tidak bisa dipakai untuk ") + type_name(v), "Pakai ! di depan botul, sala, atau perbandingan dalam kurung.");
     return !v.i;
 }
+[[noreturn]] void no_bits(const Str& symbol, int at) {
+    wrong(at, "tanda " + symbol + " tidak tersedia untuk big", "Bit hanya ada di angka biasa. Ubah dulu dengan angko(...).");
+}
 V invert(const V& v, int at) {
+    if (v.kind == BIG) no_bits("~", at);
     if (v.kind != INT) wrong(at, Str("tanda ~ hanya untuk bilangan bulat, bukan ") + type_name(v), "Untuk membalik benar/salah, pakai !.");
     return V(~v.i);
 }

@@ -1,7 +1,7 @@
 // ---- Comparing ----
 
 int order(const V& a, const V& b, int depth, bool& mixed) {
-    if (is_number(a) && is_number(b)) return compare_numbers(a, b);
+    if (is_any_number(a) && is_any_number(b)) return compare_numbers(a, b);
     if (a.kind == b.kind) {
         if (a.kind == TEXT) return compare(text_of(a).s.compare(text_of(b).s), 0);
         if (a.kind == BOOL || a.kind == EMPTY) return compare(a.i, b.i);
@@ -24,7 +24,7 @@ int order(const V& a, const V& b, int depth, bool& mixed) {
 bool same_key(const V& a, const V& b) { return !Less()(a, b) && !Less()(b, a); }
 
 bool equal(const V& a, const V& b, int depth, int at) {
-    if (is_number(a) && is_number(b)) return compare_numbers(a, b) == 0;
+    if (is_any_number(a) && is_any_number(b)) return compare_numbers(a, b) == 0;
     if (a.kind != b.kind) return false;
     if (a.kind < TEXT) return a.i == b.i;
     if (a.kind == TEXT) return text_of(a).s == text_of(b).s;

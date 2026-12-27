@@ -41,6 +41,7 @@ V run_text(V* a, int count, int at) {
 }
 V to_number(const V& v, int at) {
     if (is_number(v)) return v;
+    if (v.kind == BIG) return V(whole_of_big(v, at));
     const Str &whole = need_text("angko", v, "angko(\"12\")", at), s = trimmed(whole);
     auto digits = [](const Str& s) { return !s.empty() && s.find_first_not_of("0123456789") == Str::npos; };
     Str body = s[0] == '-' ? s.substr(1) : s;
@@ -277,7 +278,7 @@ V run_above(V* a, int, int at) { return neighbour("iginjang", a, false, at); }
 V run_sum(V* a, int, int at) {
     V total(0);
     for (const V& x : every("etong", a[0], at)) {
-        if (!is_number(x)) wrong_type(at, "etong", "list berisi angka", x, "etong([1, 2, 3])");
+        if (!is_any_number(x)) wrong_type(at, "etong", "list berisi angka", x, "etong([1, 2, 3])");
         update<Add>(total, x, at);
     }
     return total;
@@ -401,6 +402,7 @@ V run_chr(V* a, int, int at) {
 }
 V run_abs(V* a, int, int at) {
     if (a[0].kind == INT) return a[0].i < 0 ? negate(a[0], at) : a[0];
+    if (a[0].kind == BIG) return big_of(a[0]).negative ? negate(a[0], at) : a[0];
     return finite(std::fabs(need_real("abs", a[0], at)), at);
 }
 V run_sqrt(V* a, int, int at) {
@@ -408,9 +410,9 @@ V run_sqrt(V* a, int, int at) {
     if (n < 0) outside("sqrt", a[0], "0 atau lebih", at);
     return finite(std::sqrt(n), at);
 }
-V run_round(V* a, int, int at) { return a[0].kind == INT ? a[0] : finite(std::round(need_real("round", a[0], at)), at); }
-V run_floor(V* a, int, int at) { return a[0].kind == INT ? a[0] : finite(std::floor(need_real("floor", a[0], at)), at); }
-V run_ceil(V* a, int, int at) { return a[0].kind == INT ? a[0] : finite(std::ceil(need_real("ceil", a[0], at)), at); }
+V run_round(V* a, int, int at) { return a[0].kind == INT || a[0].kind == BIG ? a[0] : finite(std::round(need_real("round", a[0], at)), at); }
+V run_floor(V* a, int, int at) { return a[0].kind == INT || a[0].kind == BIG ? a[0] : finite(std::floor(need_real("floor", a[0], at)), at); }
+V run_ceil(V* a, int, int at) { return a[0].kind == INT || a[0].kind == BIG ? a[0] : finite(std::ceil(need_real("ceil", a[0], at)), at); }
 V run_sin(V* a, int, int at) { return finite(std::sin(need_real("sin", a[0], at)), at); }
 V run_cos(V* a, int, int at) { return finite(std::cos(need_real("cos", a[0], at)), at); }
 V run_atan2(V* a, int, int at) {

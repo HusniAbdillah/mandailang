@@ -1,6 +1,6 @@
 // ---- Values ----
 
-enum Kind : int { UNSET, NOTHING, EMPTY, BOOL, INT, FLOAT, TEXT, LIST, MAP, SET, MULTISET, HEAP, RECORD, FUNCTION };
+enum Kind : int { UNSET, NOTHING, EMPTY, BOOL, INT, FLOAT, BIG, TEXT, LIST, MAP, SET, MULTISET, HEAP, RECORD, FUNCTION };
 
 struct Object {
     Int owners = 1;
@@ -21,7 +21,7 @@ struct V {
     V(Kind k, Object* object) : kind(k), o(object) {}
     V(const void*) = delete;
     V(const V& other) : kind(other.kind), i(other.i) {
-        if (kind >= TEXT) ++o->owners;
+        if (kind >= BIG) ++o->owners;
     }
     V(V&& other) noexcept : kind(other.kind), i(other.i) { other.kind = UNSET; }
     V& operator=(V other) noexcept {
@@ -30,7 +30,7 @@ struct V {
         return *this;
     }
     ~V() {
-        if (kind >= TEXT && --o->owners == 0) destroy();
+        if (kind >= BIG && --o->owners == 0) destroy();
     }
     void destroy();
 };
@@ -115,6 +115,13 @@ struct Shape {
     std::vector<V> fields;
 };
 
+// Digits in base 10^9, the lowest first.
+typedef std::vector<uint32_t> Digits;
+const Int BASE = 1000000000;
+struct Big : Object {
+    bool negative;
+    Digits digits;
+};
 struct Text : Object {
     Str s;
     Int length;  // in characters
@@ -149,6 +156,7 @@ struct Function : Object {
     std::vector<V> taken;
 };
 
+inline Big& big_of(const V& v) { return *static_cast<Big*>(v.o); }
 inline Text& text_of(const V& v) { return *static_cast<Text*>(v.o); }
 inline Items& items_of(const V& v) { return static_cast<List*>(v.o)->items; }
 inline std::map<V, V, Less>& map_of(const V& v) { return static_cast<Map*>(v.o)->entries; }
@@ -160,6 +168,7 @@ inline Function& function_of(const V& v) { return *static_cast<Function*>(v.o); 
 
 [[gnu::noinline]] void V::destroy() {
     switch (kind) {
+        case BIG: delete &big_of(*this); break;
         case TEXT: delete &text_of(*this); break;
         case LIST: delete static_cast<List*>(o); break;
         case MAP: delete static_cast<Map*>(o); break;
@@ -224,8 +233,15 @@ V function(const Shape& shape) {
 }
 
 const char* type_name(const V& v) {
-    static const char* const names[] = {"", "tanpa nilai", "kosong", "benar/salah", "angka", "angka", "teks",
+    static const char* const names[] = {"", "tanpa nilai", "kosong", "benar/salah", "angka", "angka", "big", "teks",
                                         "list", "map", "set", "multiset", "heap", "bontuk", "karejo"};
     return names[v.kind];
 }
+
+// What only a `big` needs. The function `big` fills it in, so that programs
+// without one do not carry the arithmetic along.
+typedef int (*CompareBig)(const V&, const V&);
+typedef V (*CalculateBig)(int op, const V&, const V&, int at);
+CompareBig compare_big;
+CalculateBig calculate_big;
 
