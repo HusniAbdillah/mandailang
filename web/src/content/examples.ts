@@ -1,6 +1,8 @@
 // Example programs from examples/ at the repository root.
 
 export interface Example {
+  /** The file name without its extension; also used in links to the editor. */
+  id: string;
   title: string;
   about: string;
   /** Where the words or facts come from. */
@@ -8,23 +10,19 @@ export interface Example {
   code: string;
 }
 
-/** Easiest first. A file that is not listed here goes to the end. */
-const ORDER = [
-  "hello",
-  "gordang-sambilan",
-  "counting",
-  "poda-na-lima",
-  "village-map",
-  "market",
-  "rice-field",
-  "work-exchange",
-  "river-harvest",
-  "family-terms",
-  "dalihan-na-tolu",
-  "vocabulary-quiz",
-  "guess-number",
-  "house-stairs",
-  "sort-prices",
+export interface ExampleGroup {
+  title: string;
+  examples: Example[];
+}
+
+/** Easiest first within a group. A file that is not listed goes to the last one. */
+const GROUPS = [
+  { title: "Langkah pertama", files: ["hello", "counting", "gordang-sambilan", "poda-na-lima"] },
+  {
+    title: "Kehidupan di huta",
+    files: ["market", "rice-field", "work-exchange", "river-harvest", "village-map", "house-stairs", "sort-prices"],
+  },
+  { title: "Keluarga dan permainan", files: ["family-terms", "dalihan-na-tolu", "vocabulary-quiz", "guess-number"] },
 ];
 
 const files = import.meta.glob<string>("../../../examples/*.mdlg", {
@@ -33,19 +31,24 @@ const files = import.meta.glob<string>("../../../examples/*.mdlg", {
   eager: true,
 });
 
-export const EXAMPLES: Example[] = Object.entries(files)
-  .map(([path, text]) => ({ rank: rank(path), example: parse(text) }))
-  .sort((a, b) => a.rank - b.rank)
-  .map(({ example }) => example);
+const examples = new Map(
+  Object.entries(files).map(([path, text]) => {
+    const id = path.replace(/^.*\/|\.mdlg$/g, "");
+    return [id, parse(id, text)];
+  }),
+);
 
-function rank(path: string): number {
-  const name = path.replace(/^.*\/|\.mdlg$/g, "");
-  const index = ORDER.indexOf(name);
-  return index < 0 ? ORDER.length : index;
-}
+export const EXAMPLE_GROUPS: ExampleGroup[] = GROUPS.map(({ title, files }, index) => {
+  const listed = files.flatMap((id) => examples.get(id) ?? []);
+  if (index < GROUPS.length - 1) return { title, examples: listed };
+  const known = new Set(GROUPS.flatMap((group) => group.files));
+  return { title, examples: [...listed, ...[...examples.values()].filter(({ id }) => !known.has(id))] };
+});
+
+export const EXAMPLES: Example[] = EXAMPLE_GROUPS.flatMap((group) => group.examples);
 
 /** Splits the `# key: value` lines at the top from the program below them. */
-function parse(text: string): Example {
+function parse(id: string, text: string): Example {
   const lines = text.replaceAll("\r\n", "\n").split("\n");
   const fields = new Map<string, string>();
   let i = 0;
@@ -55,6 +58,7 @@ function parse(text: string): Example {
     fields.set(field[1], field[2]);
   }
   return {
+    id,
     title: fields.get("title") ?? "Tanpa judul",
     about: fields.get("about") ?? "",
     origin: fields.get("source"),
