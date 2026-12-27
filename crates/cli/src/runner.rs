@@ -9,7 +9,7 @@ use std::{env, fs};
 
 use mandailang_core::diagnostics::Error;
 use mandailang_core::engine::{Status, Vm};
-use mandailang_core::syntax::parse_with;
+use mandailang_core::syntax::{Program, Sources, parse_with};
 
 use crate::{CliResult, Failure, read_source};
 
@@ -35,12 +35,21 @@ pub fn run_file(file: &str, args: &[&str]) -> CliResult {
 
 /// A machine that is ready to run the program in `file`.
 pub fn load(file: &str) -> Result<Vm, Failure> {
-    let source = read_source(file)?;
+    let (program, sources) = parse(file)?;
     let mut vm = new_vm();
-    vm.sources.main = fs::canonicalize(file).ok();
-    let program = parse_with(&source, Some(&directory(file)), &mut vm.sources);
-    vm.load(&program.map_err(|e| Failure::Program(e.to_string()))?);
+    vm.sources = sources;
+    vm.load(&program);
     Ok(vm)
+}
+
+/// The program in `file` together with the files it uses.
+pub fn parse(file: &str) -> Result<(Program, Sources), Failure> {
+    let source = read_source(file)?;
+    let mut sources = Sources::default();
+    sources.main = fs::canonicalize(file).ok();
+    let program = parse_with(&source, Some(&directory(file)), &mut sources);
+    let program = program.map_err(|e| Failure::Program(e.to_string()))?;
+    Ok((program, sources))
 }
 
 pub fn new_vm() -> Vm {

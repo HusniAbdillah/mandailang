@@ -10,6 +10,7 @@ use std::io::{self, Write};
 use std::process::ExitCode;
 
 use mandailang_core::content::{PODA_NA_LIMA, PODA_NA_LIMA_SOURCE};
+use mandailang_core::export::cpp;
 use mandailang_core::{VERSION, tooling};
 
 const HELP: &str = "\
@@ -20,6 +21,7 @@ Pemakaian:
   mdl                 membuka mode interaktif (REPL)
   mdl poda            menampilkan Poda Na Lima
   mdl fmt file.mdlg   merapikan indentasi
+  mdl cpp file.mdlg   menampilkan program itu dalam C++, untuk kontes
   mdl uji file.mdlg   mencocokkan program dengan contoh file1.in dan file1.out
   mdl --version       menampilkan versi
   mdl --help          menampilkan bantuan ini
@@ -58,6 +60,10 @@ fn dispatch(args: &[&str]) -> CliResult {
         ["poda"] => print(&poda()),
         ["fmt", file] => format_file(file),
         ["fmt", ..] => Err(Failure::Usage("Pemakaian: mdl fmt file.mdlg".into())),
+        ["cpp", file] => export(file),
+        ["cpp", ..] => Err(Failure::Usage(
+            "Pemakaian: mdl cpp file.mdlg > file.cpp".into(),
+        )),
         ["uji", file] => samples::check(file, None),
         ["uji", file, folder] => samples::check(file, Some(folder)),
         ["uji", ..] => Err(Failure::Usage(
@@ -98,6 +104,13 @@ fn read_source(file: &str) -> Result<String, Failure> {
             "{file} bukan teks UTF-8. Simpan ulang dengan encoding UTF-8 di editor."
         ))
     })
+}
+
+/// Prints the program as C++.
+fn export(file: &str) -> CliResult {
+    let (program, sources) = runner::parse(file)?;
+    let code = cpp(&program, &sources).map_err(|e| Failure::Program(e.to_string()))?;
+    print(&code)
 }
 
 fn format_file(file: &str) -> CliResult {

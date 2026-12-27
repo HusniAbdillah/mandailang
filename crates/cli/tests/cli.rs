@@ -308,3 +308,38 @@ f(7)
     assert_eq!(text(&out.stdout), "batal\nTitik(x: 6, y: 2)\n42\n");
     assert_eq!(text(&out.stderr), "");
 }
+
+/// What the C++ code does is tested in the core.
+#[test]
+fn cpp_prints_one_file() {
+    let folder = temp_folder(
+        "cpp",
+        &[
+            (
+                "main.mdlg",
+                "pake \"alat/bagi.mdlg\"\ntuliskon bagi(6, 2)\n",
+            ),
+            (
+                "alat/bagi.mdlg",
+                "karejo bagi(a, b)\n    mulak a / b\nsidung\n",
+            ),
+            ("file.mdlg", "tuliskon 1\ntuliskon baca(\"a.txt\")\n"),
+        ],
+    );
+    let run = |args: &[&str]| run_in(&folder, MDL, args, "");
+
+    let out = run(&["cpp", "main.mdlg"]);
+    let code = text(&out.stdout);
+    assert!(out.status.success(), "{}", text(&out.stderr));
+    assert!(code.contains("V f_bagi(") && code.contains("int main("));
+    assert!(code.contains("\"alat/bagi.mdlg\""), "it knows the files");
+
+    let out = run(&["cpp", "file.mdlg"]);
+    let error = text(&out.stderr);
+    assert_eq!((out.status.code(), text(&out.stdout)), (Some(1), "".into()));
+    assert!(
+        error.contains("baris 2") && error.contains("baca"),
+        "{error}"
+    );
+    assert_eq!(run(&["cpp"]).status.code(), Some(2));
+}
