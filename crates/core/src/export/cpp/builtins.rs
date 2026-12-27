@@ -32,6 +32,7 @@ pub fn runner(builtin: Builtin) -> Option<&'static str> {
         Builtin::List => "run_list",
         Builtin::Map => "run_map",
         Builtin::Set => "run_set",
+        Builtin::Multiset => "run_multiset",
         Builtin::Heap => "run_heap",
         Builtin::Copy => "run_copy",
         Builtin::Reverse => "run_reverse",

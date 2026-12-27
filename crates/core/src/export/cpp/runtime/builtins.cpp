@@ -24,7 +24,7 @@ double need_real(const char* name, const V& v, int at) {
 std::vector<V> every(const char* name, const V& v, int at) {
     if (v.kind == LIST) return items_of(v).all();
     if (v.kind == TEXT) return characters(text_of(v).s);
-    if (v.kind != MAP && v.kind != SET && v.kind != HEAP) wrong_type(at, name, "list, teks, map, atau set", v, Str(name) + "([3, 1, 2])");
+    if (v.kind != MAP && v.kind != SET && v.kind != MULTISET && v.kind != HEAP) wrong_type(at, name, "list, teks, map, atau set", v, Str(name) + "([3, 1, 2])");
     return snapshot(v, false);
 }
 
@@ -81,14 +81,36 @@ Int size_of(const V& v) {
         case LIST: return items_of(v).size();
         case MAP: return map_of(v).size();
         case SET: return set_of(v).size();
+        case MULTISET: return multiset_of(v).size;
         case HEAP: return heap_of(v).size();
         default: return -1;
     }
 }
-V run_length(V* a, int, int at) {
+Int count_in(const V& target, const V& item, int at) {
+    Int count = 0;
+    if (target.kind == MULTISET) {
+        auto found = multiset_of(target).counts.find(item);
+        return found == multiset_of(target).counts.end() ? 0 : found->second;
+    }
+    if (target.kind == TEXT) {
+        const Str &s = text_of(target).s, &part = need_text("bahat", item, "bahat(\"horas\", \"a\")", at);
+        if (part.empty()) wrong(at, "teks yang dihitung tidak boleh kosong", "Untuk banyaknya huruf, tulis bahat(t).");
+        for (size_t found = 0; (found = s.find(part, found)) != Str::npos; found += part.size()) count++;
+        return count;
+    }
+    if (target.kind != LIST) wrong_type(at, "bahat", "list, teks, atau multiset", target, "bahat([4, 7, 4], 4)");
+    for (size_t i = 0; i < items_of(target).size(); i++) count += equal(items_of(target)[i], item, 0, at);
+    return count;
+}
+V run_length(V* a, int count, int at) {
+    if (count == 2) return V(count_in(a[0], a[1], at));
     Int size = size_of(a[0]);
     if (size < 0) wrong(at, Str("bahat(...) memerlukan teks atau list, bukan ") + type_name(a[0]), "Contoh: bahat(\"horas\") atau bahat([1, 2, 3]).");
     return V(size);
+}
+void put(Multiset& m, V item) {
+    m.counts[std::move(item)]++;
+    m.size++;
 }
 V run_push(V* a, int count, int at) {
     if (size_of(a[0]) >= MAX_SIZE) long_list(at);
@@ -102,6 +124,8 @@ V run_push(V* a, int count, int at) {
         items.insert(a[1].i, a[2]);
     } else if (a[0].kind == SET) {
         set_of(a[0]).insert(key(a[1], at));
+    } else if (a[0].kind == MULTISET) {
+        put(multiset_of(a[0]), key(a[1], at));
     } else if (a[0].kind == HEAP) {
         heap_of(a[0]).push_back(key(a[1], at));
         std::push_heap(heap_of(a[0]).begin(), heap_of(a[0]).end(), Greater());
@@ -135,8 +159,16 @@ V run_take(V* a, int count, int at) {
 V run_remove(V* a, int, int at) {
     if (a[0].kind == MAP) return V(map_of(a[0]).erase(a[1]) > 0);
     if (a[0].kind == SET) return V(set_of(a[0]).erase(a[1]) > 0);
-    if (a[0].kind == LIST) wrong(at, "apus(...) hanya untuk map dan set", "Untuk menghapus isi list di indeks i, pakai buat(d, i).");
-    wrong_type(at, "apus", "map atau set", a[0], "apus(m, \"kunci\")");
+    if (a[0].kind == MULTISET) {
+        Multiset& m = multiset_of(a[0]);
+        auto found = m.counts.find(a[1]);
+        if (found == m.counts.end()) return V(false);
+        if (--found->second == 0) m.counts.erase(found);
+        m.size--;
+        return V(true);
+    }
+    if (a[0].kind == LIST) wrong(at, "apus(...) hanya untuk map, set, dan multiset", "Untuk menghapus isi list di indeks i, pakai buat(d, i).");
+    wrong_type(at, "apus", "map, set, atau multiset", a[0], "apus(m, \"kunci\")");
 }
 Int find_in(const char* name, const V& target, const V& item, int at) {
     if (target.kind == TEXT) {
@@ -153,6 +185,7 @@ Int find_in(const char* name, const V& target, const V& item, int at) {
 V run_has(V* a, int, int at) {
     if (a[0].kind == MAP) return V(map_of(a[0]).count(a[1]) > 0);
     if (a[0].kind == SET) return V(set_of(a[0]).count(a[1]) > 0);
+    if (a[0].kind == MULTISET) return V(count_in(a[0], a[1], at) > 0);
     return V(find_in("adong", a[0], a[1], at) >= 0);
 }
 V run_find(V* a, int, int at) { return V(find_in("jalaki", a[0], a[1], at)); }
@@ -198,9 +231,10 @@ std::vector<V> arguments(const char* name, V* a, int count, const Str& example, 
     return std::vector<V>(a, a + count);
 }
 V extreme(const char* name, V* a, int count, int sign, int at) {
-    if (count == 1 && (a[0].kind == SET || a[0].kind == MAP || a[0].kind == HEAP)) {
+    if (count == 1 && (a[0].kind == SET || a[0].kind == MULTISET || a[0].kind == MAP || a[0].kind == HEAP)) {
         std::vector<V> ends;
         if (a[0].kind == SET && size_of(a[0])) ends = {*set_of(a[0]).begin(), *set_of(a[0]).rbegin()};
+        if (a[0].kind == MULTISET && size_of(a[0])) ends = {multiset_of(a[0]).counts.begin()->first, multiset_of(a[0]).counts.rbegin()->first};
         if (a[0].kind == MAP && size_of(a[0])) ends = {map_of(a[0]).begin()->first, map_of(a[0]).rbegin()->first};
         if (a[0].kind == HEAP && size_of(a[0])) ends = {heap_of(a[0])[0], sign < 0 ? V() : *std::max_element(heap_of(a[0]).begin(), heap_of(a[0]).end(), Less())};
         if (ends.empty()) empty_list(at, name);
@@ -223,6 +257,7 @@ template <class C, class Get> V nearest(C& items, const V& value, bool below, Ge
 }
 V neighbour(const char* name, V* a, bool below, int at) {
     if (a[0].kind == SET) return nearest(set_of(a[0]), a[1], below, [](const V& v) { return v; });
+    if (a[0].kind == MULTISET) return nearest(multiset_of(a[0]).counts, a[1], below, [](auto& entry) { return entry.first; });
     if (a[0].kind == MAP) return nearest(map_of(a[0]), a[1], below, [](auto& entry) { return entry.first; });
     if (a[0].kind != LIST)
         wrong(at, Str(name) + "(...) memerlukan set, map, atau list yang urut, bukan " + type_name(a[0]), Str("Contoh: ") + name + "(set([1, 5, 9]), 6).");
@@ -331,6 +366,12 @@ V run_set(V* a, int count, int at) {
     if (!count) return set_from({});
     std::vector<V> items = every("set", a[0], at);
     return set_with(items.data(), items.size(), at);
+}
+V run_multiset(V* a, int count, int at) {
+    V m(MULTISET, new Multiset);
+    if (count)
+        for (V& x : every("multiset", a[0], at)) put(multiset_of(m), key(x, at));
+    return m;
 }
 V run_heap(V* a, int count, int at) {
     std::vector<V> items;

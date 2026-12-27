@@ -118,6 +118,9 @@ std::vector<V> snapshot(const V& v, bool pairs) {
         for (auto& entry : map_of(v)) out.push_back(pairs ? list({reveal(entry.first), entry.second}) : reveal(entry.first));
     if (v.kind == SET)
         for (const V& x : set_of(v)) out.push_back(reveal(x));
+    if (v.kind == MULTISET)
+        for (auto& entry : multiset_of(v).counts)
+            for (Int i = 0; i < entry.second; i++) out.push_back(reveal(entry.first));
     if (v.kind == HEAP) {
         for (const V& x : heap_of(v)) out.push_back(reveal(x));
         std::sort(out.begin(), out.end(), Less());
@@ -129,7 +132,7 @@ struct Walk {
     V source, item;
     size_t at = 0;
     Walk(V v, bool pairs, int line) : source(std::move(v)) {
-        if (source.kind == MAP || source.kind == SET || source.kind == HEAP) source = list(snapshot(source, pairs));
+        if (source.kind == MAP || source.kind == SET || source.kind == MULTISET || source.kind == HEAP) source = list(snapshot(source, pairs));
         else if (source.kind != LIST && source.kind != TEXT)
             wrong(line, Str("ganop memerlukan list, teks, map, set, atau rentang, bukan ") + type_name(source),
                   "Untuk menghitung dari 0 sampai sebelum n, tulis ganop i : 0..n.");

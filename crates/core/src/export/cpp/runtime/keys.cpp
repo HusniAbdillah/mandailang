@@ -20,6 +20,11 @@ V copy_within(const V& v, int depth, Int& room, int at) {
             return map_from(std::move(entries));
         }
         case SET: return set_from(set_of(v));
+        case MULTISET: {
+            Multiset* m = new Multiset(multiset_of(v));
+            m->owners = 1;
+            return V(MULTISET, m);
+        }
         case HEAP: return heap_from(heap_of(v));
         default: return v;
     }

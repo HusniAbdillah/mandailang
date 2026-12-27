@@ -48,6 +48,7 @@ void write(Str& out, const V& v, std::vector<Object*>& parents) {
                 return;
             }
             break;
+        case MULTISET: open = "multiset([", close = "])"; break;
         case HEAP: open = "heap([", close = "])"; break;
         case RECORD: out += record_of(v).shape->name, open = "(", close = ")"; break;
         case MAP: break;
@@ -66,6 +67,9 @@ void write(Str& out, const V& v, std::vector<Object*>& parents) {
             for (size_t i = 0; i < items_of(v).size(); i++) item(items_of(v)[i]);
         } else if (v.kind == SET) {
             for (const V& x : set_of(v)) item(x);
+        } else if (v.kind == MULTISET) {
+            for (auto& entry : multiset_of(v).counts)
+                for (Int i = 0; i < entry.second; i++) item(entry.first);
         } else if (v.kind == HEAP) {
             std::vector<V> sorted = heap_of(v);
             std::sort(sorted.begin(), sorted.end(), Less());

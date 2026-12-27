@@ -57,6 +57,10 @@ bool equal(const V& a, const V& b, int depth, int at) {
             return true;
         }
         case SET: return set_of(a).size() == set_of(b).size() && std::equal(set_of(a).begin(), set_of(a).end(), set_of(b).begin(), same_key);
+        case MULTISET: {
+            auto &x = multiset_of(a).counts, &y = multiset_of(b).counts;
+            return x.size() == y.size() && std::equal(x.begin(), x.end(), y.begin(), [](auto& p, auto& q) { return p.second == q.second && same_key(p.first, q.first); });
+        }
         case FUNCTION: {
             const Function &f = function_of(a), &g = function_of(b);
             return f.taken.empty() && g.taken.empty() && f.code == g.code && f.builtin == g.builtin && f.shape == g.shape;

@@ -1,6 +1,6 @@
 // ---- Values ----
 
-enum Kind : int { UNSET, NOTHING, EMPTY, BOOL, INT, FLOAT, TEXT, LIST, MAP, SET, HEAP, RECORD, FUNCTION };
+enum Kind : int { UNSET, NOTHING, EMPTY, BOOL, INT, FLOAT, TEXT, LIST, MAP, SET, MULTISET, HEAP, RECORD, FUNCTION };
 
 struct Object {
     Int owners = 1;
@@ -128,6 +128,11 @@ struct Map : Object {
 struct Set : Object {
     std::set<V, Less> items;
 };
+// How often each item is in it.
+struct Multiset : Object {
+    std::map<V, Int, Less> counts;
+    Int size = 0;
+};
 struct Heap : Object {
     std::vector<V> items;
 };
@@ -148,6 +153,7 @@ inline Text& text_of(const V& v) { return *static_cast<Text*>(v.o); }
 inline Items& items_of(const V& v) { return static_cast<List*>(v.o)->items; }
 inline std::map<V, V, Less>& map_of(const V& v) { return static_cast<Map*>(v.o)->entries; }
 inline std::set<V, Less>& set_of(const V& v) { return static_cast<Set*>(v.o)->items; }
+inline Multiset& multiset_of(const V& v) { return *static_cast<Multiset*>(v.o); }
 inline std::vector<V>& heap_of(const V& v) { return static_cast<Heap*>(v.o)->items; }
 inline Record& record_of(const V& v) { return *static_cast<Record*>(v.o); }
 inline Function& function_of(const V& v) { return *static_cast<Function*>(v.o); }
@@ -158,6 +164,7 @@ inline Function& function_of(const V& v) { return *static_cast<Function*>(v.o); 
         case LIST: delete static_cast<List*>(o); break;
         case MAP: delete static_cast<Map*>(o); break;
         case SET: delete static_cast<Set*>(o); break;
+        case MULTISET: delete &multiset_of(*this); break;
         case HEAP: delete static_cast<Heap*>(o); break;
         case RECORD: delete &record_of(*this); break;
         default: delete &function_of(*this);
@@ -218,7 +225,7 @@ V function(const Shape& shape) {
 
 const char* type_name(const V& v) {
     static const char* const names[] = {"", "tanpa nilai", "kosong", "benar/salah", "angka", "angka", "teks",
-                                        "list", "map", "set", "heap", "bontuk", "karejo"};
+                                        "list", "map", "set", "multiset", "heap", "bontuk", "karejo"};
     return names[v.kind];
 }
 
