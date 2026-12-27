@@ -54,7 +54,7 @@ fn type_mismatch(op: BinaryOp, a: &Value, b: &Value) -> Error {
             "+",
             match (a, b) {
                 (Value::Text(_), _) | (_, Value::Text(_)) => {
-                    "Ubah dulu ke teks dengan surat(...), misalnya \"umur \" + surat(12)."
+                    "Ubah dulu ke teks dengan tulisan(...), misalnya \"umur \" + tulisan(12)."
                 }
                 (Value::List(_), _) => "Untuk menambah isi daftar, pakai tamba(daftar, nilai).",
                 _ => "Tanda + hanya untuk angka dengan angka, atau teks dengan teks.",
@@ -72,7 +72,7 @@ fn type_mismatch(op: BinaryOp, a: &Value, b: &Value) -> Error {
     };
     let hint = if op != BinaryOp::Add && matches!((a, b), (Value::Text(_), _) | (_, Value::Text(_)))
     {
-        format!("{hint} Ubah teks ke angka dengan angka(...).")
+        format!("{hint} Ubah teks ke angka dengan angko(...).")
     } else {
         hint.to_string()
     };
@@ -127,7 +127,7 @@ pub fn not(n: &Value) -> Result<Value> {
         Value::Bool(b) => Ok(Value::Bool(!b)),
         n => Err(Error::type_mismatch(
             format!("tanda ! tidak bisa dipakai untuk {}", n.type_name()),
-            "Pakai ! di depan tutu, gabus, atau perbandingan dalam kurung.",
+            "Pakai ! di depan botul, sala, atau perbandingan dalam kurung.",
         )),
     }
 }

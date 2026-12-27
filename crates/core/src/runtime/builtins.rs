@@ -15,10 +15,10 @@ pub enum Builtin {
 
 /// Name, function, and number of arguments.
 pub const BUILTINS: [(&str, Builtin, usize); 5] = [
-    ("surat", Builtin::Text, 1),
-    ("angka", Builtin::Number, 1),
-    ("acak", Builtin::Random, 2),
-    ("ginjang", Builtin::Length, 1),
+    ("tulisan", Builtin::Text, 1),
+    ("angko", Builtin::Number, 1),
+    ("parbaeni", Builtin::Random, 2),
+    ("bahat", Builtin::Length, 1),
     ("tamba", Builtin::Push, 2),
 ];
 
@@ -50,21 +50,21 @@ impl Builtin {
                     .ok_or_else(|| Error::not_a_number(t)),
                 n @ Value::Number(_) => Ok(n.clone()),
                 n => Err(Error::type_mismatch(
-                    format!("angka(...) memerlukan teks, bukan {}", n.type_name()),
-                    "Contoh: angka(\"12\").",
+                    format!("angko(...) memerlukan teks, bukan {}", n.type_name()),
+                    "Contoh: angko(\"12\").",
                 )),
             },
             Builtin::Random => {
                 let (Some(a), Some(b)) = (integer(&args[0]), integer(&args[1])) else {
                     return Err(Error::type_mismatch(
-                        "acak(...) memerlukan dua bilangan bulat",
-                        "Contoh: acak(1, 6).",
+                        "parbaeni(...) memerlukan dua bilangan bulat",
+                        "Contoh: parbaeni(1, 6).",
                     ));
                 };
                 if a > b {
                     return Err(Error::type_mismatch(
                         format!("batas bawah acak ({a}) lebih besar dari batas atasnya ({b})"),
-                        format!("Tukar urutannya: acak({b}, {a})."),
+                        format!("Tukar urutannya: parbaeni({b}, {a})."),
                     ));
                 }
                 Ok(Value::Number(rng.between(a, b) as f64))
@@ -74,10 +74,10 @@ impl Builtin {
                 Value::List(d) => Ok(Value::Number(d.0.borrow().len() as f64)),
                 n => Err(Error::type_mismatch(
                     format!(
-                        "ginjang(...) memerlukan teks atau daftar, bukan {}",
+                        "bahat(...) memerlukan teks atau daftar, bukan {}",
                         n.type_name()
                     ),
-                    "Contoh: ginjang(\"horas\") atau ginjang([1, 2, 3]).",
+                    "Contoh: bahat(\"horas\") atau bahat([1, 2, 3]).",
                 )),
             },
             Builtin::Push => match &args[0] {
