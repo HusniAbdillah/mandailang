@@ -7,6 +7,7 @@ import { toHash } from "../share/link.ts";
 import { finishedLessons } from "../share/progress.ts";
 import { prefersStillness, whenShown, withLanguage } from "../site/start.ts";
 import { byId, element } from "../ui/dom.ts";
+import { followPointer } from "../ui/pointer-light.ts";
 import { showcase } from "../ui/showcase.ts";
 import { toolButton } from "../ui/tool-button.ts";
 
@@ -48,6 +49,7 @@ withLanguage(demo, (language) => {
   });
   renderShowcase(language);
   renderWords(language);
+  followPointer(...["stairs", "featured", "words"].map((id) => byId(id, HTMLElement)));
 });
 
 function renderStairs(): void {

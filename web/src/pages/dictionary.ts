@@ -2,6 +2,7 @@ import type { GlossaryEntry } from "../engine/wasm.ts";
 import { withLanguage } from "../site/start.ts";
 import { codeView } from "../ui/code-view.ts";
 import { button, byId, element } from "../ui/dom.ts";
+import { followPointer } from "../ui/pointer-light.ts";
 
 const KINDS: readonly { label: string; includes: (entry: GlossaryEntry) => boolean }[] = [
   { label: "Semua", includes: () => true },
@@ -71,6 +72,7 @@ withLanguage(list, ({ about, engine, tokenizer }) => {
   list.append(...entries.map(({ item }) => item));
   search.addEventListener("input", filter);
   filter();
+  followPointer(list);
   // The entries did not exist yet when the browser looked for the address.
   if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: "instant" });
 });

@@ -5,6 +5,7 @@ import { withLanguage } from "../site/start.ts";
 import { byId, element } from "../ui/dom.ts";
 import { icon } from "../ui/icon.ts";
 import { renderBlock } from "../ui/markdown.ts";
+import { followPointer } from "../ui/pointer-light.ts";
 import { toolButton } from "../ui/tool-button.ts";
 
 const contents = byId("contents", HTMLElement);
@@ -82,6 +83,7 @@ function renderLesson(): void {
 }
 
 renderLesson();
+followPointer(contents, article.parentElement ?? article);
 
 withLanguage(parent, (language) => {
   const reset = toolButton("reset", "Ulangi dari awal", () => playground.open(current.code));

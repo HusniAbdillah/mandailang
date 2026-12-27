@@ -177,6 +177,7 @@
 }
 
 .stair:hover strong,
+.read .stair strong,
 .stair.finished strong {
   color: var(--omas-bright);
 }
@@ -237,12 +238,17 @@
   transition: opacity 200ms, color 200ms;
 }
 
+.words .read strong {
+  color: var(--omas-bright);
+}
+
 .words a:hover strong {
   color: var(--omas-bright);
   transform: translateX(0.75rem);
 }
 
-.words a:hover .aksara {
+.words a:hover .aksara,
+.words .read .aksara {
   color: var(--omas-bright);
   opacity: 1;
 }

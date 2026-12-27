@@ -3,6 +3,7 @@ import { withLanguage } from "../site/start.ts";
 import { codeView } from "../ui/code-view.ts";
 import { byId, element } from "../ui/dom.ts";
 import { parseSections, renderBlock, renderInline } from "../ui/markdown.ts";
+import { followPointer } from "../ui/pointer-light.ts";
 
 const contents = byId("contents", HTMLElement);
 const place = byId("reference", HTMLElement);
@@ -39,5 +40,6 @@ withLanguage(place, ({ tokenizer }) => {
     { rootMargin: "-20% 0px -79%" },
   );
   for (const section of links.keys()) observer.observe(section);
+  followPointer(contents, place);
   if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: "instant" });
 });

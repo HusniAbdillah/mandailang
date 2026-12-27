@@ -6,9 +6,11 @@ import { DYES, MEANINGS, SOURCES } from "../ornament/bolang-meanings.ts";
 import { band, gable } from "../ornament/draw.ts";
 import { withLanguage } from "../site/start.ts";
 import { byId, element, externalLink } from "../ui/dom.ts";
+import { followPointer } from "../ui/pointer-light.ts";
 
 byId("gable", HTMLElement).append(gable());
 renderBolang();
+followPointer(byId("motifs", HTMLElement), byId("story-list", HTMLElement));
 
 const list = byId("story-list", HTMLElement);
 withLanguage(list, ({ about }) => {

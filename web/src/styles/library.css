@@ -56,8 +56,13 @@
   transition: color 200ms;
 }
 
-.showcase a:hover strong {
+.showcase a:hover strong,
+.showcase .read strong {
   color: var(--omas-bright);
+}
+
+.showcase .read::before {
+  transform: none;
 }
 
 .showcase-preview {
@@ -211,6 +216,17 @@
 .dictionary-entry .aksara {
   display: block;
   color: var(--quiet);
+  transition: color 300ms;
+}
+
+.dictionary-entry:hover .aksara,
+.dictionary-entry.read .aksara {
+  color: var(--omas-bright);
+}
+
+/* Dark glass, so that the light of the pointer comes through. */
+.dictionary-entry .code-view {
+  background: rgb(9 6 5 / 62%);
 }
 
 .dictionary-entry h2 {
