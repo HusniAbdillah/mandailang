@@ -133,6 +133,7 @@ Syntax highlighting, snippet, dan indentasi otomatis ada di [editors/vscode](edi
 | [Arsitektur](docs/ARCHITECTURE.md) | cara kerja kode dan isi tiap folder |
 | [Sistem desain](docs/DESIGN.md) | warna, huruf, ornamen bolang, dan logo |
 | [Keputusan](docs/DECISIONS.md) | alasan di balik rancangannya |
+| [Peta jalan](docs/ROADMAP.md) | yang direncanakan setelah 0.1 |
 | [Catatan perubahan](CHANGELOG.md) | yang baru di tiap versi |
 
 ## Berkontribusi
