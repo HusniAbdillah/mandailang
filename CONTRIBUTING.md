@@ -58,6 +58,8 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
+Kalau `g++` terpasang, tesnya juga menjalankan program lewat ekspor C++. Tanpa itu, bagian tersebut dilewati dan tetap diperiksa di pull request.
+
 Kalau kamu mengubah `web`, `examples`, `docs`, atau kode Rust yang dipakai situs, jalankan juga:
 
 ```sh
@@ -80,7 +82,7 @@ Setelah katanya disepakati, ubah di tempat-tempat ini:
 | File | Isi |
 |---|---|
 | `docs/VOCABULARY.md` | arti, sumber, dan tingkat keyakinan |
-| `crates/core/src/syntax/lexer.rs` atau `crates/core/src/runtime/builtins.rs` | daftar kata kunci atau fungsi bawaan |
+| `crates/core/src/syntax/lexer.rs` atau `crates/core/src/runtime/builtins/` | daftar kata kunci atau fungsi bawaan |
 | `crates/core/src/content/glossary.rs` | isi Kamus dan arti di bawah kode |
 | `crates/core/src/diagnostics/suggest.rs` | kata lama, supaya pesan error menyebut gantinya |
 | `web/src/share/upgrade.ts` | kata lama, supaya link lama tetap jalan |
