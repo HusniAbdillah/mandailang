@@ -9,7 +9,7 @@ Catatan keputusan yang belum diatur PRD, atau yang menyimpang darinya.
 | `manang` diganti `sanga` | Kamus BRIN mencatat *manang* untuk Pesisir, Toba, dan Dairi. *sanga* tercatat di kamus Angkola Mandailing dan muncul 876 kali di Wikipedia Mandailing. Rinciannya di [VOCABULARY.md](VOCABULARY.md). |
 | `suratkon`, `tutu`, `gabus` diganti `tuliskon`, `botul`, `sala` | Koreksi pemilik proyek saat meninjau kosakata. *botul* dan *sala* juga jauh lebih sering muncul di Wikipedia Mandailing. |
 | `teks`, `angka`, `acak`, `panjang`, `tambah` diganti `tulisan`, `angko`, `parbaeni`, `bahat`, `tamba` | Padanan Mandailing dari kamus dan tinjauan yang sama. |
-| Kata lama tidak dijadikan sinonim | Satu konsep satu kata membuat program mudah dibaca dan diajarkan. Kata lama tetap dikenali, dan pesan error menyebutkan kata barunya. |
+| Kata lama tidak dijadikan sinonim | Satu konsep satu kata membuat program mudah dibaca dan diajarkan. Kata lama tetap dikenali, dan pesan error menyebutkan kata barunya. Playground memperbarui sendiri program simpanan dan tautan lama saat dibuka. |
 | Nama file dokumen berbahasa Inggris | Permintaan pemilik. KOSAKATA.md menjadi `docs/VOCABULARY.md`, KEPUTUSAN.md menjadi `docs/DECISIONS.md`. Isinya tetap berbahasa Indonesia karena pembacanya penutur dan peninjau. |
 | Komentar dan identifier kode berbahasa Inggris | Permintaan pemilik. Kata kunci, pesan error, dan contoh program tetap Mandailing dan Indonesia karena itu isi produk. |
 | Mesin virtual dibuat sebelum playground | Playground perlu program yang bisa dijeda untuk Henti, batas waktu, dan `sapai`. Mesin virtual bisa berhenti di tengah jalan; interpreter pohon tidak, kecuali dengan SharedArrayBuffer yang butuh header server khusus. |
