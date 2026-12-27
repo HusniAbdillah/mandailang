@@ -1,0 +1,16 @@
+# title: Lubuk Larangan
+# about: Menghitung ikan di lubuk yang ditutup setahun, dengan angka acak tiap bulan.
+# source: Wikipedia bahasa Mandailing, artikel Lubuk Larangan: dibuka "sakali sataon". Jumlah ikannya karangan.
+
+baen ikan = 200
+baen bulan = 1
+
+salolot bulan <= 12
+    ikan = ikan + parbaeni(10, 40)
+    anggo bulan % 3 == 0
+        tuliskon "Bulan " + tulisan(bulan) + ": " + tulisan(ikan) + " ikan"
+    sidung
+    bulan = bulan + 1
+sidung
+
+tuliskon "Lubuk dibuka! Semua orang turun ke aek."
