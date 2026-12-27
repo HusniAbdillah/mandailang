@@ -1,46 +1,60 @@
 //! Re-indents a program. Only leading and trailing whitespace changes.
 
 use crate::diagnostics::Result;
-use crate::syntax::{Keyword, TokenKind, parse, tokenize};
+use crate::syntax::{Keyword, TokenKind, check, tokenize};
 
 const INDENT: &str = "    ";
 
 pub fn format(source: &str) -> Result<String> {
     // Indentation follows block structure, so the structure must be valid.
-    parse(source)?;
+    check(source)?;
     let tokens = tokenize(source)?;
     let mut tokens = tokens.iter().peekable();
 
     let mut out = String::with_capacity(source.len());
     let mut blocks = 0usize;
-    let mut brackets = 0usize;
+    // The lines on which the brackets that are still open began.
+    let mut brackets: Vec<u32> = Vec::new();
     let mut blank_lines = 0;
 
     for (number, line) in source.trim_start_matches('\u{feff}').lines().enumerate() {
         let number = number as u32 + 1;
         let mut opens = false;
         let mut dedent = false;
-        let brackets_before = brackets;
-        let mut closes_bracket = false;
+        // Brackets that began on one line indent what is in them once.
+        let mut inside = brackets.chunk_by(|a, b| a == b).count();
         let mut first = true;
 
         while let Some(t) = tokens.next_if(|t| t.line == number) {
             match &t.kind {
                 TokenKind::Keyword(Keyword::If) if first => {
-                    let is_else = tokens
-                        .peek()
-                        .is_some_and(|t| t.kind == TokenKind::Keyword(Keyword::Inda));
-                    dedent = is_else;
-                    opens = !is_else;
+                    let mut ahead = tokens.clone().map(|t| &t.kind);
+                    let continues = match ahead.next() {
+                        Some(TokenKind::Keyword(Keyword::Inda)) => true,
+                        // The second half of a `cubo`.
+                        Some(TokenKind::Keyword(Keyword::False)) => {
+                            matches!(ahead.next(), Some(TokenKind::Name(_)))
+                        }
+                        _ => false,
+                    };
+                    dedent = continues;
+                    opens = !continues;
                 }
-                TokenKind::Keyword(Keyword::While | Keyword::For | Keyword::Function) if first => {
-                    opens = true
-                }
+                TokenKind::Keyword(
+                    Keyword::While | Keyword::For | Keyword::Function | Keyword::Try,
+                ) if first => opens = true,
                 TokenKind::Keyword(Keyword::End) if first => blocks -= 1,
-                TokenKind::Symbol("(" | "[") => brackets += 1,
-                TokenKind::Symbol(")" | "]") => {
-                    brackets -= 1;
-                    closes_bracket |= first;
+                TokenKind::Symbol("(" | "[" | "{") => brackets.push(number),
+                TokenKind::Symbol(")" | "]" | "}") => {
+                    let began = brackets.pop();
+                    if first {
+                        let around = brackets.iter().filter(|line| Some(**line) < began);
+                        inside = around
+                            .copied()
+                            .collect::<Vec<_>>()
+                            .chunk_by(u32::eq)
+                            .count();
+                    }
                 }
                 _ => {}
             }
@@ -57,8 +71,7 @@ pub fn format(source: &str) -> Result<String> {
         }
         blank_lines = 0;
 
-        let level =
-            blocks - usize::from(dedent) + usize::from(brackets_before > 0 && !closes_bracket);
+        let level = blocks - usize::from(dedent) + inside;
         out.push_str(&INDENT.repeat(level));
         out.push_str(text);
         out.push('\n');

@@ -19,6 +19,32 @@ fn format_indents_blocks_and_keeps_everything_else() {
 }
 
 #[test]
+fn format_knows_every_block_and_bracket() {
+    let neat = "\
+pake \"bantu.mdlg\"
+bontuk Titik(x, y)
+
+cubo
+    baen m = {
+        \"a\": [
+            1
+        ]
+    }
+    anggo sala dohot botul
+        tuliskon \"\\(bahat(m))\"
+    sidung
+anggo sala e
+    susun(m.a, karejo(x): -x)
+    ganop k, v : m
+        torus
+    sidung
+sidung
+";
+    let flat: Vec<_> = neat.lines().map(str::trim).collect();
+    assert_eq!(format(&flat.join("\n")).unwrap(), neat);
+}
+
+#[test]
 fn format_refuses_broken_programs() {
     assert_eq!(format("anggo botul").unwrap_err().line, 1);
 }
