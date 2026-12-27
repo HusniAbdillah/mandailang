@@ -110,7 +110,7 @@ Keluaran di `tests/expected` diperiksa di komputer dan di WebAssembly, jadi kedu
 
 ## Mengoreksi kata
 
-Koreksi dari penutur Mandailing sangat dinanti. [Tulis di sini](https://github.com/mandailang/mandailang/issues/new) kata yang keliru, bentuk yang benar, dan daerah asalmu. Yang paling perlu dijawab ada di [daftar pertanyaan](docs/VOCABULARY.md#daftar-pertanyaan-untuk-peninjau).
+Koreksi dari penutur Mandailing sangat dinanti. [Tulis di sini](https://github.com/mandailang/mandailang/issues/new) kata yang keliru, bentuk yang benar, dan daerah asalmu.
 
 ## Lisensi
 
