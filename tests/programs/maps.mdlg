@@ -41,7 +41,7 @@ tuliskon hitung
 # Maps are shared, and copies are not.
 baen asli = {"d": [1]}
 baen sama = asli
-baen salinan = copy(asli)
+baen salinan = tiru(asli)
 tamba(sama.d, 2)
 tuliskon asli, salinan, asli == sama, asli == salinan, {"a": 1, "b": 2} == {"b": 2, "a": 1}
 

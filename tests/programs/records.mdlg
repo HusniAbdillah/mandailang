@@ -30,7 +30,7 @@ baen titik = [Titik(2, 1), Titik(1, 5), Titik(1, 2)]
 susun(titik)
 tuliskon titik
 tuliskon {Titik(1, 1): "a", Titik(0, 9): "b"}
-tuliskon copy(p) == p, gonti([1, 2], karejo(n): Titik(n, n))
+tuliskon tiru(p) == p, gonti([1, 2], karejo(n): Titik(n, n))
 
 # Methods chain from left to right.
 tuliskon " Aek Godang ".trim().lower().sarak().padomu("-")

@@ -3,7 +3,7 @@
 baen a = big("123456789012345678901234567890")
 baen b = big(-987654321)
 tuliskon angko(big(12)) + 0.5, angko(big("-9223372036854775808")), angko([big(1), "2"]), big(["1", 2, a])
-tuliskon round(a) == a, tulisan(a) + "!", "\(b)", bahat(tulisan(a))
+tuliskon hibul(a) == a, tulisan(a) + "!", "\(b)", bahat(tulisan(a))
 
 karejo salah(f)
     cubo

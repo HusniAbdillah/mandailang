@@ -169,6 +169,22 @@ fn mdl001_suggests_the_mandailing_word() {
     check("tuliskon botul manang sala", Syntax, 1, "sanga");
 }
 
+/// These have a Mandailing name, but people arrive with the English one.
+#[test]
+fn familiar_function_names_point_to_ours() {
+    for (familiar, ours) in [
+        ("set([1])", "lugut"),
+        ("copy([1])", "tiru"),
+        ("reverse([1])", "balik"),
+        ("round(1.5)", "hibul"),
+        ("date(0)", "ari"),
+        ("[1].reverse()", "balik"),
+    ] {
+        let hint = format!("Mungkin maksudnya {ours}?");
+        check(&format!("tuliskon {familiar}"), ErrorCode::Name, 1, &hint);
+    }
+}
+
 /// Links shared before the vocabulary review still hold the old words.
 #[test]
 fn replaced_words_point_to_their_successors() {
@@ -242,16 +258,16 @@ fn mdl003_type_mismatch() {
     check("baen t = \"abc\"\nt[0] = \"d\"", Type, 2, "sarak(");
     // Maps, sets, and heaps
     check("tuliskon {{}: 1}", Type, 1, "list yang berisi");
-    check("tuliskon {1, set()}", Type, 1, "list yang berisi");
+    check("tuliskon {1, lugut()}", Type, 1, "list yang berisi");
     check("tamba(heap(), [karejo(): 1])", Type, 1, "list yang berisi");
     check("tamba({}, 1)", Type, 1, "m[\"kunci\"]");
     check("apus([1], 1)", Type, 1, "buat(d, i)");
     check("tuliskon {1, 2}[0]", Type, 1, "kurung siku");
     check("tuliskon map([1])", Type, 1, "map([[");
-    check("tuliskon set(5)", Type, 1, "set([");
+    check("tuliskon lugut(5)", Type, 1, "lugut([");
     check("tuliskon {1} + {2}", Type, 1, "");
     check("tuliskon {1} < {2}", Type, 1, "jenisnya sama");
-    check("tuliskon itoru(5, 1)", Type, 1, "itoru(set(");
+    check("tuliskon itoru(5, 1)", Type, 1, "itoru(lugut(");
     check("tuliskon itoru([1, \"a\"], 1)", Type, 1, "sejenis");
     check("ganop a, b : [1]\nsidung", Type, 1, "sarak");
     // Records and functions
@@ -276,7 +292,7 @@ fn mdl003_type_mismatch() {
         "sejenis",
     );
     // Bits
-    check("tuliskon 1.5 & 2", Type, 1, "round(");
+    check("tuliskon 1.5 & 2", Type, 1, "hibul(");
     check("tuliskon botul | sala", Type, 1, "dohot dan sanga");
     check("tuliskon 1 << 64", Type, 1, "0 sampai 63");
     check("tuliskon 1 >> -1", Type, 1, "0 sampai 63");
@@ -292,7 +308,7 @@ fn mdl003_type_mismatch() {
     check("tuliskon etong([\"a\"])", Type, 1, "etong(");
     check("tuliskon jalaki(5, 5)", Type, 1, "jalaki(");
     check("tuliskon json(jalaki)", Type, 1, "JSON");
-    check("tuliskon date(\"hari ini\")", Type, 1, "sannari()");
+    check("tuliskon ari(\"hari ini\")", Type, 1, "sannari()");
 }
 
 #[test]
@@ -370,9 +386,9 @@ fn mdl007_limits() {
     check("baen d = [[0] * 5000] * 5000", Limit, 1, "perulangan");
     check("tuliskon 1 << 63", Limit, 1, "pakai %");
     check("tuliskon exp(1000)", Limit, 1, "pakai %");
-    check("tuliskon date(10 ** 15)", Limit, 1, "1970");
+    check("tuliskon ari(10 ** 15)", Limit, 1, "1970");
     let cycle = "baen d = []\ntamba(d, d)\n";
-    for use_of_it in ["copy(d)", "json(d)", "{d}", "[d] * 2"] {
+    for use_of_it in ["tiru(d)", "json(d)", "{d}", "[d] * 2"] {
         check(&format!("{cycle}tuliskon {use_of_it}"), Limit, 3, "");
     }
     let twins = format!("{cycle}baen e = []\ntamba(e, e)\ntuliskon d == e");

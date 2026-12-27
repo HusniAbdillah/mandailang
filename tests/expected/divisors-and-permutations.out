@@ -25,6 +25,6 @@ boru anak
 MDL003 next_permutation(...) menemukan nilai yang tidak bisa dibandingkan
 MDL003 next_permutation(...) memerlukan list, bukan teks
 MDL003 permutations(...) menemukan nilai yang tidak bisa dibandingkan
-MDL003 permutations(...) memerlukan list, teks, map, atau set, bukan angka
+MDL003 permutations(...) memerlukan list, teks, map, atau lugut, bukan angka
 MDL007 isi listnya terlalu banyak
 2

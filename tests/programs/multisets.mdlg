@@ -10,7 +10,7 @@ tuliskon itoru(m, 2), iginjang(m, 2), itoru(m, 0), iginjang(m, 6), itoru(m, 5)
 ganop x : m
     tuliskon x
 sidung
-tuliskon list(m), set(m), reverse(m), padomu(m, "-"), susunan(m)
+tuliskon list(m), lugut(m), balik(m), padomu(m, "-"), susunan(m)
 
 karejo susunan(m)
     baen d = list(m)
@@ -19,7 +19,7 @@ karejo susunan(m)
 sidung
 
 # Both copies stand on their own.
-baen lain = copy(m)
+baen lain = tiru(m)
 tuliskon lain == m, apus(lain, 5), lain == m, bahat(lain), bahat(m)
 tuliskon multiset([1, 1, 2]) == multiset([1, 2, 2]), multiset([2, 1]) == multiset([1, 2]), multiset([1]) == {1}
 tuliskon multiset(), bahat(multiset()), multiset("horas")

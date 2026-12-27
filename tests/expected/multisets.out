@@ -20,14 +20,14 @@ multiset([[1, "a"], [2, "b"], [2, "b"]])
 -1
 2 2 0 2 2 0
 MDL006 list untuk menek(...) masih kosong
-MDL003 multiset(...) memerlukan list, teks, map, atau set, bukan angka
-MDL003 set tidak bisa menjadi kunci atau isi set dan heap
+MDL003 multiset(...) memerlukan list, teks, map, atau lugut, bukan angka
+MDL003 lugut tidak bisa menjadi kunci atau isi lugut dan heap
 MDL003 tanda [ ] hanya untuk list, teks, dan map, bukan multiset
 MDL003 buat(...) memerlukan list, bukan multiset
 MDL003 tanda | tidak bisa dipakai untuk multiset dan multiset
-MDL003 multiset tidak bisa menjadi kunci atau isi set dan heap
-MDL003 bahat(...) memerlukan list, teks, atau multiset, bukan set
+MDL003 multiset tidak bisa menjadi kunci atau isi lugut dan heap
+MDL003 bahat(...) memerlukan list, teks, atau multiset, bukan lugut
 MDL003 teks yang dihitung tidak boleh kosong
 MDL003 bahat(...) memerlukan teks, bukan angka
-MDL003 apus(...) hanya untuk map, set, dan multiset
+MDL003 apus(...) hanya untuk map, lugut, dan multiset
 MDL005 bahat memerlukan 1 atau 2 argumen, tetapi diberi 3

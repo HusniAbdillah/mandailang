@@ -84,7 +84,7 @@ impl Generator {
             28 => format!("{}({})", self.name(), self.expr(d)),
             29 => self.function(d),
             30 => format!("{}.g({})", self.name(), self.expr(0)),
-            31 => format!("copy({})", self.expr(d)),
+            31 => format!("tiru({})", self.expr(d)),
             32 => format!("buat({})", self.name()),
             33 => format!("bahat({}, {})", self.sequence(), self.expr(d)),
             34 => format!("apus({}, {})", self.name(), self.expr(0)),

@@ -7,7 +7,7 @@ botul sala 97 b é
 3.14 2.000 0 5
 3 -3 7 -3 3 3 2.5 1.4142135623730951 4
 0 1 1 0 3.141593
-3.5 0 7 angka teks benar/salah list set heap kosong
+3.5 0 7 angka teks benar/salah list lugut heap kosong
 {"3": [1, 2], "a": [1, 2.5, true, null], "b": {"c": "\"kutip\"\n"}}
 [1, 2, 2]
 {"isi": [1, -2.5, 1000, botul, kosong, {}], "nama": "Aek é 😀"} 1001 []

@@ -4,7 +4,7 @@ baen s = {3, 1, 2, 3}
 tamba(s, 0)
 tuliskon s, bahat(s), adong(s, 2), apus(s, 2), apus(s, 2), s
 tuliskon {1, 2} | {2, 3}, {1, 2} & {2, 3}, {1, 2} ^ {2, 3}, {1, 2} - {2, 3}
-tuliskon set(), bahat(set()), set([2, 1, 2]), set("horas"), list({2, 1}), {1, 2} == {2, 1}
+tuliskon lugut(), bahat(lugut()), lugut([2, 1, 2]), lugut("horas"), list({2, 1}), {1, 2} == {2, 1}
 tuliskon itoru(s, 2), iginjang(s, 2), itoru(s, -1), iginjang(s, 9)
 ganop x : {"b", "a"}
     tuliskon x
