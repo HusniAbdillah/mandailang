@@ -1,0 +1,45 @@
+# title: Rute termurah
+# about: Mencari ongkos terkecil dari satu kampung ke semua kampung lain dengan heap (Dijkstra).
+
+baen jalan = [
+    ["A", "B", 4],
+    ["A", "C", 1],
+    ["C", "B", 2],
+    ["B", "D", 5],
+    ["C", "D", 8],
+    ["D", "E", 3]
+]
+
+# Untuk tiap kampung, simpan tetangganya dan ongkos ke sana.
+baen tetangga = {}
+ganop dari, ke, ongkos : jalan
+    ganop awal, akhir : [[dari, ke], [ke, dari]]
+        anggo !adong(tetangga, awal)
+            tetangga[awal] = []
+        sidung
+        tamba(tetangga[awal], [akhir, ongkos])
+    sidung
+sidung
+
+karejo rute_termurah(awal)
+    baen terbaik = {awal: 0}
+    baen antrean = heap([[0, awal]])
+    salolot bahat(antrean) > 0
+        baen total, kampung = buat(antrean)
+        anggo total > terbaik[kampung]
+            torus
+        sidung
+        ganop tujuan, ongkos : tetangga[kampung]
+            baen baru = total + ongkos
+            anggo !adong(terbaik, tujuan) sanga baru < terbaik[tujuan]
+                terbaik[tujuan] = baru
+                tamba(antrean, [baru, tujuan])
+            sidung
+        sidung
+    sidung
+    mulak terbaik
+sidung
+
+ganop kampung, ongkos : rute_termurah("A")
+    tuliskon "A ke \(kampung): \(ongkos)"
+sidung
