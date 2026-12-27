@@ -36,13 +36,14 @@ impl Generator {
                     "f",
                     "heap([2, 1])",
                     "multiset([2, 1, 2])",
-                ][self.pick(8) as usize]
+                    "big(7)",
+                ][self.pick(9) as usize]
                     .into(),
                 _ => self.name().into(),
             };
         }
         let d = depth - 1;
-        match self.pick(37) {
+        match self.pick(38) {
             0..=6 => {
                 let ops = [
                     "+", "-", "*", "/", "//", "%", "**", "==", "!=", "<", ">=", "dohot", "sanga",
@@ -87,6 +88,7 @@ impl Generator {
             32 => format!("buat({})", self.name()),
             33 => format!("bahat({}, {})", self.sequence(), self.expr(d)),
             34 => format!("apus({}, {})", self.name(), self.expr(0)),
+            36 => format!("big({})", self.expr(d)),
             35 => {
                 let call = ["gcd", "lcm"][self.pick(2) as usize];
                 format!("{call}({}, {})", self.expr(d), self.expr(d))
