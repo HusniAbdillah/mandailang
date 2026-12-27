@@ -1,0 +1,24 @@
+karejo ransel(n, w)
+    baen dp = []
+    baen j = 0
+    salolot j <= w
+        tamba(dp, 0)
+        j = j + 1
+    sidung
+    baen i = 1
+    salolot i <= n
+        baen berat = i % 37 + 1
+        baen nilai = i * 7 % 101
+        j = w
+        salolot j >= berat
+            baen v = dp[j - berat] + nilai
+            anggo v > dp[j]
+                dp[j] = v
+            sidung
+            j = j - 1
+        sidung
+        i = i + 1
+    sidung
+    mulak dp[w]
+sidung
+tuliskon ransel(200, 100000)

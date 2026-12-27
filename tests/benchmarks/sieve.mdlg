@@ -1,0 +1,23 @@
+karejo saring(n)
+    baen prima = []
+    baen i = 0
+    salolot i <= n
+        tamba(prima, botul)
+        i = i + 1
+    sidung
+    baen c = 0
+    i = 2
+    salolot i <= n
+        anggo prima[i]
+            c = c + 1
+            baen j = i * i
+            salolot j <= n
+                prima[j] = sala
+                j = j + i
+            sidung
+        sidung
+        i = i + 1
+    sidung
+    mulak c
+sidung
+tuliskon saring(5000000)

@@ -1,0 +1,7 @@
+karejo fib(n)
+    anggo n < 2
+        mulak n
+    sidung
+    mulak fib(n - 1) + fib(n - 2)
+sidung
+tuliskon fib(32)

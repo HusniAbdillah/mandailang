@@ -1,0 +1,8 @@
+baen n = angko(sapai "")
+baen s = 0
+baen i = 0
+salolot i < n
+    s = s + angko(sapai "")
+    tuliskon s
+    i = i + 1
+sidung
