@@ -3,7 +3,7 @@
 use std::cmp::Ordering;
 use std::rc::Rc;
 
-use crate::runtime::{Text, Value};
+use crate::runtime::{Shape, Value};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BinaryOp {
@@ -20,6 +20,11 @@ pub enum BinaryOp {
     Le,
     Gt,
     Ge,
+    BitAnd,
+    BitOr,
+    BitXor,
+    ShiftLeft,
+    ShiftRight,
 }
 
 impl BinaryOp {
@@ -27,6 +32,11 @@ impl BinaryOp {
     pub fn is_comparison(self) -> bool {
         use BinaryOp::{Eq, Ge, Gt, Le, Lt, Ne};
         matches!(self, Eq | Ne | Lt | Le | Gt | Ge)
+    }
+
+    pub fn is_bitwise(self) -> bool {
+        use BinaryOp::{BitAnd, BitOr, BitXor, ShiftLeft, ShiftRight};
+        matches!(self, BitAnd | BitOr | BitXor | ShiftLeft | ShiftRight)
     }
 
     /// Whether a comparison holds for two values in this order. Always false
@@ -58,6 +68,11 @@ impl BinaryOp {
             BinaryOp::Le => "<=",
             BinaryOp::Gt => ">",
             BinaryOp::Ge => ">=",
+            BinaryOp::BitAnd => "&",
+            BinaryOp::BitOr => "|",
+            BinaryOp::BitXor => "^",
+            BinaryOp::ShiftLeft => "<<",
+            BinaryOp::ShiftRight => ">>",
         }
     }
 }
@@ -80,14 +95,44 @@ pub enum ExprKind {
     Literal(Value),
     Name(Rc<str>),
     List(Vec<Expr>),
+    /// `{key: value}`
+    Map(Vec<(Expr, Expr)>),
+    /// `{a, b}`
+    Set(Vec<Expr>),
+    /// `"umur \(n) tahun"`: the parts, joined as text.
+    Template(Vec<Expr>),
     Index(Box<Expr>, Box<Expr>),
     Slice(Box<Expr>, Box<Range>),
+    /// `target.name`
+    Field(Box<Expr>, Rc<str>),
+    /// A call by name; `x.f(y)` is another way to write `f(x, y)`.
     Call(Rc<str>, Vec<Expr>),
-    Ask(Rc<Text>),
+    /// A call of a value, such as `d[0](x)`.
+    CallValue(Box<Expr>, Vec<Expr>),
+    /// `karejo(x): x * 2`
+    Lambda(Rc<Function>),
+    /// The prompt is a text or a template.
+    Ask(Box<Expr>),
     Neg(Box<Expr>),
     Not(Box<Expr>),
+    /// `~n`
+    Invert(Box<Expr>),
     Binary(BinaryOp, Box<Expr>, Box<Expr>),
     Logical(LogicalOp, Box<Expr>, Box<Expr>),
+}
+
+impl Expr {
+    /// The name that errors about a call use, or `None` if this is not a call.
+    pub fn callee(&self) -> Option<&str> {
+        match &self.kind {
+            ExprKind::Call(name, _) => Some(name),
+            ExprKind::CallValue(callee, _) => Some(match &callee.kind {
+                ExprKind::Name(name) | ExprKind::Field(_, name) => name,
+                _ => "karejo",
+            }),
+            _ => None,
+        }
+    }
 }
 
 /// `start..end`, or `start..=end` if `inclusive`.
@@ -128,6 +173,16 @@ pub enum StmtKind {
         op: Option<BinaryOp>,
         value: Expr,
     },
+    /// `record.name = value`, or with an operator.
+    AssignField {
+        target: Expr,
+        name: Rc<str>,
+        op: Option<BinaryOp>,
+        value: Expr,
+    },
+    /// Statements with a scope of their own, without a word for it. Written
+    /// as `a, b = b, a`.
+    Block(Vec<Stmt>),
     Print(Expr),
     If {
         /// Tried in order; the first one that holds runs.
@@ -139,14 +194,27 @@ pub enum StmtKind {
         body: Vec<Stmt>,
     },
     For {
-        name: Rc<str>,
+        /// Several names take each item apart, like [`StmtKind::LetMany`].
+        names: Vec<Rc<str>>,
         sequence: Sequence,
         body: Vec<Stmt>,
     },
     Break,
     Continue,
+    /// `cubo`: `rescue` runs if `body` fails, with the error in `error`.
+    Try {
+        body: Vec<Stmt>,
+        error: Rc<str>,
+        rescue: Vec<Stmt>,
+    },
     Function(Rc<Function>),
+    /// `bontuk Name(field, field)`
+    Shape(Rc<Shape>),
+    /// `pake "file"`. Only the linker sees these.
+    Use(Rc<str>),
     Return(Expr),
+    /// The body of an unnamed function, which need not have a value.
+    Yield(Expr),
     Call(Expr),
     /// REPL only: evaluate, then print the value if there is one.
     Show(Expr),
@@ -158,6 +226,9 @@ pub struct Function {
     pub params: Vec<Rc<str>>,
     pub body: Vec<Stmt>,
     pub line: u32,
+    /// Outer variables that an unnamed function may use. Always empty for
+    /// functions with a name.
+    pub outer: Vec<Rc<str>>,
 }
 
 pub type Program = Vec<Stmt>;
@@ -177,9 +248,22 @@ pub fn declared_names(program: &[Stmt], out: &mut Vec<Rc<str>>) {
                 }
                 declared_names(otherwise, out);
             }
-            StmtKind::For { name, body, .. } => {
-                out.push(name.clone());
+            StmtKind::For { names, body, .. } => {
+                out.extend(names.iter().cloned());
                 declared_names(body, out);
+            }
+            StmtKind::Try {
+                body,
+                error,
+                rescue,
+            } => {
+                declared_names(body, out);
+                out.push(error.clone());
+                declared_names(rescue, out);
+            }
+            StmtKind::Shape(shape) => {
+                out.push(shape.name.clone());
+                out.extend(shape.fields.iter().cloned());
             }
             StmtKind::While { body, .. } => declared_names(body, out),
             StmtKind::Function(f) => {
