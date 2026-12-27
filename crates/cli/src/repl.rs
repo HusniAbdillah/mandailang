@@ -1,18 +1,18 @@
 //! Interactive mode.
 
 use std::io::{self, BufRead, IsTerminal, Write};
+use std::path::Path;
 
 use mandailang_core::VERSION;
-use mandailang_core::engine::Vm;
-use mandailang_core::syntax::parse_repl;
+use mandailang_core::syntax::{Sources, parse_repl};
 
 use crate::CliResult;
-use crate::runner::{Stop, drive, read_line, seed};
+use crate::runner::{Stop, drive, new_vm, read_line};
 
 pub fn start() -> CliResult {
     let mut input = io::stdin().lock();
     let interactive = io::stdin().is_terminal();
-    let mut vm = Vm::new(seed());
+    let mut vm = new_vm();
     if interactive {
         println!("Horas! MandaiLang {VERSION}. Ketik keluar untuk berhenti.");
     }
@@ -21,7 +21,7 @@ pub fn start() -> CliResult {
         if entry.trim() == "keluar" {
             break;
         }
-        let program = match parse_repl(&entry) {
+        let program = match parse_repl(&entry, Some(Path::new(".")), &mut vm.sources) {
             Ok(p) => p,
             Err(e) => {
                 eprintln!("{e}");
@@ -29,7 +29,7 @@ pub fn start() -> CliResult {
             }
         };
         vm.load(&program);
-        match drive(&mut vm, &mut input) {
+        match drive(&mut vm, &mut input, &mut io::stdout().lock(), None) {
             Ok(()) => {}
             Err(Stop::Program(e)) => eprintln!("{e}"),
             Err(Stop::OutputClosed) => break,
@@ -54,7 +54,9 @@ fn read_entry(input: &mut impl BufRead, interactive: bool) -> Option<String> {
         entry.push_str(&line);
         entry.push('\n');
         let gave_up = entry.ends_with("\n\n\n");
-        let unfinished = parse_repl(&entry).is_err_and(|e| e.incomplete);
+        // Without a folder no files are read before the entry is complete.
+        let program = parse_repl(&entry, None, &mut Sources::default());
+        let unfinished = program.is_err_and(|e| e.incomplete);
         if !unfinished || gave_up {
             return Some(entry);
         }
