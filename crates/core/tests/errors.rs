@@ -58,7 +58,12 @@ fn mdl001_syntax() {
     check("anggo botul:\nsidung", Syntax, 1, "Hapus \":\"");
     check("// catatan", Syntax, 1, "#");
     // Loops
-    check("tuliskon 1\nsatiop x : [1]\ntuliskon x", Syntax, 2, "sidung");
+    check(
+        "tuliskon 1\nsatiop x : [1]\ntuliskon x",
+        Syntax,
+        2,
+        "sidung",
+    );
     check("satiop x [1]\nsidung", Syntax, 1, "satiop x : list");
     check("satiop : [1]\nsidung", Syntax, 1, "satiop x : list");
     check("satiop i : 1..\nsidung", Syntax, 1, "Lengkapi");
