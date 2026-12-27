@@ -41,7 +41,7 @@ Kata di tabel ini dipilih dari sumber tertulis dan **menunggu keputusan pemilik 
 
 | Konsep | Terpilih | Arti | Sumber | Keyakinan |
 |---|---|---|---|---|
-| ulangi untuk tiap isi | `ganop` | tiap, setiap | KAM 105 *ganop* "1 tiap; setiap" | tinggi |
+| ulangi untuk tiap isi | **`satiop`** | setiap | TPP; BRIN 258 (`Mdl satiop`: "Satiop saat ita mangan" = setiap saat kita makan); KAM 14 *satiop dot ari rayo* "setiap menyambut lebaran". Menggantikan *ganop*, yang di KAM 105 berarti "tiap; setiap" tetapi juga "genap" | tinggi |
 | keluar dari perulangan | `honti` | berhenti | BRIN 111 (`Mdl honti`) "Ulang honti marsapa". TPP memilih *so* untuk tombol Henti, jadi *so* bisa menjadi pilihan lain | tinggi |
 | ke putaran berikutnya | `torus` | terus | BRIN 279 (`Mdl torus`); KAM 164 "torus maridi au" | tinggi |
 | jenis nilai buatan sendiri | `bontuk` | bentuk | KAM 69; BRIN 46 | tinggi |
