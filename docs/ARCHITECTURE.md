@@ -45,7 +45,32 @@ Pohon dikerjakan dari bawah, jadi `3 * 4` dihitung sebelum ditambah 2.
 | Diubah menjadi bytecode | `engine/compiler` | kalikan, tambahkan, tampilkan |
 | Dijalankan | `engine/vm` | 12, lalu 14, lalu `14` tampil di layar |
 
+Bytecode untuk baris itu, dengan nama instruksi dari `engine/bytecode.rs`:
+
+| Instruksi | Isi tumpukan setelahnya |
+|---|---|
+| `Const` 2 | 2 |
+| `BinaryBoth` kali, 3, 4 | 2, 12 |
+| `Binary` tambah | 14 |
+| `Print` | kosong; `14` masuk ke output |
+| `Halt` | program selesai |
+
 Error saat program berjalan, misalnya pembagian dengan nol, muncul di tahap terakhir dengan nomor barisnya.
+
+## Di dalam mesin virtual
+
+Mesin virtual memakai tumpukan (*stack*): instruksi mengambil nilai dari atas tumpukan dan menaruh hasilnya di sana.
+
+- **Dua lintasan.** Kompilator mendaftarkan semua fungsi dulu, jadi fungsi boleh dipanggil sebelum baris yang membuatnya.
+- **Instruksi gabungan.** Urutan yang sering muncul di perulangan dijadikan satu instruksi, misalnya `BinaryBoth` dan `LoopRange`. Hasilnya sama, hanya lebih cepat.
+- **Nilai.** Tipe dicek saat berjalan. Bilangan bulat disimpan dalam 64 bit, sedangkan teks dan koleksi memakai penghitung referensi (`Rc`), jadi tidak ada *garbage collector*.
+- **Penanganan error.** `Try` mencatat tinggi tumpukan. Saat ada error, tumpukan dikembalikan ke tinggi itu dan program lanjut ke bagian penanganannya.
+- **Nomor baris.** Tiap instruksi menyimpan nomor barisnya. Baris file dari `pake` dinomori mulai 2^24, lalu `Sources::place` mengubahnya kembali menjadi nama file dan baris.
+- **Bisa dijeda.** Semua keadaan ada di tumpukan milik mesin, bukan tumpukan Rust. Jadi `run(budget)` bisa berhenti di tengah program dan dilanjutkan nanti.
+
+## Di dalam penulis C++
+
+`mdl cpp` menulis bagian `export/cpp/runtime` yang diperlukan, lalu program penggunanya. `shake.rs` menelusuri nama yang dipakai program, dan bagian runtime yang tidak terpakai dibuang karena situs lomba membatasi ukuran kiriman. C++ boleh menghitung argumen fungsi dalam urutan apa pun, jadi operand selalu ditulis dalam kurung kurawal, yang urutannya pasti.
 
 ## Isi folder
 
@@ -122,10 +147,45 @@ flowchart TD
 
 Akun, papan peringkat, dan penyimpanan lintas perangkat baru bisa dibuat kalau ada backend.
 
+### Dari tombol Jalankan sampai hasil
+
+```mermaid
+sequenceDiagram
+    participant H as Halaman
+    participant W as Web Worker
+    participant M as Mesin WebAssembly
+    H->>W: run dengan kode program
+    W->>M: mdl_load
+    loop potongan sekitar 12 milidetik
+        W->>M: mdl_run(10000)
+        M-->>W: status dan output
+        W-->>H: output
+    end
+    M-->>W: needs-input
+    W-->>H: ask
+    H->>W: answer
+    W->>M: mdl_answer
+    M-->>W: done atau failed
+    W-->>H: done atau failed
+```
+
+| Bagian | Cara kerjanya |
+|---|---|
+| Memuat mesin | halaman mengompilasi `mandailang.wasm` sekali, lalu mengirim modulnya ke worker |
+| Mengirim teks | `mdl_input` menyediakan tempat di memori mesin, lalu teksnya disalin sebagai UTF-8 |
+| Menerima hasil | mesin menulis JSON, dibaca lewat `mdl_result` dan `mdl_result_len` |
+| Jatah kerja | satu `mdl_run` paling banyak 10.000 satuan, yaitu putaran perulangan, panggilan, dan pekerjaan besar |
+| Jeda | `MessageChannel` melanjutkan potongan berikutnya tanpa jeda minimum seperti pada `setTimeout` |
+| Output | dikirim kira-kira tiap 50 milidetik; kiriman yang lewat 20.000 karakter dipotong dan ditandai |
+
+Pesannya didefinisikan di `web/src/engine/protocol.ts`. Dua sisi penghubung mesinnya adalah `crates/wasm/src/lib.rs` dan `web/src/engine/wasm.ts`.
+
 ### Keamanan
 
-- Program tidak bisa membaca file, membuka jaringan, atau menyentuh halaman. Hubungannya dengan halaman hanya lewat pesan.
-- Program berhenti setelah 5 detik menghitung. Worker yang tidak menjawab tombol Hentikan dalam 1 detik diganti baru.
+- Modul WebAssembly tidak mengimpor satu fungsi pun. Jadi program tidak punya jalan ke jaringan, file, atau halaman; waktu dan angka acak awal pun diberikan oleh worker.
+- `baca` dan `simpan` ditolak dengan MDL010, karena `World.files` hanya dinyalakan oleh `mdl`.
+- Program berhenti setelah 5 detik menghitung, tidak termasuk waktu menunggu jawaban. Worker yang tidak menjawab tombol Hentikan dalam 1 detik diganti baru.
+- Angka acaknya memakai SplitMix64, yang tidak cocok untuk kata sandi atau keperluan keamanan.
 - Program dan hasilnya ditampilkan sebagai teks, bukan HTML.
 - `web/public/_headers` melarang situs ditampilkan di dalam situs lain dan melarang browser menebak jenis file. Content-Security-Policy belum dipasang.
 
@@ -152,7 +212,7 @@ Tidak ada data bersama antarpengunjung, jadi tidak ada yang bisa saling menimpa 
 |---|---|
 | `crates/core/tests/programs.rs` | output semua program di `examples` dan `tests/programs` |
 | `crates/core/tests/errors.rs` | isi pesan error |
-| `crates/core/tests/differential.rs` | mesin virtual dan interpreter pohon selalu sepakat |
+| `crates/core/tests/differential.rs` | 4.000 program acak: mesin virtual dan interpreter pohon selalu sepakat |
 | `crates/core/tests/cpp.rs` | program acuan dan program acak memberi hasil yang sama lewat C++; dilewati kalau tidak ada `g++` |
 | `crates/core/tests/documents.rs` | contoh di README, tutorial, dan spesifikasi menampilkan output yang sebenarnya |
 | `crates/core/tests/release.rs` | nomor versi sama di semua paket |
