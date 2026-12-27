@@ -21,7 +21,7 @@ pub fn apply(op: BinaryOp, a: &Value, b: &Value) -> Option<Result<Value>> {
         (Value::Big(_), Value::Float(_)) | (Value::Float(_), Value::Big(_)) => {
             Err(Error::type_mismatch(
                 format!("tanda {} untuk big memerlukan bilangan bulat", op.symbol()),
-                "Bulatkan dulu dengan round(...), atau pakai // 1.",
+                "Bulatkan dulu dengan hibul(...), atau pakai // 1.",
             ))
         }
         _ => return None,

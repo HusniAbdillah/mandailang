@@ -59,7 +59,7 @@ pub(super) fn items(name: &str, collection: Option<&Value>) -> Result<Vec<Value>
         Some(other) => sequence::snapshot(other, false).ok_or_else(|| {
             wrong_type(
                 name,
-                "list, teks, map, atau set",
+                "list, teks, map, atau lugut",
                 other,
                 &format!("{name}([3, 1, 2])"),
             )

@@ -314,7 +314,7 @@ impl Value {
             Value::Bool(_) => "benar/salah",
             Value::List(_) => "list",
             Value::Map(_) => "map",
-            Value::Set(_) => "set",
+            Value::Set(_) => "lugut",
             Value::Multiset(_) => "multiset",
             Value::Heap(_) => "heap",
             Value::Record(_) => "bontuk",
@@ -355,7 +355,7 @@ impl Value {
             Value::List(_) => ("[", "]"),
             Value::Map(_) => ("{", "}"),
             // `{}` is the empty map.
-            Value::Set(s) if s.0.borrow().is_empty() => return f.write_str("set()"),
+            Value::Set(s) if s.0.borrow().is_empty() => return f.write_str("lugut()"),
             Value::Set(_) => ("{", "}"),
             Value::Multiset(_) => ("multiset([", "])"),
             Value::Heap(_) => ("heap([", "])"),

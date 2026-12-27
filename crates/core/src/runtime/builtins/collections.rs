@@ -166,14 +166,14 @@ pub(super) fn remove(target: &Value, item: &Value) -> Result<Value> {
         Value::Multiset(m) => m.0.borrow_mut().remove(&item),
         Value::List(_) => {
             return Err(Error::type_mismatch(
-                "apus(...) hanya untuk map, set, dan multiset",
+                "apus(...) hanya untuk map, lugut, dan multiset",
                 "Untuk menghapus isi list di indeks i, pakai buat(d, i).",
             ));
         }
         other => {
             return Err(wrong_type(
                 "apus",
-                "map, set, atau multiset",
+                "map, lugut, atau multiset",
                 other,
                 "apus(m, \"kunci\")",
             ));

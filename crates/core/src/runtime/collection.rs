@@ -49,7 +49,7 @@ fn check_key(value: &Value, depth: usize) -> Result<()> {
         | Value::Heap(_)
         | Value::Function(_) => Err(Error::type_mismatch(
             format!(
-                "{} tidak bisa menjadi kunci atau isi set dan heap",
+                "{} tidak bisa menjadi kunci atau isi lugut dan heap",
                 value.type_name()
             ),
             "Pakai angka, teks, atau list yang berisi angka dan teks.",
@@ -231,10 +231,10 @@ pub(super) fn neighbour(name: &str, target: &Value, value: &Value, side: Side) -
         other => {
             return Err(Error::type_mismatch(
                 format!(
-                    "{name}(...) memerlukan set, map, atau list yang urut, bukan {}",
+                    "{name}(...) memerlukan lugut, map, atau list yang urut, bukan {}",
                     other.type_name()
                 ),
-                format!("Contoh: {name}(set([1, 5, 9]), 6)."),
+                format!("Contoh: {name}(lugut([1, 5, 9]), 6)."),
             ));
         }
     };

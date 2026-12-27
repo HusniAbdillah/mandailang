@@ -139,7 +139,7 @@ pub fn next_item(target: &mut Value, cursor: &mut i64, pairs: bool) -> Result<Op
         _ => {
             return Err(Error::type_mismatch(
                 format!(
-                    "ganop memerlukan list, teks, map, set, atau rentang, bukan {}",
+                    "ganop memerlukan list, teks, map, lugut, atau rentang, bukan {}",
                     target.type_name()
                 ),
                 "Untuk menghitung dari 0 sampai sebelum n, tulis ganop i : 0..n.",

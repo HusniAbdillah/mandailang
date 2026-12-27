@@ -16,15 +16,15 @@ pub(super) fn date(seconds: &Value) -> Result<Value> {
         Value::Float(n) => n.get().floor() as i64,
         other => {
             return Err(Error::type_mismatch(
-                format!("date(...) memerlukan angka, bukan {}", other.type_name()),
-                "Contoh: date(sannari() + 7 * 3600) untuk waktu WIB.",
+                format!("ari(...) memerlukan angka, bukan {}", other.type_name()),
+                "Contoh: ari(sannari() + 7 * 3600) untuk waktu WIB.",
             ));
         }
     };
     if !RANGE.contains(&seconds) {
         return Err(Error::limit(
             "tanggalnya di luar tahun 1 sampai 9999",
-            "date(...) menerima detik sejak 1 Januari 1970.",
+            "ari(...) menerima detik sejak 1 Januari 1970.",
         ));
     }
     let (days, time) = (seconds.div_euclid(DAY), seconds.rem_euclid(DAY));

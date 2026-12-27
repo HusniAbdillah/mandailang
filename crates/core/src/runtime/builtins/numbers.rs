@@ -81,7 +81,7 @@ fn one_big(value: &Value) -> Result<Value> {
         },
         Value::Float(n) => Err(Error::type_mismatch(
             format!("big(...) memerlukan bilangan bulat, bukan {}", n.get()),
-            "Bulatkan dulu dengan round(...), atau pakai // 1.",
+            "Bulatkan dulu dengan hibul(...), atau pakai // 1.",
         )),
         other => Err(wrong_type(
             "big",

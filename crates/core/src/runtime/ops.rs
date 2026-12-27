@@ -124,7 +124,7 @@ fn bits_failed(op: BinaryOp, a: &Value, b: &Value) -> Error {
     }
     Error::type_mismatch(
         format!("tanda {} hanya untuk bilangan bulat", op.symbol()),
-        "Bulatkan dulu dengan round(...), atau pakai // 1.",
+        "Bulatkan dulu dengan hibul(...), atau pakai // 1.",
     )
 }
 
