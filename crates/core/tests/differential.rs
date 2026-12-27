@@ -9,6 +9,7 @@ struct Generator {
     state: u64,
     source: String,
     counters: usize,
+    loops: usize,
 }
 
 const NAMES: [&str; 5] = ["a", "b", "c", "d", "e"];
@@ -36,19 +37,33 @@ impl Generator {
             };
         }
         let d = depth - 1;
-        match self.pick(12) {
+        match self.pick(17) {
             0..=6 => {
                 let ops = [
-                    "+", "-", "*", "/", "%", "==", "!=", "<", ">=", "dohot", "sanga",
+                    "+", "-", "*", "/", "//", "%", "**", "==", "!=", "<", ">=", "dohot", "sanga",
                 ];
-                let op = ops[self.pick(11) as usize];
+                let op = ops[self.pick(13) as usize];
                 format!("({} {op} {})", self.expr(d), self.expr(d))
             }
             7 => format!("f({})", self.expr(d)),
             8 => format!("g({}, {})", self.expr(d), self.expr(d)),
             9 => format!("tulisan({})", self.expr(d)),
             10 => format!("[{}, {}][{}]", self.expr(d), self.expr(d), self.pick(3)),
-            _ => format!("!({})", self.expr(d)),
+            11 => format!("!({})", self.expr(d)),
+            12 => format!("{}[{}..{}]", self.sequence(), self.pick(3), self.pick(5)),
+            13 => format!("{}[{}..]", self.sequence(), self.expr(d)),
+            14 => format!("menek({}, {})", self.expr(d), self.expr(d)),
+            15 => format!("godang([{}, {}])", self.expr(d), self.expr(d)),
+            _ => format!("padomu({}, \"-\")", self.sequence()),
+        }
+    }
+
+    fn sequence(&mut self) -> String {
+        match self.pick(4) {
+            0 => "\"aek \u{e9} godang\"".into(),
+            1 => "sarak(\"3 1 2\")".into(),
+            2 => format!("[{}, 2.5, {}]", self.expr(0), self.expr(0)),
+            _ => self.name().into(),
         }
     }
 
@@ -66,33 +81,76 @@ impl Generator {
     fn stmt(&mut self, depth: u32, in_function: bool) {
         let e = self.expr(2);
         let name = self.name();
-        match self.pick(if depth == 0 { 7 } else { 11 }) {
+        if self.loops > 0 && self.pick(6) == 0 {
+            let word = ["honti", "torus"][self.pick(2) as usize];
+            // Half the time under a condition, so that code after it runs.
+            let line = match self.pick(2) {
+                0 => word.into(),
+                _ => format!("anggo {} < 2\n{word}\nsidung", self.pick(4)),
+            };
+            return self.line(&line);
+        }
+        match self.pick(if depth == 0 { 11 } else { 18 }) {
+            7 => {
+                let op = ["+=", "-=", "*=", "/=", "//=", "%=", "**="][self.pick(7) as usize];
+                self.line(&format!("{name} {op} {e}"));
+            }
+            8 => {
+                let index = self.pick(3);
+                self.line(&format!("{name}[{index}] += {e}"));
+            }
+            9 => {
+                let other = self.name();
+                if other != name {
+                    self.line(&format!("baen {name}, {other} = [{e}, {name}]"));
+                }
+            }
+            10 => self.line(&format!("susun({name})")),
             0 | 1 => self.line(&format!("baen {name} = {e}")),
             2 => self.line(&format!("{name} = {e}")),
             3 | 4 => self.line(&format!("tuliskon {e}")),
             5 if in_function => self.line(&format!("mulak {e}")),
             5 => self.line(&format!("g({e}, 1)")),
             6 => self.line(&format!("tamba([{e}], {e})")),
-            7 | 8 => {
+            11 | 12 => {
                 let n = self.pick(6);
                 self.line(&format!("anggo {n} < 3"));
                 self.block(depth - 1, in_function);
+                if self.pick(3) == 0 {
+                    self.line(&format!("anggo inda anggo {name} == {n}"));
+                    self.block(depth - 1, in_function);
+                }
                 if self.pick(2) == 0 {
                     self.line("anggo inda");
                     self.block(depth - 1, in_function);
                 }
                 self.line("sidung");
             }
+            13..=15 => {
+                let sequence = match self.pick(3) {
+                    0 => format!("{}..{}", self.pick(3), self.pick(5)),
+                    1 => format!("{}..={}", self.pick(3), self.pick(5)),
+                    _ => self.sequence(),
+                };
+                self.line(&format!("ganop {name} : {sequence}"));
+                self.loop_body(depth, in_function);
+            }
             _ => {
                 self.counters += 1;
                 let i = format!("i{}", self.counters);
                 self.line(&format!("baen {i} = 0"));
                 self.line(&format!("salolot {i} < 3"));
-                self.line(&format!("{i} = {i} + 1"));
-                self.block(depth - 1, in_function);
-                self.line("sidung");
+                self.line(&format!("{i} += 1"));
+                self.loop_body(depth, in_function);
             }
         }
+    }
+
+    fn loop_body(&mut self, depth: u32, in_function: bool) {
+        self.loops += 1;
+        self.block(depth - 1, in_function);
+        self.loops -= 1;
+        self.line("sidung");
     }
 
     fn program(seed: u64) -> String {
@@ -100,6 +158,7 @@ impl Generator {
             state: seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1,
             source: String::new(),
             counters: 0,
+            loops: 0,
         };
         // Defining every name first lets most programs get past line one.
         for name in NAMES {
