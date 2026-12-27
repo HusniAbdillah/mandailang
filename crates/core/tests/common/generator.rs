@@ -35,13 +35,14 @@ impl Generator {
                     "T(1, 2)",
                     "f",
                     "heap([2, 1])",
-                ][self.pick(7) as usize]
+                    "multiset([2, 1, 2])",
+                ][self.pick(8) as usize]
                     .into(),
                 _ => self.name().into(),
             };
         }
         let d = depth - 1;
-        match self.pick(34) {
+        match self.pick(37) {
             0..=6 => {
                 let ops = [
                     "+", "-", "*", "/", "//", "%", "**", "==", "!=", "<", ">=", "dohot", "sanga",
@@ -84,6 +85,12 @@ impl Generator {
             30 => format!("{}.g({})", self.name(), self.expr(0)),
             31 => format!("copy({})", self.expr(d)),
             32 => format!("buat({})", self.name()),
+            33 => format!("bahat({}, {})", self.sequence(), self.expr(d)),
+            34 => format!("apus({}, {})", self.name(), self.expr(0)),
+            35 => {
+                let call = ["gcd", "lcm"][self.pick(2) as usize];
+                format!("{call}({}, {})", self.expr(d), self.expr(d))
+            }
             _ => format!(
                 "{}({}, {})",
                 ["itoru", "iginjang"][self.pick(2) as usize],
@@ -103,10 +110,12 @@ impl Generator {
     }
 
     fn sequence(&mut self) -> String {
-        match self.pick(7) {
+        match self.pick(9) {
             4 => format!("{{2: {}, \"k\": 1}}", self.expr(0)),
             5 => "{4, 2, \"z\"}".into(),
             6 => "[[1, 2], [3, 4]]".into(),
+            7 => format!("multiset([1, {}, 1])", self.expr(0)),
+            8 => format!("permutations([2, {}])", self.expr(0)),
             0 => "\"aek \u{e9} godang\"".into(),
             1 => "sarak(\"3 1 2\")".into(),
             2 => format!("[{}, 2.5, {}]", self.expr(0), self.expr(0)),
@@ -137,7 +146,7 @@ impl Generator {
             };
             return self.line(&line);
         }
-        match self.pick(if depth == 0 { 16 } else { 28 }) {
+        match self.pick(if depth == 0 { 17 } else { 29 }) {
             7 => {
                 let op = ["+=", "-=", "*=", "/=", "//=", "%=", "**="][self.pick(7) as usize];
                 self.line(&format!("{name} {op} {e}"));
@@ -177,7 +186,8 @@ impl Generator {
                 self.line(&format!("{name}, {other} = {other}, {e}"));
             }
             15 => self.line(&format!("tolak({e})")),
-            16..=18 => {
+            16 => self.line(&format!("tuliskon next_permutation({name}), {name}")),
+            17..=19 => {
                 self.line("cubo");
                 self.block(depth - 1, in_function);
                 let error = self.name();
@@ -188,12 +198,12 @@ impl Generator {
                 self.block(depth - 1, in_function);
                 self.line("sidung");
             }
-            19 | 20 => {
+            20 | 21 => {
                 let sequence = self.sequence();
                 self.line(&format!("ganop k, {name} : {sequence}\ntuliskon k"));
                 self.loop_body(depth, in_function);
             }
-            21 | 22 => {
+            22 | 23 => {
                 let n = self.pick(6);
                 self.line(&format!("anggo {n} < 3"));
                 self.block(depth - 1, in_function);
@@ -207,7 +217,7 @@ impl Generator {
                 }
                 self.line("sidung");
             }
-            23..=25 => {
+            24..=26 => {
                 let sequence = match self.pick(3) {
                     0 => format!("{}..{}", self.pick(3), self.pick(5)),
                     1 => format!("{}..={}", self.pick(3), self.pick(5)),
