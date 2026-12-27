@@ -33,6 +33,11 @@ test("names that became keywords get another spelling", () => {
   assert.equal(upgrade("baen sala = 0\nbaen sala_ = 1\nsala = sala + 1\nsuratkon sala"), "baen sala__ = 0\nbaen sala_ = 1\nsala__ = sala__ + 1\ntuliskon sala__");
 });
 
+test("names that new versions made keywords get another spelling", () => {
+  assert.equal(upgrade("baen kosong = 0\nkosong = kosong + 1"), "baen kosong_ = 0\nkosong_ = kosong_ + 1");
+  assert.equal(upgrade("baen hasil = kosong"), "baen hasil = kosong");
+});
+
 test("current programs stay exactly as they are", () => {
   let checked = 0;
   for (const directory of ["../../examples/", "../../tests/programs/"]) {

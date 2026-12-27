@@ -14,7 +14,17 @@ const BUILTINS = new Map([
   ["ginjang", "bahat"],
 ]);
 
-const NEW_KEYWORDS = new Set(KEYWORDS.values());
+/** Words that older programs could still use as names. */
+const NEW_KEYWORDS = new Set([
+  ...KEYWORDS.values(),
+  "ganop",
+  "honti",
+  "torus",
+  "bontuk",
+  "cubo",
+  "pake",
+  "kosong",
+]);
 
 const TEXT_OR_COMMENT = /"(?:[^"\\\n]|\\.)*"?|#.*/g;
 const TEXT_COMMENT_OR_WORD = /"(?:[^"\\\n]|\\.)*"?|#.*|[\p{L}_][\p{L}\p{N}_]*/gu;
