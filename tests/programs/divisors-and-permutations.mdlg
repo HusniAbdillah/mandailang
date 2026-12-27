@@ -1,0 +1,54 @@
+# Common divisors, common multiples, and the orders of a list.
+
+tuliskon gcd(12, 18), gcd(-12, 18), gcd(0, 0), gcd(7), gcd(0, -5), gcd([24, 36, 60]), gcd(8, 12, 6)
+tuliskon lcm(4, 6), lcm(-4, 6), lcm(0, 5), lcm([2, 3, 4, 5]), lcm(1000000007, 998244353)
+tuliskon gcd(9223372036854775807, 9223372036854775806), gcd(-9223372036854775807 - 1, 6)
+
+karejo salah(f)
+    cubo
+        tuliskon f()
+    anggo sala e
+        tuliskon e.kode, e.arti
+    sidung
+sidung
+
+salah(karejo(): gcd(2.5, 1))
+salah(karejo(): gcd("a"))
+salah(karejo(): gcd(4, botul))
+salah(karejo(): gcd([]))
+salah(karejo(): gcd(-9223372036854775807 - 1, 0))
+salah(karejo(): lcm(9223372036854775807, 2))
+salah(karejo(): lcm([4, "6"]))
+
+baen d = [2, 1, 3]
+susun(d)
+baen etongan = 1
+tuliskon d
+salolot next_permutation(d)
+    tuliskon d
+    etongan += 1
+sidung
+tuliskon etongan, "urutan, kembali ke", d
+
+baen ganda = [1, 1, 2]
+tuliskon next_permutation(ganda), ganda, next_permutation(ganda), ganda, next_permutation(ganda), ganda
+baen kosongan = []
+baen satu = [5]
+tuliskon next_permutation(kosongan), next_permutation(satu), satu
+
+tuliskon permutations([3, 1, 2])
+tuliskon permutations("aab"), permutations({2, 1}), permutations([])
+ganop p : permutations(["anak", "boru"])
+    tuliskon padomu(p, " ")
+sidung
+tuliskon bahat(permutations("abcdefgh"))
+
+salah(karejo(): next_permutation([1, "a"]))
+salah(karejo(): next_permutation("abc"))
+salah(karejo(): permutations([1, "a"]))
+salah(karejo(): permutations(5))
+salah(karejo(): permutations([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]))
+
+# A variable may have the name of a function.
+baen lcm = gcd(4, 6)
+tuliskon lcm

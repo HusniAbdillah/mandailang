@@ -1,0 +1,30 @@
+6 6 0 7 5 12 2
+12 12 0 60 998244359987710471
+1 2
+MDL003 gcd(...) memerlukan bilangan bulat, bukan 2.5
+MDL003 gcd(...) memerlukan list, bukan teks
+MDL003 gcd(...) memerlukan bilangan bulat, bukan benar/salah
+MDL006 list untuk gcd(...) masih kosong
+MDL007 hasil hitungannya terlalu besar
+MDL007 hasil hitungannya terlalu besar
+MDL003 lcm(...) memerlukan bilangan bulat, bukan teks
+[1, 2, 3]
+[1, 3, 2]
+[2, 1, 3]
+[2, 3, 1]
+[3, 1, 2]
+[3, 2, 1]
+6 urutan, kembali ke [1, 2, 3]
+botul [1, 1, 2] botul [1, 1, 2] sala [1, 1, 2]
+sala sala [5]
+[[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
+[["a", "a", "b"], ["a", "b", "a"], ["b", "a", "a"]] [[1, 2], [2, 1]] [[]]
+anak boru
+boru anak
+40320
+MDL003 next_permutation(...) menemukan nilai yang tidak bisa dibandingkan
+MDL003 next_permutation(...) memerlukan list, bukan teks
+MDL003 permutations(...) menemukan nilai yang tidak bisa dibandingkan
+MDL003 permutations(...) memerlukan list, teks, map, atau set, bukan angka
+MDL007 isi listnya terlalu banyak
+2
