@@ -1,8 +1,8 @@
 /* Code in the editor and in lessons, with meanings set under the words the
    way language textbooks do it. */
 .code .cm-editor {
-  color: var(--on-dark);
-  font-size: 1.125rem;
+  color: var(--ink);
+  font-size: 1.0625rem;
 }
 
 .code .cm-editor.cm-focused {
@@ -24,7 +24,7 @@
 .token-builtin {
   position: relative;
   color: var(--omas-bright);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .token-text {
@@ -36,7 +36,7 @@
 }
 
 .token-comment {
-  color: var(--on-dark-quiet);
+  color: var(--quiet);
 }
 
 .with-gloss [data-gloss]::after,
@@ -45,7 +45,7 @@
   position: absolute;
   top: 1.75em;
   left: 0;
-  color: var(--on-dark-quiet);
+  color: var(--quiet);
   font: 400 0.75em / 1 var(--sans);
   white-space: nowrap;
   pointer-events: none;
@@ -92,9 +92,9 @@
   overflow: hidden;
   border: 0;
   border-radius: var(--control-radius);
-  background: var(--paper);
+  background: #2b211e;
   color: var(--ink);
-  box-shadow: 0 8px 24px rgb(13 9 8 / 45%);
+  box-shadow: 0 0 0 1px var(--line), 0 16px 40px rgb(0 0 0 / 60%);
 }
 
 .code .cm-tooltip-autocomplete > ul {
@@ -106,8 +106,8 @@
 }
 
 .code .cm-tooltip-autocomplete > ul > li[aria-selected] {
-  background: var(--rara-deep);
-  color: var(--paper);
+  background: rgb(233 178 74 / 24%);
+  color: var(--ink);
 }
 
 .code .cm-completionDetail {
@@ -123,8 +123,8 @@
 .code-view {
   padding: 0.35rem 1rem 0.6rem;
   border-radius: var(--control-radius);
-  background: var(--lomlom);
-  color: var(--on-dark);
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--line);
   overflow-x: auto;
 }
 

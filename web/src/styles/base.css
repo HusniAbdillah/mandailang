@@ -1,36 +1,39 @@
-/* The three dyes of Mandailing ornament carry the page: black (lomlom), red
-   (rara), and white (bontar), with the gold (omas) of wedding headdresses as
-   the accent. docs/DESIGN.md explains the choices and lists the contrasts. */
+/* The night around a lit Bagas Godang: warm black (lomlom), the white (bontar)
+   of the ornament for text, gold (omas) for the words of the language, and red
+   (rara) for one thing only, running a program. docs/DESIGN.md explains why. */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
   --lomlom: #17110f;
-  --lomlom-raised: #251b18;
-  --lomlom-deep: #0d0908;
   --rara: #c8201e;
-  --rara-deep: #9c1513;
+  --rara-lit: #dc2f2a;
   --bontar: #fffaf3;
   --omas: #e9b24a;
   --omas-bright: #f7ca6c;
 
-  --page: #f3f0ef;
-  --paper: #ffffff;
-  --line: #ddd6d3;
-  --ink: var(--lomlom);
-  --quiet: #63554f;
-  --on-dark: var(--bontar);
-  --on-dark-quiet: #c9b9b0;
-  --alarm-soft: #fdeceb;
+  --page: #0e0a09;
+  --surface: #171110;
+  --surface-raised: #211917;
+  --well: #090605;
+  --line: rgb(255 250 243 / 10%);
+  --line-strong: rgb(255 250 243 / 20%);
+  --ink: var(--bontar);
+  --quiet: #b7a9a1;
+  --alarm: #ff9d8f;
 
-  --sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
-  --mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --sans: "Host Grotesk Variable", system-ui, sans-serif;
+  --mono: "Geist Mono Variable", ui-monospace, monospace;
   --script: "Noto Sans Batak", sans-serif;
 
-  /* Woven bamboo has corners, so the interface does too. */
-  --panel-radius: 4px;
-  --control-radius: 3px;
-  --gutter: clamp(1rem, 2.4vw, 2.25rem);
-  --content: 96rem;
+  --panel-radius: 1rem;
+  --control-radius: 0.625rem;
+  --chip-radius: 0.375rem;
+  --gutter: clamp(1.25rem, 3.4vw, 3rem);
+  --content: 80rem;
+  --header: 4.75rem;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 *,
@@ -38,6 +41,7 @@
 *::after {
   box-sizing: border-box;
   scrollbar-width: thin;
+  scrollbar-color: rgb(255 250 243 / 22%) transparent;
 }
 
 [hidden] {
@@ -46,13 +50,16 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header) + 1.5rem);
+  background: var(--page);
 }
 
 body {
+  display: flow-root;
   margin: 0;
-  background: var(--page);
   color: var(--ink);
-  font: 1.0625rem / 1.55 var(--sans);
+  font: 1.0625rem / 1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -67,6 +74,13 @@ pre {
   margin: 0;
 }
 
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  text-wrap: balance;
+}
+
 button,
 input {
   font: inherit;
@@ -74,52 +88,60 @@ input {
 }
 
 a {
-  color: var(--rara-deep);
-  text-underline-offset: 0.15em;
+  color: inherit;
+  text-decoration-color: rgb(255 250 243 / 35%);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-color: currentcolor;
+}
+
+::selection {
+  background: rgb(233 178 74 / 35%);
 }
 
 :focus-visible {
-  outline: 3px solid var(--omas);
-  outline-offset: 2px;
+  outline: 2px solid var(--omas-bright);
+  outline-offset: 3px;
 }
 
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.55rem;
   min-height: 2.75rem;
-  padding: 0.4rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--control-radius);
-  background: var(--paper);
+  padding: 0.4rem 1.2rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 250 243 / 8%);
+  box-shadow: inset 0 0 0 1px var(--line);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 500;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
-  transition: border-color 120ms, background-color 120ms;
+  transition: background-color 150ms, box-shadow 150ms, scale 90ms;
 }
 
 .button:hover {
-  border-color: var(--ink);
+  background: rgb(255 250 243 / 14%);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
-.button.primary {
-  border-color: var(--rara);
-  background: var(--rara);
-  color: var(--bontar);
+.button:active {
+  scale: 0.98;
 }
 
-.button.primary:hover {
-  border-color: var(--rara-deep);
-  background: var(--rara-deep);
+.button.light {
+  background: linear-gradient(#fffaf3, #eadfd3);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(255 250 243 / 25%), 0 10px 30px -12px rgb(247 202 108 / 45%);
+  color: #1a1210;
 }
 
-/* Focus must stay visible on light surfaces, where gold alone is too faint. */
-.button:focus-visible,
-[role="tab"]:focus-visible,
-summary:focus-visible,
-a:focus-visible {
-  outline-color: var(--ink);
+.button.light:hover {
+  background: linear-gradient(#fff, #f6ebdf);
 }
 
 .caption {
@@ -128,82 +150,24 @@ a:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.dye-lomlom {
-  fill: var(--lomlom);
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.dye-rara {
-  fill: var(--rara);
+.icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
-.dye-bontar {
-  fill: var(--bontar);
-}
-
-.band {
-  display: block;
-  width: 100%;
-}
-
-.frieze {
-  display: grid;
-  gap: 4px;
-  padding: 4px 0;
-  background: var(--rara);
-}
-
-/* The lower row of triangles mirrors the upper one. */
-.frieze .band:last-child {
-  transform: scaleY(-1);
-}
-
-main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--gutter);
-  max-width: var(--content);
-  margin: 0 auto;
-  padding: var(--gutter);
-}
-
-/* With enough room the guide sits beside the code, and the two fill one
-   screen: the panes scroll instead of the page. */
-@media (min-width: 64rem) {
-  main {
-    grid-template-columns: minmax(0, 1.55fr) minmax(22rem, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    height: 100dvh;
-    min-height: 40rem;
-    max-height: 64rem;
-  }
-}
-
-.site-footer {
-  background: var(--lomlom);
-  color: var(--on-dark-quiet);
-}
-
-.site-footer p {
-  max-width: var(--content);
-  margin: 0 auto;
-  padding: 0 var(--gutter);
-}
-
-.site-footer p:nth-of-type(1) {
-  padding-top: 2rem;
-  color: var(--on-dark);
-}
-
-.site-footer p:last-child {
-  padding-top: 0.5rem;
-  padding-bottom: 2.5rem;
-}
-
-.site-footer a {
-  display: inline-block;
-  margin-left: 1rem;
-  padding: 0.35rem 0;
-  color: var(--omas-bright);
+.aksara {
+  font: 2rem / 1.6 var(--script);
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {
