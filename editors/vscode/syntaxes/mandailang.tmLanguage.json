@@ -37,7 +37,7 @@
     },
     {
       "name": "keyword.control.mandailang",
-      "match": "(?<![\\p{L}\\p{N}_])(anggo\\s+inda|anggo\\s+sala(?=\\s+[\\p{L}_])|anggo|inda|salolot|ganop|honti|torus|mulak|cubo|pake|sidung)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(anggo\\s+inda|anggo\\s+sala(?=\\s+[\\p{L}_])|anggo|inda|salolot|satiop|honti|torus|mulak|cubo|pake|sidung)(?![\\p{L}\\p{N}_])"
     },
     {
       "name": "storage.type.mandailang",

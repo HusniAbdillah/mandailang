@@ -20,14 +20,14 @@
     "description": "anggo dan anggo inda: pilih salah satu dari dua blok"
   },
   "Ganop, untuk tiap angka": {
-    "prefix": "ganop",
-    "body": ["ganop ${1:i} : ${2:0}..${3:9}", "    $0", "sidung"],
-    "description": "ganop: ulangi blok untuk tiap angka atau isi list"
+    "prefix": "satiop",
+    "body": ["satiop ${1:i} : ${2:0}..${3:9}", "    $0", "sidung"],
+    "description": "satiop: ulangi blok untuk tiap angka atau isi list"
   },
   "Ganop, untuk tiap pasangan": {
-    "prefix": "ganop",
-    "body": ["ganop ${1:kunci}, ${2:nilai} : ${3:peta}", "    $0", "sidung"],
-    "description": "ganop: ulangi blok untuk tiap kunci dan nilai map"
+    "prefix": "satiop",
+    "body": ["satiop ${1:kunci}, ${2:nilai} : ${3:peta}", "    $0", "sidung"],
+    "description": "satiop: ulangi blok untuk tiap kunci dan nilai map"
   },
   "Selama": {
     "prefix": "salolot",

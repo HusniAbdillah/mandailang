@@ -2,7 +2,7 @@
 
 [MandaiLang](https://mandailang.pages.dev) adalah bahasa pemrograman dengan kata kunci bahasa Mandailing. Ekstensi ini menambahkan syntax highlighting, indentasi otomatis, pelipatan blok, dan snippet untuk file `.mdlg`.
 
-Ketik `anggo`, `ganop`, `salolot`, `karejo`, `bontuk`, `cubo`, `sapai`, atau `baen`, lalu pilih snippet untuk mengisi kerangkanya.
+Ketik `anggo`, `satiop`, `salolot`, `karejo`, `bontuk`, `cubo`, `sapai`, atau `baen`, lalu pilih snippet untuk mengisi kerangkanya.
 
 ## Memasang dari source code
 
