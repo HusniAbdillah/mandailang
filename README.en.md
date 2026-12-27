@@ -18,7 +18,7 @@ MandaiLang is a programming language whose keywords are in Mandailing, a languag
 
 The website and the documentation are in Indonesian, because most of the learners are. This page covers what you need to try the language and to contribute.
 
-> Version 0.1 is an early version. Keywords may change when Mandailing speakers correct them.
+> Version 0.5 is an early version. Keywords may change when Mandailing speakers correct them.
 
 ## Examples
 
@@ -36,25 +36,30 @@ Horas, Rina!
 
 *Ise goarmu?* means "what is your name?", and *horas* is a greeting.
 
-A function, a loop, and a list:
+A record type, a function, and a loop:
 
 ```mandailang
-karejo total(arga)
-    baen jumlah = 0
-    baen i = 0
-    salolot i < bahat(arga)
-        jumlah = jumlah + arga[i]
-        i = i + 1
-    sidung
-    mulak jumlah
+bontuk Barang(nama, arga)
+
+karejo total(belanja)
+    mulak etong(gonti(belanja, karejo(b): b.arga))
 sidung
 
-tuliskon total([65000, 12000, 8000])
+baen belanja = [Barang("eme", 65000), Barang("lasiak", 12000)]
+ganop b : belanja
+    anggo b.arga > 50000
+        tuliskon "\(b.nama) mahal"
+    sidung
+sidung
+tuliskon "Total:", total(belanja)
 ```
 
 ```hasil
-85000
+eme mahal
+Total: 77000
 ```
+
+*Eme* is rice, *lasiak* is chili, and *mahal* is expensive.
 
 An error, with its translation and a suggestion:
 
@@ -80,13 +85,18 @@ It says that the name "hutaa" does not exist, and asks whether you meant "huta".
 | `sapai` | ask | read an answer |
 | `anggo`, `anggo inda` | if, if not | if, else |
 | `salolot` | as long as | while |
+| `ganop` | each | for each |
+| `honti`, `torus` | stop, go on | break, continue |
 | `karejo` | work | define a function |
 | `mulak` | go home, return | return a value |
-| `botul`, `sala` | right, wrong | true, false |
+| `bontuk` | shape | define a record type |
+| `cubo` | try | handle an error |
+| `pake` | use | include another file |
+| `botul`, `sala`, `kosong` | right, wrong, empty | true, false, null |
 | `dohot`, `sanga` | and, or | and, or |
 | `sidung` | finished | end a block |
 
-The built-in functions are `tulisan` (to text), `angko` (to number), `parbaeni` (random integer), `bahat` (length), and `tamba` (append). The source of every word is in [docs/VOCABULARY.md](docs/VOCABULARY.md).
+There are 50 built-in functions for lists, maps, sets, heaps, text, numbers, files, JSON, and dates. Common terms such as `sqrt` and `map` stay in English. The source of every word is in [docs/VOCABULARY.md](docs/VOCABULARY.md).
 
 ## Installing
 
@@ -99,7 +109,7 @@ cargo install --path crates/cli
 mdl examples/hello.mdlg
 ```
 
-`mdl` alone opens an interactive session, and `mdl fmt file.mdlg` tidies the indentation. The VS Code extension is in [editors/vscode](editors/vscode/README.md).
+`mdl` alone opens an interactive session, `mdl fmt file.mdlg` tidies the indentation, `mdl uji file.mdlg` checks a program against sample inputs and outputs, and `mdl cpp file.mdlg` turns it into a single C++ file. The VS Code extension is in [editors/vscode](editors/vscode/README.md).
 
 ## Contributing
 

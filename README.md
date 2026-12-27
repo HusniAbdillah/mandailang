@@ -16,7 +16,7 @@ MandaiLang adalah bahasa pemrograman dengan kata kunci bahasa Mandailing. Kamu b
 
 [![Beranda MandaiLang: editor dengan arti di bawah tiap kata kunci dan hasil program, di depan atap Bagas Godang yang bercahaya](docs/images/playground.png)](https://mandailang.pages.dev)
 
-> Versi 0.1 masih versi awal. Kata kunci bisa berubah kalau ada koreksi dari penutur Mandailing.
+> Versi 0.5 masih versi awal. Kata kunci bisa berubah kalau ada koreksi dari penutur Mandailing.
 
 ## Contoh
 
@@ -34,33 +34,30 @@ Horas, Rina!
 
 *Ise goarmu?* artinya "siapa namamu?". `baen` membuat variabel, `sapai` bertanya, dan `tuliskon` menampilkan.
 
-### Fungsi, perulangan, dan list
+### Fungsi, perulangan, dan bentuk sendiri
 
 ```mandailang
-karejo total(arga)
-    baen jumlah = 0
-    baen i = 0
-    salolot i < bahat(arga)
-        jumlah = jumlah + arga[i]
-        i = i + 1
+bontuk Barang(nama, arga)
+
+karejo total(belanja)
+    mulak etong(gonti(belanja, karejo(b): b.arga))
+sidung
+
+baen belanja = [Barang("eme", 65000), Barang("lasiak", 12000)]
+ganop b : belanja
+    anggo b.arga > 50000
+        tuliskon "\(b.nama) mahal"
     sidung
-    mulak jumlah
 sidung
-
-baen arga = [65000, 12000, 8000]
-
-anggo total(arga) > 50000
-    tuliskon "Total: " + tulisan(total(arga))
-anggo inda
-    tuliskon "Masih murah"
-sidung
+tuliskon "Total:", total(belanja)
 ```
 
 ```hasil
-Total: 85000
+eme mahal
+Total: 77000
 ```
 
-`karejo` membuat fungsi, `salolot` mengulang, dan `sidung` menutup blok. *Arga* artinya harga.
+`bontuk` membuat jenis nilai dengan nama di tiap isinya, `karejo` membuat fungsi, dan `ganop` mengulang untuk tiap isi. *Eme* artinya padi, *lasiak* cabai, dan *arga* harga.
 
 ### Pesan error
 
@@ -75,7 +72,7 @@ Sala [MDL002] baris 2: inda adong goar "hutaa"
   Saran: Mungkin maksudnya huta?
 ```
 
-Ada 15 program lain di [examples](examples/README.md), dari menyapa sampai bubble sort.
+Ada 20 program lain di [examples](examples/README.md), dari menyapa sampai Dijkstra dan segment tree.
 
 ## Kata kunci
 
@@ -85,14 +82,19 @@ Ada 15 program lain di [examples](examples/README.md), dari menyapa sampai bubbl
 | `tuliskon` | tuliskan | menampilkan nilai | `tuliskon "Horas"` |
 | `sapai` | tanyakan | meminta jawaban | `sapai "Ise goarmu? "` |
 | `anggo`, `anggo inda` | kalau, kalau tidak | jika, jika tidak | `anggo umur > 17` |
-| `salolot` | selama | mengulang | `salolot i <= 9` |
+| `salolot` | selama | mengulang selama syaratnya benar | `salolot i <= 9` |
+| `ganop` | tiap | mengulang untuk tiap isi | `ganop i : 1..=9` |
+| `honti`, `torus` | berhenti, terus | keluar, lanjut ke putaran berikutnya | `honti` |
 | `karejo` | kerja | membuat fungsi | `karejo dua_kali(n)` |
 | `mulak` | pulang, kembali | mengembalikan nilai | `mulak n * 2` |
-| `botul`, `sala` | betul, salah | benar, salah | `baen siap = botul` |
+| `bontuk` | bentuk | membuat jenis nilai sendiri | `bontuk Titik(x, y)` |
+| `cubo` | coba | menangani error | `cubo` |
+| `pake` | pakai | memakai file lain | `pake "bantu.mdlg"` |
+| `botul`, `sala`, `kosong` | betul, salah, kosong | benar, salah, tidak ada isinya | `baen siap = botul` |
 | `dohot`, `sanga` | dan, atau | dan, atau | `x > 0 dohot x < 10` |
 | `sidung` | selesai | menutup blok | `sidung` |
 
-Fungsi bawaannya `tulisan`, `angko`, `parbaeni`, `bahat`, dan `tamba`. Arti dan contohnya ada di [Kamus](https://mandailang.pages.dev/dictionary/), sedangkan sumber tiap kata ada di [docs/VOCABULARY.md](docs/VOCABULARY.md).
+Ada 50 fungsi bawaan untuk list, map, set, heap, teks, angka, file, JSON, dan tanggal. Arti dan contohnya ada di [Kamus](https://mandailang.pages.dev/dictionary/), sedangkan sumber tiap kata ada di [docs/VOCABULARY.md](docs/VOCABULARY.md).
 
 ## Memakai MandaiLang
 
@@ -115,6 +117,8 @@ mdl examples/hello.mdlg
 |---|---|
 | `mdl file.mdlg` | menjalankan program |
 | `mdl` | membuka mode interaktif |
+| `mdl uji file.mdlg` | mencocokkan program dengan contoh input dan output soal |
+| `mdl cpp file.mdlg` | mengubah program menjadi satu file C++ |
 | `mdl fmt file.mdlg` | merapikan indentasi |
 | `mdl poda` | menampilkan Poda Na Lima |
 
@@ -126,14 +130,14 @@ Syntax highlighting, snippet, dan indentasi otomatis ada di [editors/vscode](edi
 
 | Dokumen | Isi |
 |---|---|
-| [Tutorial](docs/TUTORIAL.md) | sembilan langkah dari nol |
-| [Contoh program](examples/README.md) | 15 program beserta konsep yang dipelajari |
+| [Tutorial](docs/TUTORIAL.md) | enam belas pelajaran, dari nol sampai soal lomba |
+| [Contoh program](examples/README.md) | 20 program beserta konsep yang dipelajari |
 | [Spesifikasi](docs/SPEC.md) | aturan lengkap bahasanya |
 | [Kosakata](docs/VOCABULARY.md) | arti dan sumber tiap kata |
 | [Arsitektur](docs/ARCHITECTURE.md) | cara kerja kode dan isi tiap folder |
 | [Sistem desain](docs/DESIGN.md) | warna, huruf, ornamen bolang, dan logo |
 | [Keputusan](docs/DECISIONS.md) | alasan di balik rancangannya |
-| [Peta jalan](docs/ROADMAP.md) | yang direncanakan setelah 0.1 |
+| [Peta jalan](docs/ROADMAP.md) | yang sudah ada dan yang berikutnya |
 | [Catatan perubahan](CHANGELOG.md) | yang baru di tiap versi |
 
 ## Berkontribusi
