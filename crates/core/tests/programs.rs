@@ -7,27 +7,9 @@
 mod common;
 
 use std::fs;
-use std::path::{Path, PathBuf};
 
+use common::programs::{input, programs, root};
 use mandailang_core::tooling::format;
-
-fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
-
-fn programs() -> Vec<PathBuf> {
-    let mut files = Vec::new();
-    for dir in ["examples", "tests/programs", "tests/problems"] {
-        for entry in fs::read_dir(root().join(dir)).unwrap() {
-            let path = entry.unwrap().path();
-            if path.extension().is_some_and(|e| e == "mdlg") {
-                files.push(path);
-            }
-        }
-    }
-    files.sort();
-    files
-}
 
 #[test]
 fn programs_match_their_expected_output() {
@@ -36,8 +18,7 @@ fn programs_match_their_expected_output() {
         for path in programs() {
             let name = path.file_stem().unwrap().to_str().unwrap();
             let source = fs::read_to_string(&path).unwrap();
-            let input = fs::read_to_string(root().join(format!("tests/input/{name}.in")));
-            let outcome = common::run(&source, &input.unwrap_or_default());
+            let outcome = common::run(&source, &input(name));
             let mut actual = outcome.output;
             if let Some(e) = outcome.error {
                 actual += &format!("--- error ---\n{e}\n");

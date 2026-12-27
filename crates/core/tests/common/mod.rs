@@ -3,6 +3,9 @@
 // Each test file compiles this module separately and uses part of it.
 #![allow(dead_code)]
 
+pub mod generator;
+pub mod programs;
+
 use std::collections::VecDeque;
 
 use mandailang_core::diagnostics::Error;
@@ -68,6 +71,12 @@ pub fn run_product(source: &str, input: &str) -> Outcome {
     let program = parse(source).expect("the program parses");
     let vm = Vm::new(SEED);
     drive(vm, &program, input, 1_000_000, u32::MAX).expect("there is no limit")
+}
+
+/// Like `run_product`, but gives up on programs that take too long.
+pub fn run_product_briefly(source: &str) -> Option<Outcome> {
+    let program = parse(source).expect("the program parses");
+    drive(Vm::new(SEED), &program, "", 1000, 20)
 }
 
 fn drive(mut vm: Vm, program: &Program, input: &str, budget: u32, slices: u32) -> Option<Outcome> {
