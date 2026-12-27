@@ -210,6 +210,16 @@ impl Error {
         )
     }
 
+    /// A built-in function that `mdl cpp` cannot export.
+    pub fn not_in_cpp(function: &str) -> Self {
+        Self::new(
+            ErrorCode::File,
+            "inda bisa di son",
+            format!("{function}(...) tidak tersedia di C++"),
+            "Jalankan program ini dengan mdl, atau tulis tanpa fungsi itu.",
+        )
+    }
+
     pub fn not_json(found: String) -> Self {
         Self::new(
             ErrorCode::Input,

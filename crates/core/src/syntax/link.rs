@@ -38,6 +38,11 @@ impl Sources {
 
     /// Names the file an error is in and counts its line from the start of
     /// that file.
+    /// The first line and the name of every used file, in the order of lines.
+    pub(crate) fn starts(&self) -> impl Iterator<Item = (u32, &str)> {
+        self.files.iter().map(|f| (f.first_line, &*f.name))
+    }
+
     pub fn place(&self, mut error: Error) -> Error {
         if error.file.is_none()
             && let Some(file) = self.files.iter().rfind(|f| f.first_line <= error.line)

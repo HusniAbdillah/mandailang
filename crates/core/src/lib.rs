@@ -7,12 +7,14 @@
 //! - [`syntax`]: lexer, syntax tree, and parser
 //! - [`engine`]: the bytecode compiler and virtual machine, plus a reference
 //!   tree-walking interpreter used to cross-check them
+//! - [`export`]: programs as C++ source code
 //! - [`tooling`]: formatter and Batak script transliteration
 //! - [`content`]: the glossary and cultural material
 
 pub mod content;
 pub mod diagnostics;
 pub mod engine;
+pub mod export;
 pub mod runtime;
 pub mod syntax;
 pub mod tooling;
