@@ -1,24 +1,29 @@
 <a href="https://mandailang.pages.dev">
-  <img src="brand/banner.svg" alt="MandaiLang" width="100%">
+  <img src="brand/banner.webp" alt="MandaiLang" width="100%">
 </a>
 
 # MandaiLang
 
 [![CI](https://github.com/mandailang/mandailang/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mandailang/mandailang/actions/workflows/ci.yml)
-[![MIT license](https://img.shields.io/badge/license-MIT-c8201e)](LICENSE)
-[![Website](https://img.shields.io/website?url=https%3A%2F%2Fmandailang.pages.dev&label=website&up_message=online&down_message=offline&up_color=c8201e)](https://mandailang.pages.dev)
+[![MIT license](brand/badges/license.svg)](LICENSE)
+[![Website: mandailang.pages.dev](brand/badges/website.svg)](https://mandailang.pages.dev)
+
+[![Rust](brand/badges/rust.svg)](crates)
+[![WebAssembly](brand/badges/webassembly.svg)](crates/wasm)
+[![TypeScript](brand/badges/typescript.svg)](web)
+[![CodeMirror](brand/badges/codemirror.svg)](https://codemirror.net)
+[![Vite](brand/badges/vite.svg)](https://vite.dev)
+[![Cloudflare Pages](brand/badges/cloudflare.svg)](https://pages.cloudflare.com)
 
 [Bahasa Indonesia](README.md) | **English**
 
 MandaiLang is a programming language whose keywords are in Mandailing, a language of North Sumatra, Indonesia. It teaches programming and the language together: the meaning of each word appears under the code, and errors come in Mandailing with an Indonesian translation.
 
-**[Try it in the browser](https://mandailang.pages.dev/editor/)** | [Examples](examples/README.md) | [Contributing](CONTRIBUTING.md#in-english)
+**[Try it in the browser](https://mandailang.pages.dev/editor/)** | [Download](https://github.com/mandailang/mandailang/releases/latest) | [Examples](examples/README.md) | [Contributing](CONTRIBUTING.md#in-english)
 
-[![The MandaiLang home page: an editor with the meaning under each keyword and the output of the program](docs/images/playground.png)](https://mandailang.pages.dev)
+[![The MandaiLang editor, with the meaning under each keyword and the output next to it](docs/images/editor.webp)](https://mandailang.pages.dev/editor/)
 
 The website and the documentation are in Indonesian, because most of the learners are. This page covers what you need to try the language and to contribute.
-
-> Version 0.1 is an early version. Keywords may change when Mandailing speakers correct them.
 
 ## Examples
 
@@ -100,16 +105,23 @@ There are 56 built-in functions for lists, maps, sets, multisets, heaps, text, n
 
 ## Installing
 
-There are no downloads yet. Install from source with [Rust](https://rustup.rs) 1.88 or newer:
+Download the package for Windows, macOS, or Linux from the [releases page](https://github.com/mandailang/mandailang/releases/latest). Extract it, open a terminal in the `mandailang` folder, and run the first example:
 
 ```sh
-git clone https://github.com/mandailang/mandailang.git
-cd mandailang
-cargo install --path crates/cli
-mdl examples/hello.mdlg
+./mdl examples/hello.mdlg
+```
+
+Or install from source with [Rust](https://rustup.rs) 1.88 or newer:
+
+```sh
+cargo install --git https://github.com/mandailang/mandailang mandailang-cli
 ```
 
 `mdl` alone opens an interactive session, `mdl fmt file.mdlg` tidies the indentation, `mdl uji file.mdlg` checks a program against sample inputs and outputs, and `mdl cpp file.mdlg` turns it into a single C++ file. The VS Code extension is in [editors/vscode](editors/vscode/README.md).
+
+## Built with
+
+The core is written in Rust without any dependencies. The same code becomes the `mdl` command and the WebAssembly module on the website, so programs behave the same in both.
 
 ## Contributing
 
