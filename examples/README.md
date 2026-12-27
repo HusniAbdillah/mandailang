@@ -1,6 +1,6 @@
 # Contoh program
 
-Ada 15 program, dikelompokkan seperti di [halaman Contoh](https://mandailang.pages.dev/examples/). Klik judulnya untuk membukanya di browser, atau jalankan dari folder utama repo:
+Ada 20 program, dikelompokkan seperti di [halaman Contoh](https://mandailang.pages.dev/examples/). Klik judulnya untuk membukanya di browser, atau jalankan dari folder utama repo:
 
 ```sh
 mdl examples/hello.mdlg
@@ -35,6 +35,16 @@ mdl examples/hello.mdlg
 | [Dalihan Na Tolu](https://mandailang.pages.dev/editor/#contoh=dalihan-na-tolu) | tiga unsur kekerabatan Mandailing | `anggo`, `anggo inda` | [dalihan-na-tolu.mdlg](dalihan-na-tolu.mdlg) |
 | [Tebak arti kata](https://mandailang.pages.dev/editor/#contoh=vocabulary-quiz) | kuis kosakata dengan nilai | perulangan yang bertanya | [vocabulary-quiz.mdlg](vocabulary-quiz.mdlg) |
 | [Tebak angka](https://mandailang.pages.dev/editor/#contoh=guess-number) | menebak angka rahasia | `parbaeni`, `salolot` tanpa jumlah pasti | [guess-number.mdlg](guess-number.mdlg) |
+
+## Struktur data dan algoritma
+
+| Program | Isi | Yang dipelajari | Kode |
+|---|---|---|---|
+| [Hitung kata](https://mandailang.pages.dev/editor/#contoh=word-count) | menghitung kemunculan tiap kata | map, `susun` dengan aturan sendiri | [word-count.mdlg](word-count.mdlg) |
+| [Jalan keluar tersingkat](https://mandailang.pages.dev/editor/#contoh=maze) | langkah paling sedikit di peta kotak | antrean, BFS | [maze.mdlg](maze.mdlg) |
+| [Rute termurah](https://mandailang.pages.dev/editor/#contoh=shortest-path) | ongkos terkecil antarkampung | heap, Dijkstra | [shortest-path.mdlg](shortest-path.mdlg) |
+| [Siapa satu kelompok](https://mandailang.pages.dev/editor/#contoh=groups) | menggabungkan pasangan teman | disjoint set | [groups.mdlg](groups.mdlg) |
+| [Panen terbesar di rentang hari](https://mandailang.pages.dev/editor/#contoh=segment-tree) | mengubah nilai dan mencari yang terbesar | `bontuk`, segment tree | [segment-tree.mdlg](segment-tree.mdlg) |
 
 Baris `# source:` di tiap file menyebut sumber kata dan fakta budayanya. Output yang seharusnya muncul ada di [tests/expected](../tests/expected).
 
