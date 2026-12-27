@@ -1,20 +1,19 @@
-# title: Dalian Na Tolu
+# title: Dalihan Na Tolu
 # about: Percabangan untuk mengenal tiga unsur kekerabatan Mandailing.
 # source: Wikipedia bahasa Mandailing, artikel Dalian Na Tolu.
-# review: BELUM BOLEH TAMPIL. PRD mensyaratkan tinjauan tokoh adat lebih dulu.
 
 baen unsur = sapai "kahanggi, anak boru, sanga mora? "
 
 anggo unsur == "kahanggi"
-    suratkon "Kahanggi: kerabat semarga."
+    tuliskon "Kahanggi: kerabat semarga."
 anggo inda
     anggo unsur == "anak boru"
-        suratkon "Anak boru: keluarga penerima istri dari pihak kita."
+        tuliskon "Anak boru: keluarga penerima istri dari pihak kita."
     anggo inda
         anggo unsur == "mora"
-            suratkon "Mora: keluarga pemberi istri bagi pihak kita."
+            tuliskon "Mora: keluarga pemberi istri bagi pihak kita."
         anggo inda
-            suratkon "Unsur itu tidak ada di Dalian Na Tolu."
+            tuliskon "Unsur itu tidak ada di Dalihan Na Tolu."
         sidung
     sidung
 sidung

@@ -14,7 +14,7 @@ const wasmPath = join(root, "web/src/engine/mandailang.wasm");
 const module = new WebAssembly.Module(readFileSync(wasmPath));
 const SEED = 7n;
 
-const programs = ["examples", "examples/pending-review", "tests/programs"].flatMap((directory) =>
+const programs = ["examples", "tests/programs"].flatMap((directory) =>
   readdirSync(join(root, directory))
     .filter((file) => file.endsWith(".mdlg"))
     .map((file) => join(root, directory, file)),
@@ -59,7 +59,7 @@ test("the download stays under 2 MB", () => assert.ok(statSync(wasmPath).size < 
 
 test("a time limit stops an endless loop on its own line", () => {
   const engine = new Engine(module);
-  engine.load("baen i = 0\nsalolot tutu\n    i = i + 1\nsidung", SEED);
+  engine.load("baen i = 0\nsalolot botul\n    i = i + 1\nsidung", SEED);
   assert.equal(engine.run(1000).status, "paused");
   const { status, error } = engine.timeOut(5);
   assert.equal(status, "failed");
@@ -69,7 +69,7 @@ test("a time limit stops an endless loop on its own line", () => {
 
 test("huge texts cannot stretch a slice", () => {
   const engine = new Engine(module);
-  const source = 'baen t = "xxxxxxxx"\nsalolot ginjang(t) < 4000000\n    t = t + t\nsidung\nsalolot tutu\n    baen u = t + t\nsidung';
+  const source = 'baen t = "xxxxxxxx"\nsalolot bahat(t) < 4000000\n    t = t + t\nsidung\nsalolot botul\n    baen u = t + t\nsidung';
   engine.load(source, SEED);
   while (engine.run(10_000).status === "paused") {
     const started = performance.now();
@@ -86,20 +86,20 @@ test("a program cannot use up the device's memory", () => {
 
 test("deep recursion fails with an error instead of a crash", () => {
   const engine = new Engine(module);
-  engine.load("karejo f(n)\n    mulak f(n + 1)\nsidung\nsuratkon f(0)", SEED);
+  engine.load("karejo f(n)\n    mulak f(n + 1)\nsidung\ntuliskon f(0)", SEED);
   assert.equal(engine.run(10_000).error?.code, "MDL007");
 });
 
 test("deeply nested source is refused instead of crashing", () => {
   const engine = new Engine(module);
-  const { error } = engine.load(`suratkon ${"(".repeat(5000)}1${")".repeat(5000)}`, SEED);
+  const { error } = engine.load(`tuliskon ${"(".repeat(5000)}1${")".repeat(5000)}`, SEED);
   assert.equal(error?.code, "MDL001");
 });
 
 test("tools return text or an error", () => {
   const engine = new Engine(module);
-  assert.equal(engine.format("anggo tutu\nsuratkon 1\nsidung").text, "anggo tutu\n    suratkon 1\nsidung\n");
-  assert.equal(engine.format("anggo tutu").error?.line, 1);
+  assert.equal(engine.format("anggo botul\ntuliskon 1\nsidung").text, "anggo botul\n    tuliskon 1\nsidung\n");
+  assert.equal(engine.format("anggo botul").error?.line, 1);
   assert.equal(engine.toBatakScript("horas"), "ᯄᯬᯒᯚ᯲");
 });
 

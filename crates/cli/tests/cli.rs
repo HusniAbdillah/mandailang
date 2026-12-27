@@ -48,7 +48,7 @@ fn programs_match_their_expected_output() {
 
 fn check_program(expected: &Path) {
     let name = expected.file_stem().unwrap().to_str().unwrap();
-    let program = ["examples", "examples/pending-review", "tests/programs"]
+    let program = ["examples", "tests/programs"]
         .iter()
         .map(|d| root().join(d).join(format!("{name}.mdlg")))
         .find(|p| p.exists())
@@ -110,15 +110,15 @@ fn wrong_usage_exits_with_2() {
 
 #[test]
 fn fmt_rewrites_the_file_once() {
-    let file = temp_file("fmt.mdlg", b"anggo tutu\nsuratkon 1\nsidung");
+    let file = temp_file("fmt.mdlg", b"anggo botul\ntuliskon 1\nsidung");
     assert!(text(&run(MDL, &["fmt", &file], "").stdout).contains("dirapikan"));
-    let neat = "anggo tutu\n    suratkon 1\nsidung\n";
+    let neat = "anggo botul\n    tuliskon 1\nsidung\n";
     assert_eq!(fs::read_to_string(&file).unwrap(), neat);
     assert!(text(&run(MDL, &["fmt", &file], "").stdout).contains("sudah rapi"));
 
-    let broken = temp_file("broken.mdlg", b"anggo tutu");
+    let broken = temp_file("broken.mdlg", b"anggo botul");
     assert_eq!(run(MDL, &["fmt", &broken], "").status.code(), Some(1));
-    assert_eq!(fs::read_to_string(&broken).unwrap(), "anggo tutu");
+    assert_eq!(fs::read_to_string(&broken).unwrap(), "anggo botul");
 }
 
 #[test]
@@ -130,7 +130,7 @@ mulak n * x
 
 sidung
 kali(21)
-suratkon tidak_ada
+tuliskon tidak_ada
 x = 5
 kali(2) + 1
 \"horas\"
@@ -138,7 +138,7 @@ baen nama = sapai \"? \"
 Butet
 nama
 keluar
-suratkon \"tidak sampai\"
+tuliskon \"tidak sampai\"
 ";
     let out = run(MDL, &[], session);
     assert_eq!(text(&out.stdout), "42\n11\nhoras\n? Butet\n");

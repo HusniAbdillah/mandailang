@@ -17,7 +17,7 @@ fn root() -> PathBuf {
 
 fn programs() -> Vec<PathBuf> {
     let mut files = Vec::new();
-    for dir in ["examples", "examples/pending-review", "tests/programs"] {
+    for dir in ["examples", "tests/programs"] {
         for entry in fs::read_dir(root().join(dir)).unwrap() {
             let path = entry.unwrap().path();
             if path.extension().is_some_and(|e| e == "mdlg") {

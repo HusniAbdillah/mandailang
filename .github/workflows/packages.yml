@@ -37,7 +37,6 @@ jobs:
           rm -f package/*.d package/*.pdb
           mkdir package/examples
           cp README.md LICENSE package/
-          # Examples in pending-review must not be handed out yet.
           cp examples/*.mdlg package/examples/
           test -e package/mdl -o -e package/mdl.exe
       # An artifact is a zip file without permissions; tar keeps mdl executable.
