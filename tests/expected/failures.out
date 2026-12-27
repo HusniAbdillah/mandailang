@@ -1,0 +1,26 @@
+2
+MDL004 inda bisa mambagi tu nol 8
+kosong
+MDL009 pembagi -2 terlalu kecil 6
+kosong
+{"arti": "nama \"tidak_ada\" belum dibuat", "baris": 20, "kode": "MDL002", "pesan": "inda adong goar \"tidak_ada\"", "saran": "Buat dulu sebelum dipakai: baen tidak_ada = ..."}
+0 a
+2 MDL006
+3 MDL006
+setelah 3
+dalam: satu
+luar: satu, dua
+dasar 61
+dasar 61
+dasar 61
+3
+MDL007
+Siapa? Lokot
+Siapa lagi? 
+MDL008 sapai menunggu jawaban, tetapi input sudah habis
+13
+Tulis angka saja, misalnya 12 atau 3.5.
+--- error ---
+Sala [MDL009] baris 100: selesai dengan sengaja
+  Artinya: program ini sendiri yang berhenti dengan tolak(...).
+  Saran: Baca pesannya, atau tangani dengan cubo.
