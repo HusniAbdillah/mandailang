@@ -2,7 +2,7 @@
 
 ## Versi yang didukung
 
-Perbaikan keamanan diberikan untuk versi terbaru di `main`, yang juga tampil di [mandailang.pages.dev](https://mandailang.pages.dev).
+Perbaikan keamanan diberikan untuk [rilis terbaru](https://github.com/mandailang/mandailang/releases/latest) dan untuk situs [mandailang.pages.dev](https://mandailang.pages.dev).
 
 ## Melaporkan celah
 
@@ -10,10 +10,10 @@ Jangan menulis celah keamanan di issue, karena issue bisa dibaca semua orang. Pa
 
 Sertakan:
 
-- bagian yang terkena: situs, perintah `mdl`, atau ekstensi VS Code;
-- langkah atau program untuk mengulanginya;
-- akibatnya bagi pengguna;
-- versi dan sistem operasi atau browser.
+- bagian yang terkena: situs, perintah `mdl`, atau ekstensi VS Code
+- langkah atau program untuk mengulanginya
+- akibatnya bagi pengguna
+- versi dan sistem operasi atau browser
 
 Kami berusaha membalas dalam tujuh hari. Celahnya diumumkan setelah perbaikannya terbit, dengan menyebut namamu kalau kamu mau.
 
@@ -26,6 +26,6 @@ Kami berusaha membalas dalam tujuh hari. Celahnya diumumkan setelah perbaikannya
 
 Di `mdl`, program memang bisa membaca dan menulis file lewat `baca` dan `simpan`, dengan izin akun yang menjalankannya. Jadi periksa dulu program dari orang yang tidak kamu kenal, atau jalankan di situs.
 
-Perulangan tanpa akhir di `mdl` bukan celah; hentikan dengan Ctrl+C. Di situs, program berhenti sendiri setelah lima detik.
+Perulangan tanpa akhir di `mdl` bukan celah. Hentikan dengan Ctrl+C. Di situs, program berhenti sendiri setelah lima detik.
 
 *In English: please report vulnerabilities through the private form linked above, not in a public issue. We aim to answer within seven days.*
