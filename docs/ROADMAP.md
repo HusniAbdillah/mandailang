@@ -4,9 +4,9 @@ Arah MandaiLang. Isinya usulan yang masih bisa dibahas, bukan janji tanggal.
 
 ## Tujuan
 
-**Versi 1.0 cukup lengkap untuk belajar algoritma, mengerjakan soal competitive programming (CP), dan menulis alat kecil sehari-hari.**
+**MandaiLang cukup lengkap untuk belajar algoritma, mengerjakan soal competitive programming (CP), dan menulis alat kecil sehari-hari.**
 
-CP dikerjakan lebih dulu karena batasnya jelas: input teks, output teks, dan jawaban yang bisa diperiksa. Hampir semua yang diperlukan CP juga diperlukan software, jadi tidak ada kerja yang terbuang.
+CP menjadi ukuran pertamanya karena batasnya jelas: input teks, output teks, dan jawaban yang bisa diperiksa. Hampir semua yang diperlukan CP juga diperlukan software, jadi tidak ada kerja yang terbuang.
 
 ## Yang tidak ditiru dari Rust
 
@@ -19,7 +19,7 @@ Rust punya ownership, lifetime, dan trait supaya program aman tanpa garbage coll
 | Dasar untuk lomba | bilangan bulat yang tepat, `//` dan `**`, potongan teks dan list, `satiop`, `honti`, `torus`, mengurutkan, rekursi 100.000 tingkat | 34 soal pemula di `tests/problems` |
 | Struktur data | map, lugut (himpunan), multiset, heap, `bontuk`, fungsi sebagai nilai, operator bit | BFS, Dijkstra, disjoint set, dan segment tree di `examples` |
 | Hitungan untuk lomba | `gcd`, `lcm`, `next_permutation`, `permutations`, dan bilangan besar | program acak yang hasilnya dicocokkan di kedua mesin dan di C++ |
-| Kecepatan dan alat lomba | mesin sekitar dua kali lebih cepat dari rancangan awal, `mdl uji`, dan `mdl cpp` | tabel di bawah; semua program acuan juga dijalankan lewat C++ |
+| Kecepatan dan alat lomba | mesin sekitar dua kali lebih cepat dari rancangan awal, `mdl uji`, dan `mdl cpp` | tabel di bawah, dan semua program acuan juga dijalankan lewat C++ |
 | Alat sehari-hari | `pake`, `baca`, `simpan`, `cubo`, JSON, tanggal, dan `args` | `tests/programs` dan tes perintah `mdl` |
 
 ## Kecepatan
@@ -36,13 +36,14 @@ C++ dibangun dengan `g++ -O2`. Panggilan fungsi baru 1,5 kali lebih cepat dari m
 
 ## Berikutnya
 
-- **Tinjauan kosakata.** Kata tambahan menunggu keputusan pemilik proyek dan penutur lain. Daftarnya di [VOCABULARY.md](VOCABULARY.md).
+- **Tinjauan kosakata.** Makin banyak penutur yang memeriksa kata dan kalimat error, makin baik. Daftarnya di [VOCABULARY.md](VOCABULARY.md).
 - **Ekspor C++ yang lebih cepat.** Variabel yang pasti bilangan bulat bisa ditulis sebagai `long long`, tidak perlu nilai serba guna.
 - **Panggilan fungsi yang lebih cepat** di mesin virtual.
 - **Alat untuk editor**: saran kata dan error saat mengetik di VS Code.
 - **Paket**: cara memakai kode orang lain dengan aman.
+- **Tanda tangan paket** yang dikenali Windows dan macOS, supaya peringatannya hilang.
 
-Aplikasi web, GUI, dan jaringan tidak direncanakan sebelum 1.0. Punya usulan? Tulis lewat [formulir fitur](https://github.com/mandailang/mandailang/issues/new?template=feature.yml).
+Aplikasi web, GUI, dan jaringan belum direncanakan. Punya usulan? Tulis lewat [formulir fitur](https://github.com/mandailang/mandailang/issues/new?template=feature.yml).
 
 ## Bahasa lain yang dipelajari
 
