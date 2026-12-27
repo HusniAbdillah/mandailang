@@ -30,7 +30,7 @@ impl Generator {
             return match self.pick(9) {
                 0 | 1 => self.pick(5).to_string(),
                 2 => "\"t\"".into(),
-                3 => ["tutu", "gabus"][self.pick(2) as usize].into(),
+                3 => ["botul", "sala"][self.pick(2) as usize].into(),
                 4 => "[1, 2]".into(),
                 _ => self.name().into(),
             };
@@ -46,7 +46,7 @@ impl Generator {
             }
             7 => format!("f({})", self.expr(d)),
             8 => format!("g({}, {})", self.expr(d), self.expr(d)),
-            9 => format!("surat({})", self.expr(d)),
+            9 => format!("tulisan({})", self.expr(d)),
             10 => format!("[{}, {}][{}]", self.expr(d), self.expr(d), self.pick(3)),
             _ => format!("!({})", self.expr(d)),
         }
@@ -69,7 +69,7 @@ impl Generator {
         match self.pick(if depth == 0 { 7 } else { 11 }) {
             0 | 1 => self.line(&format!("baen {name} = {e}")),
             2 => self.line(&format!("{name} = {e}")),
-            3 | 4 => self.line(&format!("suratkon {e}")),
+            3 | 4 => self.line(&format!("tuliskon {e}")),
             5 if in_function => self.line(&format!("mulak {e}")),
             5 => self.line(&format!("g({e}, 1)")),
             6 => self.line(&format!("tamba([{e}], {e})")),
@@ -112,8 +112,8 @@ impl Generator {
         g.line("mulak a\nsidung");
         g.line("karejo g(b, c)");
         // Keep calls acyclic so programs terminate quickly.
-        g.line("suratkon b\nanggo c == 1\nmulak b\nsidung\nsidung");
-        g.source.replace("mulak f(", "mulak surat(")
+        g.line("tuliskon b\nanggo c == 1\nmulak b\nsidung\nsidung");
+        g.source.replace("mulak f(", "mulak tulisan(")
     }
 }
 

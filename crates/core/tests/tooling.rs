@@ -7,20 +7,20 @@ use mandailang_core::tooling::{format, to_batak_script};
 
 #[test]
 fn format_indents_blocks_and_keeps_everything_else() {
-    let messy = "\u{feff}\n\nkarejo f( a )\n# note\nanggo a>1   \nmulak  a\n  anggo inda\nmulak [\n1,\n2\n]\nsidung\n\n\n\nsidung\nsuratkon \"  x  \"  # end\n\n";
-    let neat = "karejo f( a )\n    # note\n    anggo a>1\n        mulak  a\n    anggo inda\n        mulak [\n            1,\n            2\n        ]\n    sidung\n\nsidung\nsuratkon \"  x  \"  # end\n";
+    let messy = "\u{feff}\n\nkarejo f( a )\n# note\nanggo a>1   \nmulak  a\n  anggo inda\nmulak [\n1,\n2\n]\nsidung\n\n\n\nsidung\ntuliskon \"  x  \"  # end\n\n";
+    let neat = "karejo f( a )\n    # note\n    anggo a>1\n        mulak  a\n    anggo inda\n        mulak [\n            1,\n            2\n        ]\n    sidung\n\nsidung\ntuliskon \"  x  \"  # end\n";
     assert_eq!(format(messy).unwrap(), neat);
     assert_eq!(format(neat).unwrap(), neat);
     assert_eq!(format("").unwrap(), "");
     assert_eq!(
-        format("suratkon 1\r\nsuratkon 2").unwrap(),
-        "suratkon 1\nsuratkon 2\n"
+        format("tuliskon 1\r\ntuliskon 2").unwrap(),
+        "tuliskon 1\ntuliskon 2\n"
     );
 }
 
 #[test]
 fn format_refuses_broken_programs() {
-    assert_eq!(format("anggo tutu").unwrap_err().line, 1);
+    assert_eq!(format("anggo botul").unwrap_err().line, 1);
 }
 
 /// Spellings shown in the Mandailing Wikipedia article "Uruf Tulak-tulak".
