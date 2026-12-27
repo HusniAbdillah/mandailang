@@ -4,6 +4,8 @@ import { test } from "node:test";
 
 import { iconMarkup, type IconName } from "../src/site/icons.ts";
 import { PAGES } from "../src/site/pages.ts";
+import { plainText } from "../src/site/plain-text.ts";
+import { sitemap, structuredData } from "../src/site/search-engines.ts";
 import { parseSections } from "../src/ui/markdown.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -36,4 +38,25 @@ test("the reference is parsed with its lists and tables", () => {
   assert.ok(operators?.type === "table" && operators.rows.some(([sign]) => sign === "`|`"), "a cell may hold a |");
   const syntax = sections.find(({ title }) => title === "Teks program");
   assert.deepEqual(syntax?.blocks[0]?.type === "list" && syntax.blocks[0].ordered, false);
+});
+
+test("the words, rules, and lessons can be read without JavaScript", () => {
+  const dictionary = plainText("dictionary");
+  for (const word of ["baen", "tuliskon", "satiop"]) assert.ok(dictionary.includes(`<dt>${word}</dt>`), word);
+  assert.ok(plainText("reference").includes("<h2>Fungsi bawaan</h2>"));
+  assert.ok(plainText("lessons").includes("<h1>Belajar MandaiLang</h1>"));
+  assert.throws(() => plainText("poem"));
+});
+
+test("search engines find every page and one description of the language", () => {
+  const map = sitemap();
+  for (const { path } of PAGES) assert.ok(map.includes(`<loc>https://mandailang.pages.dev/${path}</loc>`), path);
+  const titles = PAGES.map(({ title }) => title);
+  assert.equal(new Set(titles).size, titles.length, "every title is different");
+  for (const { path, title, description } of PAGES) {
+    assert.ok(title.length <= 60, `${path}: the title fits in a search result`);
+    assert.ok(description.length >= 60 && description.length <= 160, `${path}: ${description.length} letters`);
+  }
+  const json = /<script[^>]*>(.*)<\/script>/.exec(structuredData("Tentang <bahasa>"))?.[1] ?? "";
+  assert.equal(JSON.parse(json)["@graph"][1].description, "Tentang <bahasa>");
 });
