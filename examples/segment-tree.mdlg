@@ -1,0 +1,57 @@
+# title: Panen terbesar di rentang hari
+# about: Mengubah nilai dan mencari yang terbesar di suatu rentang dengan segment tree.
+
+baen panen = [12, 7, 25, 18, 9, 31, 14, 20]
+
+bontuk Pohon(ukuran, isi)
+
+karejo tanam(d)
+    baen n = 1
+    salolot n < bahat(d)
+        n *= 2
+    sidung
+    baen pohon = Pohon(n, [0] * (2 * n))
+    ganop i : 0..bahat(d)
+        pohon.isi[n + i] = d[i]
+    sidung
+    ganop i : 1..n
+        baen k = n - i
+        pohon.isi[k] = godang(pohon.isi[2 * k], pohon.isi[2 * k + 1])
+    sidung
+    mulak pohon
+sidung
+
+karejo ubah(pohon, i, nilai)
+    baen k = pohon.ukuran + i
+    pohon.isi[k] = nilai
+    salolot k > 1
+        k //= 2
+        pohon.isi[k] = godang(pohon.isi[2 * k], pohon.isi[2 * k + 1])
+    sidung
+sidung
+
+# Nilai terbesar dari hari a sampai sebelum hari b.
+karejo terbesar(pohon, a, b)
+    baen hasil = 0
+    a += pohon.ukuran
+    b += pohon.ukuran
+    salolot a < b
+        anggo a % 2 == 1
+            hasil = godang(hasil, pohon.isi[a])
+            a += 1
+        sidung
+        anggo b % 2 == 1
+            b -= 1
+            hasil = godang(hasil, pohon.isi[b])
+        sidung
+        a //= 2
+        b //= 2
+    sidung
+    mulak hasil
+sidung
+
+baen pohon = tanam(panen)
+tuliskon "Hari 0 sampai 4:", pohon.terbesar(0, 5)
+tuliskon "Hari 3 sampai 4:", pohon.terbesar(3, 5)
+pohon.ubah(4, 40)
+tuliskon "Setelah hari 4 menjadi 40:", pohon.terbesar(3, 8)
