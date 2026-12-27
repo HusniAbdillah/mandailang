@@ -8,11 +8,11 @@ tamba(panen, 385)
 tamba(panen, 510)
 tamba(panen, 465)
 
-karejo jumlahkan(daftar)
+karejo jumlahkan(list)
     baen total = 0
     baen i = 0
-    salolot i < bahat(daftar)
-        total = total + daftar[i]
+    salolot i < bahat(list)
+        total = total + list[i]
         i = i + 1
     sidung
     mulak total
