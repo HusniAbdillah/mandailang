@@ -10,7 +10,7 @@ import { woven } from "../ornament/woven.ts";
 import { type IconName, iconMarkup } from "./icons.ts";
 import { type Page, PAGES } from "./pages.ts";
 import { plainText } from "./plain-text.ts";
-import { REPOSITORY, SITE, structuredData } from "./search-engines.ts";
+import { OWNERSHIP, REPOSITORY, SITE, structuredData } from "./search-engines.ts";
 
 const REPORT = `${REPOSITORY}/issues/new/choose`;
 
@@ -120,7 +120,7 @@ function head({ path, title, description }: Page): string {
     <style>${TRANSITIONS}</style>
     <link rel="stylesheet" href="/src/styles/main.css" />
     <script type="speculationrules">${PRERENDER}</script>
-    ${path === "" ? structuredData(description) : ""}`;
+    ${path === "" ? OWNERSHIP + structuredData(description) : ""}`;
 }
 
 function menuLinks(root: string, current?: Page): string {

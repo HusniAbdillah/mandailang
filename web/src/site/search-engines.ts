@@ -7,6 +7,10 @@ import { PAGES } from "./pages.ts";
 export const SITE = "https://mandailang.pages.dev/";
 export const REPOSITORY = "https://github.com/mandailang/mandailang";
 
+/** Proves to Google Search Console who runs the site. It has to stay in place. */
+export const OWNERSHIP =
+  '<meta name="google-site-verification" content="Hz1gp48LUKhyZc4nKoRRXg4vFZMGOoY4H9u22_J4-Dg" />';
+
 /** Describes the language to search engines, in the terms of schema.org. */
 export function structuredData(description: string): string {
   const graph = [
