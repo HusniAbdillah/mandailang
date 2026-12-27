@@ -1,0 +1,10 @@
+# title: Urutan berfoto
+# about: Menampilkan semua urutan berdiri yang mungkin dengan permutations.
+
+baen goar = ["Butet", "Lokot", "Togu"]
+
+baen nomor = 1
+ganop urutan : permutations(goar)
+    tuliskon nomor, padomu(urutan, ", ")
+    nomor += 1
+sidung

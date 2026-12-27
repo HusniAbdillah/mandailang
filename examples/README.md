@@ -1,6 +1,6 @@
 # Contoh program
 
-Ada 20 program, dikelompokkan seperti di [halaman Contoh](https://mandailang.pages.dev/examples/). Klik judulnya untuk membukanya di browser, atau jalankan dari folder utama repo:
+Ada 23 program, dikelompokkan seperti di [halaman Contoh](https://mandailang.pages.dev/examples/). Klik judulnya untuk membukanya di browser, atau jalankan dari folder utama repo:
 
 ```sh
 mdl examples/hello.mdlg
@@ -45,6 +45,9 @@ mdl examples/hello.mdlg
 | [Rute termurah](https://mandailang.pages.dev/editor/#contoh=shortest-path) | ongkos terkecil antarkampung | heap, Dijkstra | [shortest-path.mdlg](shortest-path.mdlg) |
 | [Siapa satu kelompok](https://mandailang.pages.dev/editor/#contoh=groups) | menggabungkan pasangan teman | disjoint set | [groups.mdlg](groups.mdlg) |
 | [Panen terbesar di rentang hari](https://mandailang.pages.dev/editor/#contoh=segment-tree) | mengubah nilai dan mencari yang terbesar | `bontuk`, segment tree | [segment-tree.mdlg](segment-tree.mdlg) |
+| [Urutan berfoto](https://mandailang.pages.dev/editor/#contoh=photo-order) | semua urutan berdiri yang mungkin | `permutations` | [photo-order.mdlg](photo-order.mdlg) |
+| [Memilih bibit](https://mandailang.pages.dev/editor/#contoh=seedlings) | bibit termahal yang cukup dengan uangnya | multiset, `itoru` | [seedlings.mdlg](seedlings.mdlg) |
+| [Faktorial besar](https://mandailang.pages.dev/editor/#contoh=big-factorial) | menghitung 50! dengan tepat | `big` | [big-factorial.mdlg](big-factorial.mdlg) |
 
 Baris `# source:` di tiap file menyebut sumber kata dan fakta budayanya. Output yang seharusnya muncul ada di [tests/expected](../tests/expected).
 

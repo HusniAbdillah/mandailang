@@ -1,0 +1,13 @@
+# title: Faktorial besar
+# about: Menghitung 50! dan 100! dengan tepat, memakai bilangan besar.
+
+karejo faktorial(n)
+    baen hasil = big(1)
+    ganop i : 1..=n
+        hasil *= i
+    sidung
+    mulak hasil
+sidung
+
+tuliskon "50! =", faktorial(50)
+tuliskon "100! punya", bahat(tulisan(faktorial(100))), "angka"
