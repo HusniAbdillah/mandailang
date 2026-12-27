@@ -11,7 +11,7 @@ tamba(panen, 465)
 karejo jumlahkan(daftar)
     baen total = 0
     baen i = 0
-    salolot i < ginjang(daftar)
+    salolot i < bahat(daftar)
         total = total + daftar[i]
         i = i + 1
     sidung
@@ -19,6 +19,6 @@ karejo jumlahkan(daftar)
 sidung
 
 baen total = jumlahkan(panen)
-suratkon "Hasil tiap petak saba: " + surat(panen)
-suratkon "Total eme: " + surat(total) + " kg"
-suratkon "Rata-rata: " + surat(total / ginjang(panen)) + " kg"
+tuliskon "Hasil tiap petak saba: " + tulisan(panen)
+tuliskon "Total eme: " + tulisan(total) + " kg"
+tuliskon "Rata-rata: " + tulisan(total / bahat(panen)) + " kg"

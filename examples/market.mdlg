@@ -4,17 +4,17 @@
 
 baen barang = ["manuk", "eme", "lasiak"]
 baen arga = [65000, 12000, 8000]
-baen bahat = [1, 5, 2]
+baen banyak = [1, 5, 2]
 
 baen total = 0
 baen i = 0
-salolot i < ginjang(barang)
-    baen jumlah = arga[i] * bahat[i]
-    suratkon barang[i] + " x " + surat(bahat[i]) + " = " + surat(jumlah)
+salolot i < bahat(barang)
+    baen jumlah = arga[i] * banyak[i]
+    tuliskon barang[i] + " x " + tulisan(banyak[i]) + " = " + tulisan(jumlah)
     total = total + jumlah
     i = i + 1
 sidung
 
 baen hepeng = 150000
-suratkon "Total: " + surat(total)
-suratkon "Kembalian: " + surat(hepeng - total)
+tuliskon "Total: " + tulisan(total)
+tuliskon "Kembalian: " + tulisan(hepeng - total)

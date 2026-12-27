@@ -11,7 +11,7 @@ baen poda = [
 ]
 
 baen i = 0
-salolot i < ginjang(poda)
-    suratkon surat(i + 1) + ". " + poda[i]
+salolot i < bahat(poda)
+    tuliskon tulisan(i + 1) + ". " + poda[i]
     i = i + 1
 sidung

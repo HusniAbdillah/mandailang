@@ -5,7 +5,7 @@
 baen bilangan = ["sada", "dua", "tolu", "opat", "lima", "onom", "pitu", "salapan", "sambilan", "sapulu"]
 
 baen i = 0
-salolot i < ginjang(bilangan)
-    suratkon surat(i + 1) + " = " + bilangan[i]
+salolot i < bahat(bilangan)
+    tuliskon tulisan(i + 1) + " = " + bilangan[i]
     i = i + 1
 sidung

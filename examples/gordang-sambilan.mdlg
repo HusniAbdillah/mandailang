@@ -5,7 +5,7 @@
 karejo gordang(n)
     baen i = 1
     salolot i <= n
-        suratkon "Gordang " + surat(i)
+        tuliskon "Gordang " + tulisan(i)
         i = i + 1
     sidung
 sidung

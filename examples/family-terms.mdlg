@@ -7,7 +7,7 @@ baen arti = ["ayah", "ibu", "kakak", "adik", "kakek atau nenek"]
 
 karejo cari(kata)
     baen i = 0
-    salolot i < ginjang(hata)
+    salolot i < bahat(hata)
         anggo hata[i] == kata
             mulak arti[i]
         sidung
@@ -16,7 +16,7 @@ karejo cari(kata)
     mulak "belum ada di kamus ini"
 sidung
 
-suratkon "amang: " + cari("amang")
-suratkon "anggi: " + cari("anggi")
-suratkon "ompung: " + cari("ompung")
-suratkon "tulang: " + cari("tulang")
+tuliskon "amang: " + cari("amang")
+tuliskon "anggi: " + cari("anggi")
+tuliskon "ompung: " + cari("ompung")
+tuliskon "tulang: " + cari("tulang")

@@ -3,7 +3,7 @@
 # source: Kamus Angkola Mandailing 2016, hlm. 37: arga berarti harga.
 
 karejo urutkan(daftar)
-    baen batas = ginjang(daftar) - 1
+    baen batas = bahat(daftar) - 1
     salolot batas > 0
         baen i = 0
         salolot i < batas
@@ -19,6 +19,6 @@ karejo urutkan(daftar)
 sidung
 
 baen arga = [65000, 12000, 8000, 30000, 15000]
-suratkon "Sebelum: " + surat(arga)
+tuliskon "Sebelum: " + tulisan(arga)
 urutkan(arga)
-suratkon "Sesudah: " + surat(arga)
+tuliskon "Sesudah: " + tulisan(arga)

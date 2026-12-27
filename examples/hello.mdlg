@@ -3,4 +3,4 @@
 # source: "Horas" berarti selamat (Kamus Angkola Mandailing 2016, hlm. 120).
 
 baen nama = sapai "Ise goarmu? "
-suratkon "Horas, " + nama + "!"
+tuliskon "Horas, " + nama + "!"

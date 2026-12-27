@@ -2,21 +2,21 @@
 # about: Memilih bangunan adat dengan percabangan, lalu membaca kegunaannya.
 # source: Wikipedia bahasa Indonesia, artikel Bagas Godang.
 
-suratkon "1. Bagas Godang"
-suratkon "2. Sopo Godang"
-suratkon "3. Sopo Eme"
-baen pilihan = angka(sapai "Bangunan nomor berapa? ")
+tuliskon "1. Bagas Godang"
+tuliskon "2. Sopo Godang"
+tuliskon "3. Sopo Eme"
+baen pilihan = angko(sapai "Bangunan nomor berapa? ")
 
 anggo pilihan == 1
-    suratkon "Bagas Godang: rumah besar tempat tinggal raja."
+    tuliskon "Bagas Godang: rumah besar tempat tinggal raja."
 anggo inda
     anggo pilihan == 2
-        suratkon "Sopo Godang: balai tempat musyawarah adat."
+        tuliskon "Sopo Godang: balai tempat musyawarah adat."
     anggo inda
         anggo pilihan == 3
-            suratkon "Sopo Eme: tempat menyimpan padi hasil panen."
+            tuliskon "Sopo Eme: tempat menyimpan padi hasil panen."
         anggo inda
-            suratkon "Nomor itu tidak ada di peta."
+            tuliskon "Nomor itu tidak ada di peta."
         sidung
     sidung
 sidung
