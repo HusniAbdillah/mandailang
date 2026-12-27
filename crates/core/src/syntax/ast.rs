@@ -133,6 +133,32 @@ impl Expr {
             _ => None,
         }
     }
+
+    /// Whether computing it calls a value, or a name for which `matters` holds.
+    /// That gets the name and the number of arguments.
+    pub fn has_call(&self, matters: &dyn Fn(&str, usize) -> bool) -> bool {
+        let has = |e: &Expr| e.has_call(matters);
+        match &self.kind {
+            ExprKind::CallValue(..) => true,
+            ExprKind::Call(name, args) => matters(name, args.len()) || args.iter().any(has),
+            ExprKind::Literal(_) | ExprKind::Name(_) | ExprKind::Lambda(_) => false,
+            ExprKind::List(items) | ExprKind::Set(items) | ExprKind::Template(items) => {
+                items.iter().any(has)
+            }
+            ExprKind::Map(entries) => entries.iter().any(|(k, v)| has(k) || has(v)),
+            ExprKind::Index(a, b) | ExprKind::Binary(_, a, b) | ExprKind::Logical(_, a, b) => {
+                has(a) || has(b)
+            }
+            ExprKind::Slice(target, range) => {
+                has(target) || has(&range.start) || range.end.as_ref().is_some_and(has)
+            }
+            ExprKind::Field(e, _)
+            | ExprKind::Ask(e)
+            | ExprKind::Neg(e)
+            | ExprKind::Not(e)
+            | ExprKind::Invert(e) => has(e),
+        }
+    }
 }
 
 /// `start..end`, or `start..=end` if `inclusive`.

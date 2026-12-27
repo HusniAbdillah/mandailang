@@ -171,6 +171,11 @@ impl Builtin {
         }
     }
 
+    /// Whether one of so many arguments is a function that it calls.
+    pub fn takes_function(self, args: usize) -> bool {
+        args == 2 && matches!(self, Builtin::Sort | Builtin::Replace | Builtin::Filter)
+    }
+
     /// Whether the time it takes grows with the size of its first argument.
     pub fn is_heavy(self, args: usize) -> bool {
         !matches!(

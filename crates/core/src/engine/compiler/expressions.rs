@@ -267,11 +267,14 @@ impl<'a> Compiler<'a> {
 /// The prelude function that does the work of a built-in one, if any. The
 /// numbers follow the order in `prelude.mdlg`.
 pub fn internal(builtin: Builtin, args: usize) -> Option<u32> {
-    match (builtin, args) {
-        (Builtin::Sort, 2) => Some(0),
-        (Builtin::Replace, 2) => Some(1),
-        (Builtin::Filter, 2) => Some(2),
-        _ => None,
+    if !builtin.takes_function(args) {
+        return None;
+    }
+    match builtin {
+        Builtin::Sort => Some(0),
+        Builtin::Replace => Some(1),
+        Builtin::Filter => Some(2),
+        _ => unreachable!("the prelude has a function for each of them"),
     }
 }
 

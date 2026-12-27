@@ -40,6 +40,10 @@ impl Names {
         self.globals.iter()
     }
 
+    pub fn is_global(&self, name: &str) -> bool {
+        self.globals.contains(name)
+    }
+
     pub fn functions(&self) -> Vec<Rc<Function>> {
         self.functions.values().cloned().collect()
     }
@@ -89,6 +93,10 @@ impl Writer {
         let scope = self.body.scopes.last_mut().expect("locals are in a block");
         scope.insert(name.clone(), unique.clone());
         unique
+    }
+
+    pub fn is_local(&self, name: &str) -> bool {
+        self.body.scopes.iter().any(|s| s.contains_key(name))
     }
 
     pub fn place(&mut self, name: &Rc<str>) -> Place {

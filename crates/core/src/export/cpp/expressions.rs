@@ -47,7 +47,7 @@ impl Writer {
         for (i, expr) in exprs.iter().enumerate() {
             let code = self.expr(expr)?.text;
             let is_global = matches!(expr.kind, ExprKind::Name(_)) && code.contains("g_");
-            let may_change = is_global && exprs[i + 1..].iter().any(|e| has_call(e));
+            let may_change = is_global && exprs[i + 1..].iter().any(|e| self.may_run_functions(e));
             codes.push(if may_change {
                 format!("V({code})")
             } else {
@@ -55,6 +55,16 @@ impl Writer {
             });
         }
         Ok(codes)
+    }
+
+    /// Whether computing it may run functions of the program, which could change
+    /// globals.
+    pub fn may_run_functions(&self, expr: &Expr) -> bool {
+        expr.has_call(&|name, args| {
+            let is_variable = self.names.is_global(name) || self.is_local(name);
+            let builtin = self.names.builtin(name).filter(|_| !is_variable);
+            builtin.is_none_or(|builtin| builtin.takes_function(args))
+        })
     }
 
     /// Expressions as an array, followed by its length.
@@ -246,27 +256,4 @@ fn array(codes: &[String]) -> String {
         return "nullptr, 0".into();
     }
     format!("Args<{count}>{{{{{}}}}}, {count}", codes.join(", "))
-}
-
-/// Whether computing it may run code of the program, which could change
-/// globals.
-fn has_call(expr: &Expr) -> bool {
-    let any = |exprs: &[Expr]| exprs.iter().any(has_call);
-    match &expr.kind {
-        ExprKind::Call(..) | ExprKind::CallValue(..) => true,
-        ExprKind::Literal(_) | ExprKind::Name(_) | ExprKind::Lambda(_) => false,
-        ExprKind::List(items) | ExprKind::Set(items) | ExprKind::Template(items) => any(items),
-        ExprKind::Map(entries) => entries.iter().any(|(k, v)| has_call(k) || has_call(v)),
-        ExprKind::Index(a, b) | ExprKind::Binary(_, a, b) | ExprKind::Logical(_, a, b) => {
-            has_call(a) || has_call(b)
-        }
-        ExprKind::Slice(target, range) => {
-            has_call(target) || has_call(&range.start) || range.end.as_ref().is_some_and(has_call)
-        }
-        ExprKind::Field(e, _)
-        | ExprKind::Ask(e)
-        | ExprKind::Neg(e)
-        | ExprKind::Not(e)
-        | ExprKind::Invert(e) => has_call(e),
-    }
 }

@@ -4,9 +4,10 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use super::Writer;
+use super::names::Place;
 use super::spelling::ident;
 use crate::diagnostics::Result;
-use crate::syntax::{ExprKind, Range, Sequence, Stmt, StmtKind};
+use crate::syntax::{Expr, ExprKind, Range, Sequence, Stmt, StmtKind};
 
 impl Writer {
     pub fn stmts(&mut self, stmts: &[Stmt]) -> Result<()> {
@@ -62,6 +63,9 @@ impl Writer {
                 }
             }
             StmtKind::Assign(name, value) => {
+                if self.assign_in_place(name, value, line)? {
+                    return Ok(());
+                }
                 let value = self.expr(value)?.text;
                 self.assign(name, &value, line, |target, value| {
                     format!("{target} = {value};")
@@ -172,6 +176,27 @@ impl Writer {
             StmtKind::Show(_) => unreachable!("only the REPL has these"),
         }
         Ok(())
+    }
+
+    /// Writes `x = x op value` like `x op= value`, which lets text and lists
+    /// grow in place, where that cannot be told apart. For a global it could:
+    /// a call in `value` might change it.
+    fn assign_in_place(&mut self, name: &Rc<str>, value: &Expr, line: u32) -> Result<bool> {
+        let ExprKind::Binary(op, left, right) = &value.kind else {
+            return Ok(false);
+        };
+        let same_name = matches!(&left.kind, ExprKind::Name(source) if source == name);
+        if !same_name || op.is_comparison() || value.line != line {
+            return Ok(false);
+        }
+        let target = match self.place(name) {
+            Place::Local(target) => target,
+            Place::Global(target, true) if !self.may_run_functions(right) => target,
+            _ => return Ok(false),
+        };
+        let right = self.expr(right)?.text;
+        self.line(&format!("update<{op:?}>({target}, {right}, {line});"));
+        Ok(true)
     }
 
     /// Writes an assignment that computes the value before it looks for the

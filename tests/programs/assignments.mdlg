@@ -1,0 +1,44 @@
+# `x = x + y` boleh dikerjakan di tempat, asal hasilnya tidak berubah.
+baen s = 1
+karejo ubah()
+    s = 100
+    mulak 1
+sidung
+s = s + ubah()
+tuliskon s
+
+baen teks = ""
+satiop i : 1..=5
+    teks = teks + tulisan(i)
+sidung
+tuliskon teks
+
+baen d = [1]
+satiop i : 0..3
+    d = d + balik(d)
+sidung
+tuliskon d
+baen lama = d
+d = d + [2]
+tuliskon [bahat(lama), bahat(d)]
+
+baen antri = [1, 2, 3]
+antri = antri + [buat(antri, 0)]
+tuliskon antri
+
+baen a, b = "x", "y"
+a = a + b + a
+b = a + b
+tuliskon [a, b]
+
+karejo sambung(n)
+    baen hasil = ""
+    satiop i : 0..n
+        hasil = hasil + "-" + tulisan(i)
+    sidung
+    mulak hasil
+sidung
+tuliskon sambung(4)
+
+# Nama fungsi tetap bernilai fungsi di sebelah kanan.
+ubah = ubah + 1

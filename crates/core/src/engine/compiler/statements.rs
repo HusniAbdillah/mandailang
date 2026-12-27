@@ -41,6 +41,7 @@ impl<'a> Compiler<'a> {
                 if self.depth == 0 {
                     let slot = self.image.global(name);
                     self.emit(Op::DefineGlobal(slot), line);
+                    self.assigned.insert(name.clone());
                 } else if let Some(slot) = self.local_in_block(name) {
                     self.emit(Op::StoreLocal(slot), line);
                 } else {
@@ -227,6 +228,7 @@ impl<'a> Compiler<'a> {
                 let slot = self.image.global(name);
                 self.emit(Op::DefineGlobal(slot), line);
             }
+            self.assigned.extend(names.iter().cloned());
             return;
         }
         // The values can stay where they are computed if every name is new.
@@ -278,7 +280,8 @@ impl<'a> Compiler<'a> {
     }
 
     /// Compiles `x = x op value` like `x op= value` where that cannot be told
-    /// apart. For a global it could: `value` might change it or fail first.
+    /// apart. For a global it could: `value` might change it, or fail before
+    /// anyone notices that there is no such variable.
     fn assign_in_place(&mut self, name: &Rc<str>, value: &Expr, line: u32) -> bool {
         let ExprKind::Binary(op, left, right) = &value.kind else {
             return false;
@@ -286,7 +289,10 @@ impl<'a> Compiler<'a> {
         let same_name = matches!(&left.kind, ExprKind::Name(source) if source == name);
         // Errors in the parts must still be reported on their own lines.
         let same_line = left.line == line && value.line == line;
-        let independent = matches!(right.kind, ExprKind::Literal(_)) || self.local(name).is_some();
+        let certain = self.local(name).is_some()
+            || self.assigned.contains(name) && !self.may_run_functions(right);
+        let independent =
+            certain || matches!(right.kind, ExprKind::Literal(_)) && !self.is_function(name);
         if !(same_name && same_line && independent) {
             return false;
         }

@@ -7,6 +7,7 @@ mod statements;
 
 pub use expressions::internal;
 
+use std::collections::HashSet;
 use std::rc::Rc;
 
 use super::bytecode::{Definition, Entry, Image, Op, Operand, Place};
@@ -67,6 +68,8 @@ struct Compiler<'a> {
     block_start: usize,
     /// 0 at the top level, where `baen` creates globals.
     depth: usize,
+    /// Globals that have a value at this point of the main program.
+    assigned: HashSet<Rc<str>>,
     loops: Vec<Loop>,
     /// How many `cubo` are around the current statement.
     tries: u32,
@@ -79,6 +82,7 @@ impl<'a> Compiler<'a> {
             locals,
             block_start: 0,
             depth,
+            assigned: HashSet::new(),
             loops: Vec::new(),
             tries: 0,
         }
@@ -127,6 +131,18 @@ impl<'a> Compiler<'a> {
 
     fn is_function(&self, name: &str) -> bool {
         self.image.defined(name).is_some() || Builtin::from_name(name).is_some()
+    }
+
+    /// Whether computing it may run functions of the program, which could change
+    /// globals.
+    fn may_run_functions(&self, expr: &Expr) -> bool {
+        expr.has_call(&|name, args| {
+            let is_own = self.image.defined(name).is_some()
+                || self.image.variables.contains(name)
+                || self.locals.iter().any(|local| &**local == name);
+            let builtin = Builtin::from_name(name).filter(|_| !is_own);
+            builtin.is_none_or(|builtin| builtin.takes_function(args))
+        })
     }
 
     fn variable(&mut self, name: &Rc<str>) -> Place {

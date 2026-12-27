@@ -1,0 +1,11 @@
+2
+12345
+[1, 1, 1, 1, 1, 1, 1, 1]
+[8, 9]
+[2, 3, 1]
+["xyx", "xyxy"]
+-0-1-2-3
+--- error ---
+Sala [MDL003] baris 44: inda sarupo jenis na
+  Artinya: tanda + tidak bisa dipakai untuk karejo dan angka.
+  Saran: Tanda + hanya untuk angka dengan angka, atau teks dengan teks.
