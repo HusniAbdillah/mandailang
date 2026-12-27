@@ -2,7 +2,8 @@
 
 use super::calls::Called;
 use super::fast::{
-    copy, cost, discard, item, next_in_range, set_item, set_whole, store, unlikely, whole,
+    copy, cost, discard, item, next_in_range, operator_cost, set_item, set_whole, store, unlikely,
+    whole,
 };
 use super::{BALANCED, Frame, Handler, OUTPUT_CHUNK, Status, Vm};
 use crate::diagnostics::Result;
@@ -52,7 +53,7 @@ impl Vm {
                     Some(value) => value,
                     None => {
                         let value = check!(ops::binary($op, left, right));
-                        budget = budget.saturating_sub(cost(&value));
+                        budget = budget.saturating_sub(operator_cost($op, left, right, &value));
                         value
                     }
                 }
@@ -64,8 +65,10 @@ impl Vm {
                 match number::apply($op, target, right) {
                     Some(value) => *target = value,
                     None => {
+                        // Growing in place takes as long as what is added.
+                        let cost = operator_cost($op, target, right, right);
                         check!(ops::update(target, $op, right));
-                        budget = budget.saturating_sub(cost(right));
+                        budget = budget.saturating_sub(cost);
                     }
                 }
             }};

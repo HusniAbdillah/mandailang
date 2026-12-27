@@ -5,7 +5,7 @@
 //! Everything else is left to [`crate::runtime`].
 
 use super::BALANCED;
-use crate::runtime::{Value, number};
+use crate::runtime::{Value, big, number};
 use crate::syntax::BinaryOp;
 
 #[inline(always)]
@@ -90,7 +90,18 @@ pub(super) fn cost(value: &Value) -> u32 {
         Value::Set(set) => (set.0.borrow().len() / ITEMS_PER_UNIT) as u32,
         Value::Multiset(items) => (items.0.borrow().len() / ITEMS_PER_UNIT) as u32,
         Value::Heap(heap) => (heap.0.borrow().len() / ITEMS_PER_UNIT) as u32,
+        // Dividing or writing one is the most that a function does with it.
+        Value::Big(n) => n.length() as u32,
         _ => 0,
+    }
+}
+
+/// The same for an operator that made `result`.
+pub(super) fn operator_cost(op: BinaryOp, left: &Value, right: &Value, result: &Value) -> u32 {
+    const DIGITS_PER_UNIT: usize = 16;
+    match big::work(op, left, right) {
+        0 => cost(result),
+        digits => (digits / DIGITS_PER_UNIT) as u32,
     }
 }
 
