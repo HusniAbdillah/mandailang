@@ -1,25 +1,25 @@
 # Blocks and functions read and change outer variables; inner ones disappear.
 baen x = 1
-anggo tutu
+anggo botul
     baen x = 2
     x = x + 10
-    suratkon x
+    tuliskon x
 sidung
-suratkon x
+tuliskon x
 
 karejo naik()
     x = x + 1
     baen lokal = x * 100
     mulak lokal
 sidung
-suratkon naik()
-suratkon x
+tuliskon naik()
+tuliskon x
 
 baen i = 0
 salolot i < 3
     baen ganda = i * 2
     baen ganda = ganda + 1
-    suratkon ganda
+    tuliskon ganda
     i = i + 1
 sidung
-suratkon ganda
+tuliskon ganda

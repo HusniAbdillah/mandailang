@@ -1,9 +1,9 @@
-["sada", "dua", tutu, [3, 4, 5]]
+["sada", "dua", botul, [3, 4, 5]]
 5
 4
-tutu
-tutu
-gabus
+botul
+botul
+sala
 [[...]]
 --- error ---
 Sala [MDL006] baris 15: inda adong isi i indeks 4

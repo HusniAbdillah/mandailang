@@ -1,7 +1,7 @@
 # Calls may precede the definition, and recursion returns through nested blocks.
-suratkon fakta(10)
-suratkon fib(15)
-suratkon genap(9)
+tuliskon fakta(10)
+tuliskon fib(15)
+tuliskon genap(9)
 
 karejo fakta(n)
     anggo n <= 1
@@ -19,12 +19,12 @@ karejo fib(n)
 sidung
 
 karejo genap(n)
-    salolot tutu
+    salolot botul
         anggo n == 0
-            mulak tutu
+            mulak botul
         sidung
         anggo n == 1
-            mulak gabus
+            mulak sala
         sidung
         n = n - 2
     sidung

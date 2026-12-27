@@ -1,15 +1,15 @@
 baen i = 1
 salolot i <= 15
     anggo i % 15 == 0
-        suratkon "FizzBuzz"
+        tuliskon "FizzBuzz"
     anggo inda
         anggo i % 3 == 0
-            suratkon "Fizz"
+            tuliskon "Fizz"
         anggo inda
             anggo i % 5 == 0
-                suratkon "Buzz"
+                tuliskon "Buzz"
             anggo inda
-                suratkon i
+                tuliskon i
             sidung
         sidung
     sidung

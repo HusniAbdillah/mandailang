@@ -7,18 +7,18 @@
 2.5
 5
 0
-gabus
-tutu
-tutu
-tutu
-gabus
-tutu
-gabus
+sala
+botul
+botul
+botul
+sala
+botul
+sala
 kutip " garis \ tab 	.
-tutu1.5
+botul1.5
 -2.5
 10
 --- error ---
 Sala [MDL003] baris 22: inda sarupo jenis na
   Artinya: tanda + tidak bisa dipakai untuk angka dan teks.
-  Saran: Ubah dulu ke teks dengan surat(...), misalnya "umur " + surat(12).
+  Saran: Ubah dulu ke teks dengan tulisan(...), misalnya "umur " + tulisan(12).
