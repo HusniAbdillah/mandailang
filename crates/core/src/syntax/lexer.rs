@@ -226,7 +226,7 @@ fn number_token(source: &str, start: usize, end: usize) -> Result<TokenKind> {
     }
     match number::parse(&source[start..end]) {
         Ok(Value::Int(n)) => Ok(TokenKind::Int(n)),
-        Ok(Value::Float(n)) => Ok(TokenKind::Float(n)),
+        Ok(Value::Float(n)) => Ok(TokenKind::Float(n.get())),
         _ => Err(Error::syntax(
             "angka ini terlalu besar",
             format!("Bilangan bulat paling besar adalah {}.", i64::MAX),

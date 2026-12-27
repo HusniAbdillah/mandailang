@@ -13,7 +13,7 @@ const RANGE: std::ops::Range<i64> = -62_135_596_800..253_402_300_800;
 pub(super) fn date(seconds: &Value) -> Result<Value> {
     let seconds = match seconds {
         Value::Int(n) => *n,
-        Value::Float(n) => n.floor() as i64,
+        Value::Float(n) => n.get().floor() as i64,
         other => {
             return Err(Error::type_mismatch(
                 format!("date(...) memerlukan angka, bukan {}", other.type_name()),

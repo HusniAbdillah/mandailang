@@ -9,15 +9,17 @@ use std::rc::Rc;
 use super::{Builtin, Text, ops};
 use crate::diagnostics::Error;
 
+/// Every variant holds nothing or exactly eight bytes, which lets the compiler
+/// keep a value in two registers. That is why there are [`Real`] and [`Truth`].
 #[derive(Clone)]
 pub enum Value {
     /// A whole number. Programs see one number type; [`super::number`]
     /// decides which of the two forms a result takes.
     Int(i64),
     /// A fraction, or a number too large to be exact. Never infinite or NaN.
-    Float(f64),
+    Float(Real),
     Text(Rc<Text>),
-    Bool(bool),
+    Bool(Truth),
     List(Rc<List>),
     Map(Rc<Map>),
     Set(Rc<Set>),
@@ -29,6 +31,32 @@ pub enum Value {
     /// Result of a function that never ran `mulak`. It never reaches a
     /// variable; using it is error MDL003.
     Nothing,
+}
+
+/// The bits of an `f64`.
+#[derive(Clone, Copy)]
+pub struct Real(u64);
+
+impl Real {
+    #[inline(always)]
+    pub fn get(self) -> f64 {
+        f64::from_bits(self.0)
+    }
+}
+
+/// A `bool` as large as the other values.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[repr(u64)]
+pub enum Truth {
+    No,
+    Yes,
+}
+
+impl Truth {
+    #[inline(always)]
+    pub fn get(self) -> bool {
+        self == Truth::Yes
+    }
 }
 
 // Everything below has reference semantics: two variables may share one.
@@ -178,6 +206,16 @@ impl Drop for Callable {
 const MAX_DISPLAY_DEPTH: usize = 100;
 
 impl Value {
+    #[inline(always)]
+    pub fn float(n: f64) -> Self {
+        Value::Float(Real(n.to_bits()))
+    }
+
+    #[inline(always)]
+    pub fn bool(b: bool) -> Self {
+        Value::Bool(if b { Truth::Yes } else { Truth::No })
+    }
+
     pub fn text(t: impl Into<Text>) -> Value {
         Value::Text(Rc::new(t.into()))
     }
@@ -283,11 +321,11 @@ impl Value {
     fn write_to(&self, f: &mut fmt::Formatter<'_>, parents: &mut Vec<*const ()>) -> fmt::Result {
         let (open, close) = match self {
             Value::Int(n) => return write!(f, "{n}"),
-            Value::Float(n) => return write!(f, "{n}"),
+            Value::Float(n) => return write!(f, "{}", n.get()),
             Value::Text(t) if parents.is_empty() => return f.write_str(t.as_str()),
             Value::Text(t) => return write_quoted(t.as_str(), f),
-            Value::Bool(true) => return f.write_str("botul"),
-            Value::Bool(false) => return f.write_str("sala"),
+            Value::Bool(Truth::Yes) => return f.write_str("botul"),
+            Value::Bool(Truth::No) => return f.write_str("sala"),
             Value::Null => return f.write_str("kosong"),
             Value::Nothing => return Ok(()),
             Value::Function(function) if &*function.name == "karejo" => {

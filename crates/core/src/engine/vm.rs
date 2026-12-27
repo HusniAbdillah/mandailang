@@ -6,11 +6,11 @@
 
 use std::rc::Rc;
 
-use super::bytecode::{Definition, Image, Op, SliceEnd};
+use super::bytecode::{Access, Definition, Image, Op, SliceEnd};
 use super::compiler::{compile, internal};
 use crate::MAX_CALL_DEPTH;
 use crate::diagnostics::{Error, Result, suggest};
-use crate::runtime::{Builtin, Target, Value, World, collection, number, ops, sequence};
+use crate::runtime::{Builtin, Target, Truth, Value, World, collection, number, ops, sequence};
 use crate::syntax::{BinaryOp, Program, Sources, parse_internal};
 
 const BALANCED: &str = "the compiler keeps the stacks balanced";
@@ -212,6 +212,10 @@ impl Vm {
         self.undefined(name)
     }
 
+    fn undefined_global(&self, slot: u32) -> Error {
+        self.undefined(&self.image.globals[slot as usize])
+    }
+
     fn undefined(&self, name: &str) -> Error {
         let declared = self.image.declared.iter().map(|n| &**n);
         Error::undefined_name(name, suggest::for_name(name, declared))
@@ -250,10 +254,12 @@ impl Vm {
                 self.stack.last_mut().expect(BALANCED)
             };
         }
+        /// The result of an operator, except for the whole numbers that the
+        /// caller has dealt with.
         macro_rules! binary {
             ($op:expr, $left:expr, $right:expr) => {{
-                let (left, right) = (&*$left, &*$right);
-                match number_op($op, left, right) {
+                let (left, right) = ($left, $right);
+                match number::apply($op, left, right) {
                     Some(value) => value,
                     None => {
                         let value = check!(ops::binary($op, left, right));
@@ -265,8 +271,8 @@ impl Vm {
         }
         macro_rules! update {
             ($op:expr, $target:expr, $right:expr) => {{
-                let (target, right) = ($target, &*$right);
-                match number_op($op, target, right) {
+                let (target, right) = ($target, $right);
+                match number::apply($op, target, right) {
                     Some(value) => *target = value,
                     None => {
                         check!(ops::update(target, $op, right));
@@ -275,11 +281,75 @@ impl Vm {
                 }
             }};
         }
+        /// Whether a comparison holds.
+        macro_rules! holds {
+            ($op:expr, $left:expr, $right:expr) => {{
+                let (left, right) = ($left, $right);
+                if let (Value::Int(x), Value::Int(y)) = (left, right) {
+                    $op.accepts(x.cmp(y))
+                } else {
+                    matches!(binary!($op, left, right), Value::Bool(Truth::Yes))
+                }
+            }};
+        }
+        macro_rules! peek {
+            () => {
+                self.stack.last().expect(BALANCED)
+            };
+        }
+        /// What an operand refers to. An undefined global ends up in the given
+        /// method, which tells what to report.
+        macro_rules! operand_or {
+            ($operand:expr, $undefined:ident) => {
+                if let Some(slot) = $operand.local() {
+                    &self.stack[base + slot]
+                } else if let Some(slot) = $operand.global() {
+                    match &self.globals[slot] {
+                        Some(value) => value,
+                        None => check!(Err(self.$undefined(slot as u32))),
+                    }
+                } else {
+                    &self.image.constants[$operand.constant()]
+                }
+            };
+        }
+        macro_rules! operand {
+            ($operand:expr) => {
+                operand_or!($operand, undefined_global)
+            };
+        }
+        macro_rules! index {
+            ($list:expr, $index:expr) => {{
+                let (list, index) = ($list, $index);
+                match item(list, index) {
+                    Some(value) => value,
+                    None => check!(sequence::get(list, index)),
+                }
+            }};
+        }
+        macro_rules! set_index {
+            ($list:expr, $index:expr, $value:expr) => {{
+                let (list, index) = ($list, $index);
+                if let Some(value) = set_item(list, index, $value) {
+                    check!(sequence::set(list, index, value));
+                }
+            }};
+        }
         /// Hands control back to the host; `run` resumes from here.
         macro_rules! pause {
             ($status:expr) => {{
                 self.base = base;
                 return (ip, budget, Ok($status));
+            }};
+        }
+
+        /// Jumps after a condition. Without the hint the compiler computes the
+        /// next address instead of branching. The processor cannot predict
+        /// that, so it would have to wait for the condition every time.
+        macro_rules! jump {
+            ($target:expr) => {{
+                unlikely();
+                ip = $target as usize;
             }};
         }
 
@@ -296,6 +366,18 @@ impl Vm {
                 if budget == 0 {
                     pause!(Status::Paused);
                 }
+            }};
+        }
+        /// Goes back to the caller.
+        macro_rules! leave {
+            ($result:expr) => {{
+                while self.stack.len() > base {
+                    discard(pop!());
+                }
+                self.stack.push($result);
+                let frame = self.frames.pop().expect(BALANCED);
+                base = frame.base;
+                ip = frame.return_to;
             }};
         }
         macro_rules! call {
@@ -319,7 +401,7 @@ impl Vm {
                 Op::StoreLocal(slot) => {
                     let (value, rest) = self.stack.split_last_mut().expect(BALANCED);
                     store(&mut rest[base + slot as usize], value);
-                    self.stack.pop();
+                    discard(pop!());
                 }
                 Op::LoadGlobal(slot) => match &self.globals[slot as usize] {
                     Some(value) => self.stack.push(copy(value)),
@@ -333,7 +415,7 @@ impl Vm {
                 Op::StoreGlobal(slot) => match &mut self.globals[slot as usize] {
                     Some(target) => {
                         store(target, top!());
-                        self.stack.pop();
+                        discard(pop!());
                     }
                     None => check!(Err(self.undefined_variable(slot))),
                 },
@@ -392,22 +474,47 @@ impl Vm {
                     let name = &self.image.names[name as usize];
                     check!(collection::update_field(&target, name, op, &value));
                 }
-                Op::GetIndex => {
-                    let index = pop!();
-                    let list = top!();
-                    *list = check!(sequence::get(list, &index));
-                }
+                Op::GetIndex(access) => match access {
+                    Access::Both(list, index) => {
+                        let list = operand!(list);
+                        let value = index!(list, operand!(index));
+                        self.stack.push(value);
+                    }
+                    Access::Of(list) => {
+                        let value = index!(operand!(list), peek!());
+                        *top!() = value;
+                    }
+                    Access::By(index) => {
+                        let value = index!(peek!(), operand!(index));
+                        *top!() = value;
+                    }
+                    Access::Stack => {
+                        let index = pop!();
+                        let value = index!(peek!(), &index);
+                        *top!() = value;
+                    }
+                },
                 Op::SetIndex => {
                     let value = pop!();
                     let index = pop!();
                     let list = pop!();
-                    check!(sequence::set(&list, &index, value));
+                    set_index!(&list, &index, value);
+                }
+                Op::SetIndexBoth(list, index) => {
+                    let value = pop!();
+                    let list = operand!(list);
+                    set_index!(list, operand!(index), value);
                 }
                 Op::UpdateIndex(op) => {
                     let value = pop!();
                     let index = pop!();
                     let list = pop!();
                     check!(sequence::update(&list, &index, op, &value));
+                }
+                Op::UpdateIndexBoth(op, list, index) => {
+                    let value = pop!();
+                    let list = operand!(list);
+                    check!(sequence::update(list, operand!(index), op, &value));
                 }
                 Op::Slice(end) => {
                     let last = match end {
@@ -433,19 +540,9 @@ impl Vm {
                     self.stack.push(Value::Int(count));
                 }
                 Op::NextInRange(slot, exit) => {
-                    let slot = base + slot as usize;
-                    let [Value::Int(next), Value::Int(left)] = &mut self.stack[slot..slot + 2]
-                    else {
-                        unreachable!("{BALANCED}");
-                    };
-                    if *left == 0 {
-                        ip = exit as usize;
-                    } else {
-                        let current = *next;
-                        *left -= 1;
-                        // Only wraps after the last number, which nobody sees.
-                        *next = next.wrapping_add(1);
-                        self.stack.push(Value::Int(current));
+                    match next_in_range(&mut self.stack[base + slot as usize..]) {
+                        Some(next) => self.stack.push(Value::Int(next)),
+                        None => ip = exit as usize,
                     }
                 }
                 Op::NextItem(slot, exit) | Op::NextPair(slot, exit) => {
@@ -475,26 +572,43 @@ impl Vm {
                 Op::Binary(op) => {
                     let (right, rest) = self.stack.split_last_mut().expect(BALANCED);
                     let left = rest.last_mut().expect(BALANCED);
-                    *left = binary!(op, left, right);
-                    self.stack.pop();
+                    if let Some(n) = whole(op, left, right) {
+                        set_whole(left, n);
+                        std::mem::forget(self.stack.pop());
+                        continue;
+                    }
+                    let right = pop!();
+                    let value = binary!(op, peek!(), &right);
+                    *top!() = value;
                 }
-                Op::BinaryConst(op, c) => {
-                    let left = top!();
-                    *left = binary!(op, left, &self.image.constants[c as usize]);
+                Op::BinaryRight(op, right) => {
+                    let right = operand!(right);
+                    if let Some(n) = whole(op, peek!(), right) {
+                        set_whole(top!(), n);
+                    } else {
+                        let value = binary!(op, peek!(), right);
+                        *top!() = value;
+                    }
                 }
-                Op::BinaryLocal(op, slot) => {
-                    let (left, rest) = self.stack.split_last_mut().expect(BALANCED);
-                    *left = binary!(op, left, &rest[base + slot as usize]);
+                Op::BinaryBoth(op, left, right) => {
+                    let (left, right) = (operand!(left), operand!(right));
+                    let value = match whole(op, left, right) {
+                        Some(n) => Value::Int(n),
+                        None => binary!(op, left, right),
+                    };
+                    self.stack.push(value);
                 }
 
                 Op::UpdateLocal(op, slot) => {
                     let (right, rest) = self.stack.split_last_mut().expect(BALANCED);
-                    update!(op, &mut rest[base + slot as usize], right);
-                    self.stack.pop();
-                }
-                Op::UpdateLocalConst(op, slot, c) => {
-                    let target = &mut self.stack[base + slot as usize];
-                    update!(op, target, &self.image.constants[c as usize]);
+                    let target = &mut rest[base + slot as usize];
+                    if let Some(n) = whole(op, target, right) {
+                        set_whole(target, n);
+                        std::mem::forget(self.stack.pop());
+                        continue;
+                    }
+                    let right = pop!();
+                    update!(op, &mut self.stack[base + slot as usize], &right);
                 }
                 Op::UpdateGlobal(op, slot) => match &mut self.globals[slot as usize] {
                     Some(target) => {
@@ -503,12 +617,28 @@ impl Vm {
                     }
                     None => check!(Err(self.undefined_variable(slot))),
                 },
-                Op::UpdateGlobalConst(op, slot, c) => match &mut self.globals[slot as usize] {
-                    Some(target) => {
-                        update!(op, target, &self.image.constants[c as usize]);
+                Op::UpdateBoth(op, target, right) => {
+                    let result = {
+                        let right = operand!(right);
+                        whole(op, operand_or!(target, undefined_variable), right)
+                    };
+                    let right = match result {
+                        Some(_) => Value::Nothing,
+                        None => operand!(right).clone(),
+                    };
+                    let target = if let Some(slot) = target.local() {
+                        &mut self.stack[base + slot]
+                    } else {
+                        let slot = target.global().expect("constants never change");
+                        self.globals[slot].as_mut().expect("just read")
+                    };
+                    if let Some(n) = result {
+                        set_whole(target, n);
+                        std::mem::forget(right);
+                        continue;
                     }
-                    None => check!(Err(self.undefined_variable(slot))),
-                },
+                    update!(op, target, &right);
+                }
 
                 Op::Jump(target) => ip = target as usize,
                 Op::Loop(target) => {
@@ -520,12 +650,12 @@ impl Vm {
                 }
                 Op::JumpIfFalse(target) => {
                     let holds = match top!() {
-                        Value::Bool(b) => *b,
+                        Value::Bool(b) => b.get(),
                         other => check!(ops::truthy(other)),
                     };
                     self.stack.pop();
                     if !holds {
-                        ip = target as usize;
+                        jump!(target);
                     }
                 }
                 Op::JumpUnless(op, target) => {
@@ -533,27 +663,44 @@ impl Vm {
                     let [left, right] = &self.stack[first..] else {
                         unreachable!("{BALANCED}");
                     };
-                    let holds = matches!(binary!(op, left, right), Value::Bool(true));
-                    self.stack.truncate(first);
+                    let holds = holds!(op, left, right);
+                    discard(pop!());
+                    discard(pop!());
                     if !holds {
-                        ip = target as usize;
+                        jump!(target);
                     }
                 }
-                Op::JumpUnlessConst(op, c, target) => {
-                    let right = &self.image.constants[c as usize];
-                    let holds = matches!(binary!(op, top!(), right), Value::Bool(true));
-                    self.stack.pop();
+                Op::JumpUnlessRight(op, right, target) => {
+                    let holds = holds!(op, peek!(), operand!(right));
+                    discard(pop!());
                     if !holds {
-                        ip = target as usize;
+                        jump!(target);
                     }
                 }
-                Op::JumpUnlessLocal(op, slot, target) => {
-                    let (left, rest) = self.stack.split_last_mut().expect(BALANCED);
-                    let right = &rest[base + slot as usize];
-                    let holds = matches!(binary!(op, left, right), Value::Bool(true));
-                    self.stack.pop();
-                    if !holds {
-                        ip = target as usize;
+                Op::JumpUnlessBoth(op, left, right, target) => {
+                    let left = operand!(left);
+                    if !holds!(op, left, operand!(right)) {
+                        jump!(target);
+                    }
+                }
+                Op::LoopWhile(op, left, right, target) => {
+                    let left = operand!(left);
+                    if holds!(op, left, operand!(right)) {
+                        jump!(target);
+                    }
+                    budget = budget.saturating_sub(1);
+                    if budget == 0 {
+                        pause!(Status::Paused);
+                    }
+                }
+                Op::LoopRange(slot, target) => {
+                    if let Some(next) = next_in_range(&mut self.stack[base + slot as usize..]) {
+                        self.stack.push(Value::Int(next));
+                        jump!(target);
+                    }
+                    budget = budget.saturating_sub(1);
+                    if budget == 0 {
+                        pause!(Status::Paused);
                     }
                 }
                 Op::AndThen(target) => {
@@ -615,18 +762,15 @@ impl Vm {
                         check!(Err(ops::missing_value(&name, builtin)));
                     }
                 }
-                Op::Return | Op::ReturnNothing => {
-                    let result = if matches!(op, Op::Return) {
-                        pop!()
-                    } else {
-                        Value::Nothing
-                    };
-                    let frame = self.frames.pop().expect(BALANCED);
-                    self.stack.truncate(base);
-                    self.stack.push(result);
-                    base = frame.base;
-                    ip = frame.return_to;
+                Op::Return => {
+                    let result = pop!();
+                    leave!(result);
                 }
+                Op::ReturnOperand(result) => {
+                    let result = copy(operand!(result));
+                    leave!(result);
+                }
+                Op::ReturnNothing => leave!(Value::Nothing),
 
                 Op::Try(target) => self.handlers.push(Handler {
                     target: target as usize,
@@ -652,8 +796,9 @@ impl Vm {
                     }
                 }
                 Op::Pop(count) => {
-                    let len = self.stack.len() - count as usize;
-                    self.stack.truncate(len);
+                    for _ in 0..count {
+                        discard(pop!());
+                    }
                 }
                 Op::Halt => {
                     // Stay on `Halt` so that running again is harmless.
@@ -765,8 +910,61 @@ impl Vm {
 fn copy(value: &Value) -> Value {
     match value {
         Value::Int(n) => Value::Int(*n),
+        Value::Bool(b) => Value::Bool(*b),
         other => other.clone(),
     }
+}
+
+/// Drops a value. Most own nothing, and seeing that here saves a call.
+#[inline(always)]
+fn discard(value: Value) {
+    if matches!(value, Value::Int(_) | Value::Bool(_) | Value::Float(_)) {
+        std::mem::forget(value);
+    }
+}
+
+/// Reads a list at a whole number. `None` means anything else.
+#[inline(always)]
+fn item(list: &Value, index: &Value) -> Option<Value> {
+    let (Value::List(list), Value::Int(index)) = (list, index) else {
+        return None;
+    };
+    let index = usize::try_from(*index).ok()?;
+    list.0.borrow().get(index).map(copy)
+}
+
+/// Writes to a list at a whole number, or gives the value back.
+#[inline(always)]
+fn set_item(list: &Value, index: &Value, value: Value) -> Option<Value> {
+    if let (Value::List(list), Value::Int(index)) = (list, index)
+        && let Ok(index) = usize::try_from(*index)
+    {
+        let mut items = list.0.borrow_mut();
+        if let Some(item) = items.get_mut(index) {
+            let previous = std::mem::replace(item, value);
+            // It may point back to this list, so end the borrow first.
+            drop(items);
+            discard(previous);
+            return None;
+        }
+    }
+    Some(value)
+}
+
+/// Advances the state described at [`Op::PrepareRange`].
+#[inline(always)]
+fn next_in_range(state: &mut [Value]) -> Option<i64> {
+    let [Value::Int(next), Value::Int(left), ..] = state else {
+        unreachable!("{BALANCED}");
+    };
+    if *left == 0 {
+        return None;
+    }
+    let current = *next;
+    *left -= 1;
+    // Only wraps after the last number, which nobody sees.
+    *next = next.wrapping_add(1);
+    Some(current)
 }
 
 /// Moves `source` into `target`; what remains in `source` is unspecified.
@@ -793,12 +991,26 @@ fn cost(value: &Value) -> u32 {
     }
 }
 
+/// Tells the compiler that the path which calls this is rare.
+#[cold]
+#[inline]
+fn unlikely() {}
+
 /// `None` means the operation needs the general path in [`ops::binary`].
 #[inline(always)]
-fn number_op(op: BinaryOp, left: &Value, right: &Value) -> Option<Value> {
-    if let (Value::Int(x), Value::Int(y)) = (left, right) {
-        number::integers(op, *x, *y)
-    } else {
-        number::apply(op, left, right)
+fn whole(op: BinaryOp, left: &Value, right: &Value) -> Option<i64> {
+    match (left, right) {
+        (Value::Int(x), Value::Int(y)) => number::whole(op, *x, *y),
+        _ => None,
+    }
+}
+
+/// Writes a number over another one. Replacing the whole value instead would
+/// be slow to read back, as the parts of it are written one by one.
+#[inline(always)]
+fn set_whole(target: &mut Value, n: i64) {
+    match target {
+        Value::Int(target) => *target = n,
+        _ => *target = Value::Int(n),
     }
 }

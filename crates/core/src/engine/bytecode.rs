@@ -1,10 +1,78 @@
 //! Instruction set and the image the virtual machine runs.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use crate::runtime::{Builtin, Shape, Value};
 use crate::syntax::BinaryOp;
+
+/// A local, a global, or a constant that an instruction reads by itself, packed
+/// so that two of them and a jump target fit into one instruction.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Operand(u16);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Place {
+    Local(usize),
+    Global(usize),
+    Constant(usize),
+}
+
+impl Operand {
+    const INDEX_BITS: u32 = 14;
+
+    /// Fails for the rare index that is too large; other instructions can
+    /// handle those.
+    pub fn new(place: Place) -> Option<Self> {
+        let (kind, index) = match place {
+            Place::Local(index) => (0, index),
+            Place::Global(index) => (1, index),
+            Place::Constant(index) => (2, index),
+        };
+        let fits = index < 1 << Self::INDEX_BITS;
+        fits.then_some(Operand(kind << Self::INDEX_BITS | index as u16))
+    }
+
+    /// The slot of a local. The three questions are separate, and not one that
+    /// returns a [`Place`], because that makes for faster machine code.
+    #[inline(always)]
+    pub fn local(self) -> Option<usize> {
+        self.index_if(0)
+    }
+
+    #[inline(always)]
+    pub fn global(self) -> Option<usize> {
+        self.index_if(1)
+    }
+
+    /// The index of a constant, once it is known to be neither of the others.
+    #[inline(always)]
+    pub fn constant(self) -> usize {
+        self.index()
+    }
+
+    #[inline(always)]
+    fn index_if(self, kind: u16) -> Option<usize> {
+        (self.0 >> Self::INDEX_BITS == kind).then_some(self.index())
+    }
+
+    #[inline(always)]
+    fn index(self) -> usize {
+        (self.0 & ((1 << Self::INDEX_BITS) - 1)) as usize
+    }
+}
+
+/// Where the parts of `list[index]` are.
+#[derive(Debug, Clone, Copy)]
+pub enum Access {
+    Both(Operand, Operand),
+    /// The index is on the stack.
+    Of(Operand),
+    /// The list is on the stack.
+    By(Operand),
+    /// Both are on the stack, the index on top.
+    Stack,
+}
 
 /// Operands that name a jump target are absolute addresses.
 #[derive(Debug, Clone, Copy)]
@@ -22,10 +90,14 @@ pub enum Op {
     MakeSet(u32),
     /// Joins this many values into one text.
     Concat(u32),
-    GetIndex,
+    GetIndex(Access),
     SetIndex,
+    /// `operand[operand] = _`
+    SetIndexBoth(Operand, Operand),
     /// `list[index] op= value`
     UpdateIndex(BinaryOp),
+    /// `operand[operand] op= _`
+    UpdateIndexBoth(BinaryOp, Operand, Operand),
     /// The operand of these is an index into [`Image::names`].
     GetField(u32),
     SetField(u32),
@@ -52,24 +124,30 @@ pub enum Op {
 
     // Fused instructions. They add no behaviour of their own; each replaces a
     // sequence that appears in nearly every loop.
-    /// [`Op::Binary`] whose right side is a constant or a local.
-    BinaryConst(BinaryOp, u32),
-    BinaryLocal(BinaryOp, u32),
+    // Sides that are not operands are on the stack.
+    /// `_ op operand`
+    BinaryRight(BinaryOp, Operand),
+    /// `operand op operand`
+    BinaryBoth(BinaryOp, Operand, Operand),
     /// `x op= value`. The operand is the slot.
     UpdateLocal(BinaryOp, u32),
     UpdateGlobal(BinaryOp, u32),
-    /// `x op= constant`, as in `i += 1`. Operands: slot, constant.
-    UpdateLocalConst(BinaryOp, u32, u32),
-    UpdateGlobalConst(BinaryOp, u32, u32),
-    /// A comparison followed by [`Op::JumpIfFalse`]. The target comes last,
-    /// after the constant or local on the right side, if any.
+    /// `x op= operand`, as in `i += 1`, where `x` is a local or a global.
+    UpdateBoth(BinaryOp, Operand, Operand),
+    /// A comparison followed by [`Op::JumpIfFalse`]. The target comes last.
     JumpUnless(BinaryOp, u32),
-    JumpUnlessConst(BinaryOp, u32, u32),
-    JumpUnlessLocal(BinaryOp, u32, u32),
+    JumpUnlessRight(BinaryOp, Operand, u32),
+    JumpUnlessBoth(BinaryOp, Operand, Operand, u32),
 
     Jump(u32),
     /// Backward jump; the only one besides calls that consumes budget.
     Loop(u32),
+    /// [`Op::Loop`] to a condition with two operands, which it checks itself.
+    /// The target is what follows the condition.
+    LoopWhile(BinaryOp, Operand, Operand, u32),
+    /// [`Op::Loop`] to an [`Op::NextInRange`] with this slot, which it does
+    /// itself. The target is what follows that.
+    LoopRange(u32, u32),
     JumpIfFalse(u32),
     /// If the top is `sala`, keep it and jump; otherwise drop it.
     AndThen(u32),
@@ -103,6 +181,7 @@ pub enum Op {
     /// constant holding the function name.
     RequireValue(u32),
     Return,
+    ReturnOperand(Operand),
     ReturnNothing,
 
     /// From here to [`Op::EndTry`], an error jumps to the target and leaves
@@ -156,6 +235,8 @@ pub struct Image {
     /// Source line of each instruction. 0 inside the prelude.
     pub lines: Vec<u32>,
     pub constants: Vec<Value>,
+    /// Where the whole numbers are among the constants.
+    pub numbers: HashMap<i64, u32>,
     /// Names of fields.
     pub names: Vec<Rc<str>>,
     pub globals: Vec<Rc<str>>,

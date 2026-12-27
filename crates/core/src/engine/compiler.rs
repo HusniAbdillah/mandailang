@@ -3,7 +3,9 @@
 
 use std::rc::Rc;
 
-use super::bytecode::{Definition, Entry, FunctionSlot, Image, Op, SliceEnd};
+use super::bytecode::{
+    Access, Definition, Entry, FunctionSlot, Image, Op, Operand, Place, SliceEnd,
+};
 use crate::runtime::{Builtin, Value};
 use crate::syntax::{
     BinaryOp, Expr, ExprKind, Function, LogicalOp, Range, Sequence, Stmt, StmtKind, declared_names,
@@ -108,8 +110,8 @@ impl<'a> Compiler<'a> {
             Op::Jump(t)
             | Op::JumpIfFalse(t)
             | Op::JumpUnless(_, t)
-            | Op::JumpUnlessConst(_, _, t)
-            | Op::JumpUnlessLocal(_, _, t)
+            | Op::JumpUnlessRight(_, _, t)
+            | Op::JumpUnlessBoth(_, _, _, t)
             | Op::AndThen(t)
             | Op::OrElse(t)
             | Op::NextInRange(_, t)
@@ -121,8 +123,84 @@ impl<'a> Compiler<'a> {
     }
 
     fn constant(&mut self, value: Value) -> u32 {
+        let next = self.image.constants.len() as u32;
+        if let Value::Int(n) = value {
+            let known = *self.image.numbers.entry(n).or_insert(next);
+            if known != next {
+                return known;
+            }
+        }
         self.image.constants.push(value);
-        self.image.constants.len() as u32 - 1
+        next
+    }
+
+    /// What an instruction on this line can read by itself. If the name turns
+    /// out to be undefined, that must be reported on the same line.
+    fn operand(&mut self, expr: &Expr, line: u32) -> Option<Operand> {
+        Operand::new(match &expr.kind {
+            ExprKind::Literal(value) => Place::Constant(self.constant(value.clone()) as usize),
+            ExprKind::Name(name) if expr.line == line => match self.variable(name) {
+                // This may be the function itself.
+                Place::Global(_) if self.is_function(name) => return None,
+                place => place,
+            },
+            _ => return None,
+        })
+    }
+
+    fn is_function(&self, name: &str) -> bool {
+        self.image.defined(name).is_some() || Builtin::from_name(name).is_some()
+    }
+
+    fn variable(&mut self, name: &Rc<str>) -> Place {
+        match self.local(name) {
+            Some(slot) => Place::Local(slot as usize),
+            None => Place::Global(self.image.global(name) as usize),
+        }
+    }
+
+    /// Emits what `list[index]` needs on the stack. Everything is computed from
+    /// left to right, so a global is only left to the instruction if nothing
+    /// can change it before that.
+    fn access(&mut self, list: &Expr, index: &Expr, line: u32) -> Access {
+        let by = self.operand(index, line);
+        match (self.operand(list, line), by) {
+            (Some(list), Some(index)) => Access::Both(list, index),
+            (Some(list), None) if list.local().is_some() => {
+                self.expr(index);
+                Access::Of(list)
+            }
+            (_, Some(index)) => {
+                self.expr(list);
+                Access::By(index)
+            }
+            (_, None) => {
+                self.expr(list);
+                self.expr(index);
+                Access::Stack
+            }
+        }
+    }
+
+    /// Emits what `list[index] = value` needs on the stack.
+    fn assignment(
+        &mut self,
+        list: &Expr,
+        index: &Expr,
+        value: &Expr,
+        line: u32,
+    ) -> Option<(Operand, Operand)> {
+        if let (Some(a), Some(b)) = (self.operand(list, line), self.operand(index, line)) {
+            let literal = matches!(value.kind, ExprKind::Literal(_));
+            if literal || a.global().is_none() && b.global().is_none() {
+                self.expr(value);
+                return Some((a, b));
+            }
+        }
+        self.expr(list);
+        self.expr(index);
+        self.expr(value);
+        None
     }
 
     fn local(&self, name: &Rc<str>) -> Option<u32> {
@@ -191,10 +269,16 @@ impl<'a> Compiler<'a> {
                 op,
                 value,
             } => {
-                self.expr(list);
-                self.expr(index);
-                self.expr(value);
-                self.emit(op.map_or(Op::SetIndex, Op::UpdateIndex), line);
+                let operands = self.assignment(list, index, value, line);
+                self.emit(
+                    match (op, operands) {
+                        (None, None) => Op::SetIndex,
+                        (None, Some((list, index))) => Op::SetIndexBoth(list, index),
+                        (Some(op), None) => Op::UpdateIndex(*op),
+                        (Some(op), Some((list, index))) => Op::UpdateIndexBoth(*op, list, index),
+                    },
+                    line,
+                );
             }
             StmtKind::AssignField {
                 target,
@@ -239,8 +323,14 @@ impl<'a> Compiler<'a> {
             StmtKind::While { cond, body } => {
                 let start = self.begin_loop();
                 let exit = self.condition(cond);
+                let inside = self.here();
                 self.block(body, line);
-                self.emit(Op::Loop(start), line);
+                match self.image.code[exit] {
+                    Op::JumpUnlessBoth(op, a, b, _) if exit == start as usize => {
+                        self.emit(Op::LoopWhile(op, a, b, inside), cond.line)
+                    }
+                    _ => self.emit(Op::Loop(start), line),
+                };
                 self.patch(exit);
                 self.end_loop();
             }
@@ -278,9 +368,12 @@ impl<'a> Compiler<'a> {
             StmtKind::Function(_) | StmtKind::Shape(_) => {}
             StmtKind::Use(_) => unreachable!("the linker replaces these"),
             StmtKind::Return(value) => {
-                self.expr(value);
+                let operand = self.operand(value, line);
+                if operand.is_none() {
+                    self.expr(value);
+                }
                 self.end_tries(self.tries, line);
-                self.emit(Op::Return, line);
+                self.emit(operand.map_or(Op::Return, Op::ReturnOperand), line);
             }
             StmtKind::Yield(value) => {
                 self.expr_or_call(value);
@@ -314,19 +407,18 @@ impl<'a> Compiler<'a> {
 
     /// Emits a condition and the jump taken when it fails; returns the jump.
     fn condition(&mut self, cond: &Expr) -> usize {
-        self.expr(cond);
-        if let ExprKind::Binary(op, ..) = cond.kind
+        let line = cond.line;
+        if let ExprKind::Binary(op, left, right) = &cond.kind
             && op.is_comparison()
-            && let Some(last) = self.image.code.last_mut()
         {
-            *last = match *last {
-                Op::BinaryConst(op, c) => Op::JumpUnlessConst(op, c, 0),
-                Op::BinaryLocal(op, slot) => Op::JumpUnlessLocal(op, slot, 0),
-                _ => Op::JumpUnless(op, 0),
+            return match self.sides(left, right, line) {
+                (Some(a), Some(b)) => self.emit(Op::JumpUnlessBoth(*op, a, b, 0), line),
+                (None, Some(b)) => self.emit(Op::JumpUnlessRight(*op, b, 0), line),
+                _ => self.emit(Op::JumpUnless(*op, 0), line),
             };
-            return self.image.code.len() - 1;
         }
-        self.emit(Op::JumpIfFalse(0), cond.line)
+        self.expr(cond);
+        self.emit(Op::JumpIfFalse(0), line)
     }
 
     fn local_in_block(&self, name: &Rc<str>) -> Option<u32> {
@@ -410,8 +502,15 @@ impl<'a> Compiler<'a> {
         if names.len() > 1 {
             self.emit(Op::Unpack(names.len() as u32), line);
         }
+        let inside = self.here();
         self.block_with(names, body, line);
-        self.emit(Op::Loop(start), line);
+        self.emit(
+            match next {
+                Op::NextInRange(state, _) if names.len() == 1 => Op::LoopRange(state, inside),
+                _ => Op::Loop(start),
+            },
+            line,
+        );
         self.patch(exit);
         self.end_loop();
         self.emit(Op::Pop(2), line);
@@ -454,19 +553,15 @@ impl<'a> Compiler<'a> {
     }
 
     fn update(&mut self, name: &Rc<str>, op: BinaryOp, value: &Expr, line: u32) {
-        if let ExprKind::Literal(constant) = &value.kind {
-            let c = self.constant(constant.clone());
-            let op = match self.local(name) {
-                Some(slot) => Op::UpdateLocalConst(op, slot, c),
-                None => Op::UpdateGlobalConst(op, self.image.global(name), c),
-            };
-            self.emit(op, line);
+        let target = self.variable(name);
+        if let (Some(value), Some(target)) = (self.operand(value, line), Operand::new(target)) {
+            self.emit(Op::UpdateBoth(op, target, value), line);
             return;
         }
         self.expr(value);
-        let op = match self.local(name) {
-            Some(slot) => Op::UpdateLocal(op, slot),
-            None => Op::UpdateGlobal(op, self.image.global(name)),
+        let op = match target {
+            Place::Global(slot) => Op::UpdateGlobal(op, slot as u32),
+            Place::Local(slot) | Place::Constant(slot) => Op::UpdateLocal(op, slot as u32),
         };
         self.emit(op, line);
     }
@@ -488,22 +583,24 @@ impl<'a> Compiler<'a> {
         true
     }
 
-    /// Emits a binary operation whose left side is already on the stack.
-    fn binary(&mut self, op: BinaryOp, right: &Expr, line: u32) {
-        let fused = match &right.kind {
-            ExprKind::Literal(value) => Op::BinaryConst(op, self.constant(value.clone())),
-            ExprKind::Name(name) => match self.local(name) {
-                Some(slot) => Op::BinaryLocal(op, slot),
-                None => return self.plain_binary(op, right, line),
-            },
-            _ => return self.plain_binary(op, right, line),
-        };
-        self.emit(fused, line);
-    }
-
-    fn plain_binary(&mut self, op: BinaryOp, right: &Expr, line: u32) {
-        self.expr(right);
-        self.emit(Op::Binary(op), line);
+    /// Emits the sides of an operator, except for those that the instruction
+    /// can read by itself. A left side is only left out together with the
+    /// right one, since it has to be read first.
+    fn sides(
+        &mut self,
+        left: &Expr,
+        right: &Expr,
+        line: u32,
+    ) -> (Option<Operand>, Option<Operand>) {
+        let b = self.operand(right, line);
+        if let (Some(a), Some(b)) = (self.operand(left, line), b) {
+            return (Some(a), Some(b));
+        }
+        self.expr(left);
+        if b.is_none() {
+            self.expr(right);
+        }
+        (None, b)
     }
 
     /// Emits a call without requiring that it returns a value.
@@ -637,9 +734,8 @@ impl<'a> Compiler<'a> {
             }
             ExprKind::Lambda(function) => self.lambda(function, line),
             ExprKind::Index(list, index) => {
-                self.expr(list);
-                self.expr(index);
-                self.emit(Op::GetIndex, line);
+                let access = self.access(list, index, line);
+                self.emit(Op::GetIndex(access), line);
             }
             ExprKind::Slice(target, range) => {
                 self.expr(target);
@@ -680,8 +776,12 @@ impl<'a> Compiler<'a> {
                 self.emit(Op::Not, line);
             }
             ExprKind::Binary(op, a, b) => {
-                self.expr(a);
-                self.binary(*op, b, line);
+                let op = match self.sides(a, b, line) {
+                    (Some(a), Some(b)) => Op::BinaryBoth(*op, a, b),
+                    (None, Some(b)) => Op::BinaryRight(*op, b),
+                    _ => Op::Binary(*op),
+                };
+                self.emit(op, line);
             }
             ExprKind::Logical(op, a, b) => {
                 self.expr(a);

@@ -31,7 +31,7 @@ fn write_value(value: &Value, out: &mut String, depth: usize) -> Result<()> {
             write!(out, "{value}").expect("writing to a String cannot fail");
         }
         Value::Text(t) => write_text(t.as_str(), out),
-        Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
+        Value::Bool(b) => out.push_str(if b.get() { "true" } else { "false" }),
         Value::Null => out.push_str("null"),
         Value::List(d) => {
             out.push('[');
@@ -159,8 +159,8 @@ impl Reader<'_> {
         self.skip_space();
         for (word, value) in [
             ("null", Value::Null),
-            ("true", Value::Bool(true)),
-            ("false", Value::Bool(false)),
+            ("true", Value::bool(true)),
+            ("false", Value::bool(false)),
         ] {
             if self.eat(word) {
                 return Ok(value);

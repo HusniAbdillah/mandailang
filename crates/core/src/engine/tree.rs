@@ -534,10 +534,10 @@ impl<'h> Interpreter<'h> {
                 let left = self.expr(a)?;
                 let left = ops::truthy(&left).map_err(at)?;
                 if left == (*op == LogicalOp::Or) {
-                    Value::Bool(left)
+                    Value::bool(left)
                 } else {
                     let right = self.expr(b)?;
-                    Value::Bool(ops::truthy(&right).map_err(at)?)
+                    Value::bool(ops::truthy(&right).map_err(at)?)
                 }
             }
         })

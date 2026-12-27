@@ -15,8 +15,8 @@ pub fn binary(op: BinaryOp, a: &Value, b: &Value) -> Result<Value> {
         return Ok(result);
     }
     Ok(match (op, a, b) {
-        (BinaryOp::Eq, ..) => Value::Bool(equals(a, b, 0)?),
-        (BinaryOp::Ne, ..) => Value::Bool(!equals(a, b, 0)?),
+        (BinaryOp::Eq, ..) => Value::bool(equals(a, b, 0)?),
+        (BinaryOp::Ne, ..) => Value::bool(!equals(a, b, 0)?),
         (BinaryOp::Add, Value::Text(a), Value::Text(b)) => {
             let mut joined = Text::clone(a);
             append(&mut joined, b)?;
@@ -29,7 +29,7 @@ pub fn binary(op: BinaryOp, a: &Value, b: &Value) -> Result<Value> {
         }
         (BinaryOp::Mul, Value::List(_), Value::Int(times)) => repeat(a, *times)?,
         (_, Value::Text(a), Value::Text(b)) if op.is_comparison() => {
-            Value::Bool(op.accepts(a.cmp(b)))
+            Value::bool(op.accepts(a.cmp(b)))
         }
         (_, Value::List(_), Value::List(_)) | (_, Value::Record(_), Value::Record(_))
             if op.is_comparison() =>
@@ -39,7 +39,7 @@ pub fn binary(op: BinaryOp, a: &Value, b: &Value) -> Result<Value> {
             if mixed {
                 return Err(type_mismatch(op, a, b));
             }
-            Value::Bool(op.accepts(order))
+            Value::bool(op.accepts(order))
         }
         (_, Value::Set(x), Value::Set(y)) => {
             collection::combine_sets(op, x, y).ok_or_else(|| type_mismatch(op, a, b))?
@@ -295,7 +295,7 @@ pub fn negate(n: &Value) -> Result<Value> {
             .checked_neg()
             .map(Value::Int)
             .ok_or_else(Error::number_too_large),
-        Value::Float(a) => Ok(Value::Float(-a)),
+        Value::Float(a) => Ok(Value::float(-a.get())),
         n => Err(Error::type_mismatch(
             format!("tanda - tidak bisa dipakai untuk {}", n.type_name()),
             "Pakai - di depan angka.",
@@ -305,7 +305,7 @@ pub fn negate(n: &Value) -> Result<Value> {
 
 pub fn not(n: &Value) -> Result<Value> {
     match n {
-        Value::Bool(b) => Ok(Value::Bool(!b)),
+        Value::Bool(b) => Ok(Value::bool(!b.get())),
         n => Err(Error::type_mismatch(
             format!("tanda ! tidak bisa dipakai untuk {}", n.type_name()),
             "Pakai ! di depan botul, sala, atau perbandingan dalam kurung.",
@@ -316,7 +316,7 @@ pub fn not(n: &Value) -> Result<Value> {
 /// Conditions and both sides of `dohot`/`sanga` must be booleans.
 pub fn truthy(n: &Value) -> Result<bool> {
     match n {
-        Value::Bool(b) => Ok(*b),
+        Value::Bool(b) => Ok(b.get()),
         n => Err(Error::type_mismatch(
             format!("di sini perlu benar/salah, tetapi isinya {}", n.type_name()),
             "Tulis perbandingan, misalnya x > 0 atau x == \"ya\".",

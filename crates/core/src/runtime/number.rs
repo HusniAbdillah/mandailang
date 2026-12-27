@@ -23,7 +23,7 @@ pub fn from_float(n: f64) -> Option<Value> {
     if whole as f64 == n && whole.unsigned_abs() <= MAX_EXACT {
         Some(Value::Int(whole))
     } else if n.is_finite() {
-        Some(Value::Float(n))
+        Some(Value::float(n))
     } else {
         None
     }
@@ -34,9 +34,9 @@ pub fn from_float(n: f64) -> Option<Value> {
 pub fn apply(op: BinaryOp, a: &Value, b: &Value) -> Option<Value> {
     let (x, y) = match (a, b) {
         (Value::Int(x), Value::Int(y)) => return integers(op, *x, *y),
-        (Value::Int(x), Value::Float(y)) => (*x as f64, *y),
-        (Value::Float(x), Value::Int(y)) => (*x, *y as f64),
-        (Value::Float(x), Value::Float(y)) => (*x, *y),
+        (Value::Int(x), Value::Float(y)) => (*x as f64, y.get()),
+        (Value::Float(x), Value::Int(y)) => (x.get(), *y as f64),
+        (Value::Float(x), Value::Float(y)) => (x.get(), y.get()),
         _ => return None,
     };
     let result = match op {
@@ -48,33 +48,39 @@ pub fn apply(op: BinaryOp, a: &Value, b: &Value) -> Option<Value> {
         BinaryOp::Rem => x % y,
         BinaryOp::Pow => power(x, y),
         _ if op.is_bitwise() => return None,
-        _ => return compare(a, b).map(|order| Value::Bool(op.accepts(order))),
+        _ => return compare(a, b).map(|order| Value::bool(op.accepts(order))),
     };
     from_float(result)
 }
 
-/// The path nearly every loop takes, so it is inlined into the machine.
+/// The operators that make a whole number of two whole numbers. This is the
+/// path nearly every loop takes, so it is inlined into the machine. `None`
+/// means that [`apply`] has to look at it.
 #[inline(always)]
-pub fn integers(op: BinaryOp, x: i64, y: i64) -> Option<Value> {
-    Some(match op {
-        BinaryOp::Add => Value::Int(x.checked_add(y)?),
-        BinaryOp::Sub => Value::Int(x.checked_sub(y)?),
-        BinaryOp::Mul => Value::Int(x.checked_mul(y)?),
-        BinaryOp::Rem => Value::Int(remainder(x, y)?),
-        BinaryOp::FloorDiv => Value::Int(quotient(x, y)?),
-        BinaryOp::Div | BinaryOp::Pow => return uncommon(op, x, y),
-        BinaryOp::BitAnd => Value::Int(x & y),
-        BinaryOp::BitOr => Value::Int(x | y),
-        BinaryOp::BitXor => Value::Int(x ^ y),
-        BinaryOp::ShiftLeft => Value::Int(shift_left(x, y)?),
-        BinaryOp::ShiftRight => Value::Int(x >> shift(y)?),
-        BinaryOp::Eq => Value::Bool(x == y),
-        BinaryOp::Ne => Value::Bool(x != y),
-        BinaryOp::Lt => Value::Bool(x < y),
-        BinaryOp::Le => Value::Bool(x <= y),
-        BinaryOp::Gt => Value::Bool(x > y),
-        BinaryOp::Ge => Value::Bool(x >= y),
-    })
+pub fn whole(op: BinaryOp, x: i64, y: i64) -> Option<i64> {
+    match op {
+        BinaryOp::Add => x.checked_add(y),
+        BinaryOp::Sub => x.checked_sub(y),
+        BinaryOp::Mul => x.checked_mul(y),
+        BinaryOp::Rem => remainder(x, y),
+        BinaryOp::FloorDiv => quotient(x, y),
+        BinaryOp::BitAnd => Some(x & y),
+        BinaryOp::BitOr => Some(x | y),
+        BinaryOp::BitXor => Some(x ^ y),
+        BinaryOp::ShiftLeft => shift_left(x, y),
+        BinaryOp::ShiftRight => Some(x >> shift(y)?),
+        _ => None,
+    }
+}
+
+fn integers(op: BinaryOp, x: i64, y: i64) -> Option<Value> {
+    match op {
+        BinaryOp::Div => divide(x, y),
+        BinaryOp::Pow if y < 0 => from_float((x as f64).powf(y as f64)),
+        BinaryOp::Pow => integer_power(x, y as u64).map(Value::Int),
+        _ if op.is_comparison() => Some(Value::bool(op.accepts(x.cmp(&y)))),
+        _ => whole(op, x, y).map(Value::Int),
+    }
 }
 
 /// How far to shift, if a 64-bit number can be shifted that far.
@@ -91,15 +97,8 @@ fn shift_left(x: i64, by: i64) -> Option<i64> {
     (shifted >> by == x).then_some(shifted)
 }
 
-fn uncommon(op: BinaryOp, x: i64, y: i64) -> Option<Value> {
-    if op == BinaryOp::Pow {
-        return if y < 0 {
-            from_float((x as f64).powf(y as f64))
-        } else {
-            integer_power(x, y as u64).map(Value::Int)
-        };
-    }
-    // A division without a remainder stays exact, however large the number.
+/// A division without a remainder stays exact, however large the number.
+fn divide(x: i64, y: i64) -> Option<Value> {
     if remainder(x, y)? == 0 {
         x.checked_div(y).map(Value::Int)
     } else {
@@ -156,9 +155,9 @@ fn power(base: f64, exponent: f64) -> f64 {
 pub fn compare(a: &Value, b: &Value) -> Option<Ordering> {
     match (a, b) {
         (Value::Int(a), Value::Int(b)) => Some(a.cmp(b)),
-        (Value::Float(a), Value::Float(b)) => a.partial_cmp(b),
-        (Value::Int(a), Value::Float(b)) => Some(compare_mixed(*a, *b)),
-        (Value::Float(a), Value::Int(b)) => Some(compare_mixed(*b, *a).reverse()),
+        (Value::Float(a), Value::Float(b)) => a.get().partial_cmp(&b.get()),
+        (Value::Int(a), Value::Float(b)) => Some(compare_mixed(*a, b.get())),
+        (Value::Float(a), Value::Int(b)) => Some(compare_mixed(*b, a.get()).reverse()),
         _ => None,
     }
 }
@@ -265,7 +264,7 @@ mod tests {
             };
             assert_eq!(q * y + r, x);
         }
-        let tenth = Value::Float(0.1);
+        let tenth = Value::float(0.1);
         assert_eq!(text(apply(BinaryOp::FloorDiv, &Value::Int(1), &tenth)), "9");
     }
 

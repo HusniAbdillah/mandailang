@@ -326,7 +326,7 @@ fn text<'a>(name: &str, value: &'a Value, example: &str) -> Result<&'a Text> {
 fn decimal(name: &str, value: &Value) -> Result<f64> {
     match value {
         Value::Int(n) => Ok(*n as f64),
-        Value::Float(n) => Ok(*n),
+        Value::Float(n) => Ok(n.get()),
         other => Err(wrong_type(name, "angka", other, &format!("{name}(2.5)"))),
     }
 }
@@ -363,6 +363,7 @@ fn fixed(value: &Value, digits: &Value) -> Result<Value> {
         Value::Int(n) if digits == 0 => Ok(Value::text(n.to_string())),
         Value::Int(n) => Ok(Value::text(format!("{n}.{}", "0".repeat(digits)))),
         Value::Float(n) => {
+            let n = n.get();
             let text = format!("{n:.digits$}");
             // -0.4 rounds to 0, not to -0.
             let is_zero = text.bytes().all(|b| matches!(b, b'-' | b'0' | b'.'));
@@ -568,7 +569,7 @@ fn remove(target: &Value, item: &Value) -> Result<Value> {
             ));
         }
     };
-    Ok(Value::Bool(found))
+    Ok(Value::bool(found))
 }
 
 fn has(target: &Value, item: &Value) -> Result<Value> {
@@ -577,7 +578,7 @@ fn has(target: &Value, item: &Value) -> Result<Value> {
         Value::Set(s) => s.0.borrow().contains(&Key(item.clone())),
         _ => !matches!(find_in("adong", target, item)?, Value::Int(-1)),
     };
-    Ok(Value::Bool(found))
+    Ok(Value::bool(found))
 }
 
 fn find(target: &Value, item: &Value) -> Result<Value> {

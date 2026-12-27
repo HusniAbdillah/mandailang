@@ -224,7 +224,7 @@ pub(super) fn position(index: &Value, kind: &str, len: usize) -> Result<usize> {
             .filter(|n| *n < len)
             .ok_or_else(|| Error::index_out_of_range(kind, *n, len)),
         Value::Float(n) => Err(Error::type_mismatch(
-            format!("indeks {kind} harus bilangan bulat, bukan {n}"),
+            format!("indeks {kind} harus bilangan bulat, bukan {}", n.get()),
             hint,
         )),
         _ => Err(Error::type_mismatch(
@@ -237,7 +237,7 @@ pub(super) fn position(index: &Value, kind: &str, len: usize) -> Result<usize> {
 fn bound(value: &Value) -> Result<i64> {
     let found = match value {
         Value::Int(n) => return Ok(*n),
-        Value::Float(n) => n.to_string(),
+        Value::Float(n) => n.get().to_string(),
         _ => value.type_name().to_string(),
     };
     Err(Error::type_mismatch(

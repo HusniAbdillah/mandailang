@@ -13,5 +13,5 @@ mod world;
 
 pub use builtins::{BUILTINS, Builtin};
 pub use text::Text;
-pub use value::{Callable, Heap, List, Map, Record, Set, Shape, Target, Value};
+pub use value::{Callable, Heap, List, Map, Record, Set, Shape, Target, Truth, Value};
 pub use world::{Rng, World};

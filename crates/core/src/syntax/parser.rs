@@ -1123,16 +1123,16 @@ impl Parser {
             }
             TokenKind::Float(n) => {
                 self.advance();
-                ExprKind::Literal(Value::Float(n))
+                ExprKind::Literal(Value::float(n))
             }
             TokenKind::Text(_) => return self.text(),
             TokenKind::Keyword(Keyword::True) => {
                 self.advance();
-                ExprKind::Literal(Value::Bool(true))
+                ExprKind::Literal(Value::bool(true))
             }
             TokenKind::Keyword(Keyword::False) => {
                 self.advance();
-                ExprKind::Literal(Value::Bool(false))
+                ExprKind::Literal(Value::bool(false))
             }
             TokenKind::Keyword(Keyword::Null) => {
                 self.advance();
