@@ -3,9 +3,13 @@
 import tutorial from "../../../docs/TUTORIAL.md?raw";
 import { type Block, parseSections } from "../ui/markdown.ts";
 
+export const STAGES = ["Dasar", "Lanjutan", "Latihan"] as const;
+export type Stage = (typeof STAGES)[number];
+
 export interface Lesson {
   number: number;
   title: string;
+  stage: Stage;
   /** The word the lesson introduces; the exercises have none. */
   word?: string;
   blocks: Block[];
@@ -13,7 +17,8 @@ export interface Lesson {
   code: string;
 }
 
-const WORDS = ["tuliskon", "baen", "sapai", "angko", "anggo", "salolot", "karejo", "bahat", "sala"];
+const BASICS = ["tuliskon", "baen", "sapai", "angko", "anggo", "salolot", "karejo", "ganop", "sala"];
+const WORDS = [...BASICS, "torus", "sarak", "adong", "bontuk", "pili", "cubo", "etong"];
 const EXERCISE = "# Tulis jawabanmu di sini\n";
 
 export const LESSONS: Lesson[] = parseSections(tutorial).map(({ title, blocks }, index) => {
@@ -21,11 +26,12 @@ export const LESSONS: Lesson[] = parseSections(tutorial).map(({ title, blocks },
   return {
     number: index + 1,
     title: title.replace(/^\d+\. /, ""),
+    stage: index < BASICS.length ? "Dasar" : index < WORDS.length ? "Lanjutan" : "Latihan",
     word: WORDS[index],
     blocks: blocks.filter(({ type }) => type !== "fence"),
     code: program?.type === "fence" ? `${program.code}\n` : EXERCISE,
   };
 });
 
-/** Lessons that count as steps; the exercises come after them. */
-export const STEPS = LESSONS.filter(({ word }) => word !== undefined);
+/** The first lessons, for people who have never written a program. */
+export const STEPS = LESSONS.filter(({ stage }) => stage === "Dasar");

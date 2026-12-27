@@ -23,7 +23,7 @@ export const PAGES: readonly Page[] = [
   {
     path: "learn/",
     title: "Belajar MandaiLang",
-    description: "Sembilan langkah dari nol. Baca penjelasannya, lalu langsung coba di editor.",
+    description: "Belajar ngoding dari nol sampai soal lomba. Baca penjelasannya, lalu langsung coba di editor.",
     menu: "Belajar",
     app: true,
   },
@@ -38,7 +38,7 @@ export const PAGES: readonly Page[] = [
   {
     path: "examples/",
     title: "Contoh program MandaiLang",
-    description: "Contoh program siap jalan, dari salam pertama sampai permainan tebak kata.",
+    description: "Contoh program siap jalan, dari salam pertama sampai mencari rute termurah.",
     menu: "Contoh",
   },
   {

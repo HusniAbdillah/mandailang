@@ -1,4 +1,4 @@
-import { LESSONS, STEPS } from "../content/lessons.ts";
+import { LESSONS, STAGES } from "../content/lessons.ts";
 import { Playground } from "../playground/playground.ts";
 import { finishedLessons, finishLesson } from "../share/progress.ts";
 import { withLanguage } from "../site/start.ts";
@@ -22,7 +22,7 @@ function lessonFromAddress(): (typeof LESSONS)[number] {
   return lesson;
 }
 
-const items = LESSONS.map(({ number, title, word }) => {
+const items = LESSONS.map(({ number, title, stage, word }) => {
   const mark = element("span", "lesson-mark");
   const link = element(
     "a",
@@ -34,14 +34,18 @@ const items = LESSONS.map(({ number, title, word }) => {
   link.addEventListener("click", () => {
     if (contents.matches(":popover-open")) contents.hidePopover();
   });
-  return { number, link, mark };
+  return { number, stage, link, mark };
 });
 const progress = element("p", "caption");
-contents.append(progress, element("ol", "", ...items.map(({ link }) => element("li", "", link))));
+contents.append(progress);
+for (const stage of STAGES) {
+  const links = items.filter((item) => item.stage === stage).map(({ link }) => element("li", "", link));
+  contents.append(element("h2", "", stage), element("ol", "", ...links));
+}
 
 function renderContents(): void {
-  const steps = STEPS.filter(({ number }) => finished.has(number)).length;
-  progress.textContent = `${steps} dari ${STEPS.length} langkah selesai`;
+  const steps = LESSONS.filter(({ number }) => finished.has(number)).length;
+  progress.textContent = `${steps} dari ${LESSONS.length} selesai`;
   for (const { number, link, mark } of items) {
     if (number === current.number) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
