@@ -8,7 +8,7 @@ import { type Page, PAGES } from "./pages.ts";
 
 const SITE = "https://mandailang.pages.dev/";
 const REPOSITORY = "https://github.com/mandailang/mandailang";
-const REPORT = `${REPOSITORY}/issues/new`;
+const REPORT = `${REPOSITORY}/issues/new/choose`;
 
 const CONTENT_SECURITY_POLICY = [
   "default-src 'none'",
