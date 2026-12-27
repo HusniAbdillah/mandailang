@@ -40,7 +40,7 @@ Pohon dikerjakan dari bawah, jadi `3 * 4` dihitung sebelum ditambah 2.
 | Tahap | Kode | Hasil untuk contoh ini |
 |---|---|---|
 | Dipecah | `syntax/lexer.rs` | `tuliskon`, `2`, `+`, `3`, `*`, `4` |
-| Disusun | `syntax/parser` | pohon di atas; blok tanpa `sidung` ditolak di sini |
+| Disusun | `syntax/parser` | pohon di atas, dan blok tanpa `sidung` ditolak di sini |
 | Digabung | `syntax/link.rs` | file dari `pake` masuk ke pohon yang sama |
 | Diubah menjadi bytecode | `engine/compiler` | kalikan, tambahkan, tampilkan |
 | Dijalankan | `engine/vm` | 12, lalu 14, lalu `14` tampil di layar |
@@ -52,7 +52,7 @@ Bytecode untuk baris itu, dengan nama instruksi dari `engine/bytecode.rs`:
 | `Const` 2 | 2 |
 | `BinaryBoth` kali, 3, 4 | 2, 12 |
 | `Binary` tambah | 14 |
-| `Print` | kosong; `14` masuk ke output |
+| `Print` | kosong, dan `14` masuk ke output |
 | `Halt` | program selesai |
 
 Error saat program berjalan, misalnya pembagian dengan nol, muncul di tahap terakhir dengan nomor barisnya.
@@ -83,7 +83,7 @@ Mesin virtual memakai tumpukan (*stack*): instruksi mengambil nilai dari atas tu
 | `editors/vscode` | ekstensi VS Code |
 | `examples` | contoh program, juga tampil di situs |
 | `tests` | program acuan, jawaban untuk `sapai`, dan output yang diharapkan |
-| `docs` | dokumentasi; tutorial dan spesifikasinya juga tampil di situs |
+| `docs` | dokumentasi, yang sebagian juga tampil di situs |
 | `brand` | logo dan banner |
 
 ## Inti bahasa
@@ -141,8 +141,8 @@ flowchart TD
 | Kebutuhan | Cara memenuhinya |
 |---|---|
 | Menjalankan program | WebAssembly di Web Worker |
-| Menyimpan program dan kemajuan belajar | `localStorage` di browser itu saja; hilang kalau datanya dihapus |
-| Membagikan program | kode ada di link setelah `#kode=`; bagian setelah `#` tidak dikirim ke server |
+| Menyimpan program dan kemajuan belajar | `localStorage` di browser itu saja, dan hilang kalau datanya dihapus |
+| Membagikan program | kode ada di link setelah `#kode=`, dan bagian setelah `#` tidak dikirim ke server |
 | Pelajaran, contoh, dan kamus | dimasukkan saat situs dibangun |
 
 Akun, papan peringkat, dan penyimpanan lintas perangkat baru bisa dibuat kalau ada backend.
@@ -176,13 +176,13 @@ sequenceDiagram
 | Menerima hasil | mesin menulis JSON, dibaca lewat `mdl_result` dan `mdl_result_len` |
 | Jatah kerja | satu `mdl_run` paling banyak 10.000 satuan, yaitu putaran perulangan, panggilan, dan pekerjaan besar |
 | Jeda | `MessageChannel` melanjutkan potongan berikutnya tanpa jeda minimum seperti pada `setTimeout` |
-| Output | dikirim kira-kira tiap 50 milidetik; kiriman yang lewat 20.000 karakter dipotong dan ditandai |
+| Output | dikirim kira-kira tiap 50 milidetik. Kiriman yang lewat 20.000 karakter dipotong dan ditandai |
 
 Pesannya didefinisikan di `web/src/engine/protocol.ts`. Dua sisi penghubung mesinnya adalah `crates/wasm/src/lib.rs` dan `web/src/engine/wasm.ts`.
 
 ### Keamanan
 
-- Modul WebAssembly tidak mengimpor satu fungsi pun. Jadi program tidak punya jalan ke jaringan, file, atau halaman; waktu dan angka acak awal pun diberikan oleh worker.
+- Modul WebAssembly tidak mengimpor satu fungsi pun. Jadi program tidak punya jalan ke jaringan, file, atau halaman. Waktu dan angka acak awal pun diberikan oleh worker.
 - `baca` dan `simpan` ditolak dengan MDL010, karena `World.files` hanya dinyalakan oleh `mdl`.
 - Program berhenti setelah 5 detik menghitung, tidak termasuk waktu menunggu jawaban. Worker yang tidak menjawab tombol Hentikan dalam 1 detik diganti baru.
 - Angka acaknya memakai SplitMix64, yang tidak cocok untuk kata sandi atau keperluan keamanan.
@@ -201,7 +201,7 @@ Tidak ada data bersama antarpengunjung, jadi tidak ada yang bisa saling menimpa 
 
 | Keadaan | Yang terjadi |
 |---|---|
-| Jalankan ditekan berkali-kali | hanya satu program berjalan; tombolnya kembali setelah program selesai |
+| Jalankan ditekan berkali-kali | hanya satu program berjalan, dan tombolnya kembali setelah program selesai |
 | Hentikan ditekan saat program sibuk | program bekerja dalam potongan sekitar 12 milidetik, jadi perintah berhenti sempat masuk |
 | Program dijalankan lagi | mesin dan memorinya baru, tanpa sisa program sebelumnya |
 | Editor dibuka di dua tab | **belum ditangani:** keduanya menyimpan ke tempat yang sama, jadi perubahan terakhir menimpa yang lain |
@@ -213,7 +213,7 @@ Tidak ada data bersama antarpengunjung, jadi tidak ada yang bisa saling menimpa 
 | `crates/core/tests/programs.rs` | output semua program di `examples` dan `tests/programs` |
 | `crates/core/tests/errors.rs` | isi pesan error |
 | `crates/core/tests/differential.rs` | 4.000 program acak: mesin virtual dan interpreter pohon selalu sepakat |
-| `crates/core/tests/cpp.rs` | program acuan dan program acak memberi hasil yang sama lewat C++; dilewati kalau tidak ada `g++` |
+| `crates/core/tests/cpp.rs` | program acuan dan program acak memberi hasil yang sama lewat C++, kecuali kalau tidak ada `g++` |
 | `crates/core/tests/documents.rs` | contoh di README, tutorial, dan spesifikasi menampilkan output yang sebenarnya |
 | `crates/core/tests/release.rs` | nomor versi sama di semua paket |
 | `crates/core/tests/tooling.rs`, `vscode.rs` | perapi, aksara, kamus, dan ekstensi mengikuti bahasanya |

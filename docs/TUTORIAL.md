@@ -114,7 +114,7 @@ Gordang 8
 Gordang 9
 ```
 
-Gordang Sambilan adalah ansambel sembilan gendang khas Mandailing; *sambilan* berarti sembilan. Baris `i += 1`, singkatan dari `i = i + 1`, penting: tanpa itu `i` tetap 1 dan perulangannya tidak pernah berhenti.
+Gordang Sambilan adalah ansambel sembilan gendang khas Mandailing, dan *sambilan* berarti sembilan. Baris `i += 1`, singkatan dari `i = i + 1`, penting: tanpa itu `i` tetap 1 dan perulangannya tidak pernah berhenti.
 
 ## 7. Membuat fungsi
 

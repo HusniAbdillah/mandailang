@@ -1,6 +1,6 @@
 # Keputusan
 
-Catatan keputusan yang belum diatur PRD, atau yang menyimpang darinya.
+Catatan keputusan penting beserta alasannya. PRD adalah rancangan awal yang ditulis pemilik proyek.
 
 ## Menyimpang dari PRD
 
@@ -13,7 +13,7 @@ Catatan keputusan yang belum diatur PRD, atau yang menyimpang darinya.
 | Nama file dokumen berbahasa Inggris | Permintaan pemilik. KOSAKATA.md menjadi `docs/VOCABULARY.md`, KEPUTUSAN.md menjadi `docs/DECISIONS.md`. Isinya tetap berbahasa Indonesia karena pembacanya penutur dan peninjau. |
 | README punya versi Inggris, dokumen lain hanya berbahasa Indonesia | Pembaca utamanya pelajar dan penutur di Indonesia. `README.en.md` dan bagian Inggris di `CONTRIBUTING.md` cukup bagi kontributor dari luar. Menerjemahkan semuanya berarti dua salinan yang mudah berbeda. |
 | Komentar dan identifier kode berbahasa Inggris | Permintaan pemilik. Kata kunci, pesan error, dan contoh program tetap Mandailing dan Indonesia karena itu isi produk. |
-| Mesin virtual dibuat sebelum playground | Playground perlu program yang bisa dijeda untuk Henti, batas waktu, dan `sapai`. Mesin virtual bisa berhenti di tengah jalan; interpreter pohon tidak, kecuali dengan SharedArrayBuffer yang butuh header server khusus. |
+| Mesin virtual dibuat sebelum playground | Playground perlu program yang bisa dijeda untuk Henti, batas waktu, dan `sapai`. Mesin virtual bisa berhenti di tengah jalan. Interpreter pohon tidak, kecuali dengan SharedArrayBuffer yang butuh header server khusus. |
 
 ## Bahasa
 
@@ -52,7 +52,7 @@ Catatan keputusan yang belum diatur PRD, atau yang menyimpang darinya.
 - **File output yang sama untuk semua platform.** `tests/expected` diperiksa oleh tes inti, tes CLI, dan tes WebAssembly. Itu cara memastikan komputer dan web berperilaku sama.
 - **Playground diterbitkan lewat Cloudflare Pages** di `mandailang.pages.dev`: gratis, kunjungan tanpa batas, dan alamatnya pendek. Cloudflare menjalankan `scripts/build-site.sh` setiap ada push ke `main`. Situsnya statis dengan alamat relatif, jadi pindah hosting cukup dengan menyalin `web/dist`.
 - **Mode terjemahan berupa arti di bawah kata**, bukan salinan program dalam bahasa Indonesia. Pembaca melihat kata Mandailing dan artinya sekaligus, dan programnya tetap bisa diubah.
-- **Nama paket.** Per 26 Desember 2026 `mandailang` belum terdaftar di crates.io dan npm, sedangkan `mdl` sudah dipakai di keduanya. Paketnya memakai nama `mandailang`; `mdl` hanya nama perintah.
+- **Nama paket.** Per 26 Desember 2026 `mandailang` belum terdaftar di crates.io dan npm, sedangkan `mdl` sudah dipakai di keduanya. Paketnya memakai nama `mandailang`, dan `mdl` hanya nama perintah.
 - **Perakitan rilis memakai GitHub Actions** karena macOS tidak bisa dibangun dari Windows.
 
 ## Budaya
