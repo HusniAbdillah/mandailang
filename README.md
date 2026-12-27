@@ -1,22 +1,32 @@
 <a href="https://mandailang.pages.dev">
-  <img src="brand/banner.svg" alt="MandaiLang: ngoding dalam bahasa Mandailing" width="100%">
+  <img src="brand/banner.webp" alt="MandaiLang: ngoding dalam bahasa Mandailing" width="100%">
 </a>
 
 # MandaiLang
 
 [![CI](https://github.com/mandailang/mandailang/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mandailang/mandailang/actions/workflows/ci.yml)
-[![Lisensi MIT](https://img.shields.io/badge/lisensi-MIT-c8201e)](LICENSE)
-[![Situs](https://img.shields.io/website?url=https%3A%2F%2Fmandailang.pages.dev&label=situs&up_message=online&down_message=offline&up_color=c8201e)](https://mandailang.pages.dev)
+[![Lisensi MIT](brand/badges/license.svg)](LICENSE)
+[![Situs: mandailang.pages.dev](brand/badges/website.svg)](https://mandailang.pages.dev)
+
+[![Rust](brand/badges/rust.svg)](crates)
+[![WebAssembly](brand/badges/webassembly.svg)](crates/wasm)
+[![TypeScript](brand/badges/typescript.svg)](web)
+[![CodeMirror](brand/badges/codemirror.svg)](https://codemirror.net)
+[![Vite](brand/badges/vite.svg)](https://vite.dev)
+[![Cloudflare Pages](brand/badges/cloudflare.svg)](https://pages.cloudflare.com)
 
 **Bahasa Indonesia** | [English](README.en.md)
 
 MandaiLang adalah bahasa pemrograman dengan kata kunci bahasa Mandailing. Kamu belajar ngoding sambil mengenal bahasanya: arti tiap kata tampil di bawah kode, dan pesan error ditulis dalam bahasa Mandailing dengan terjemahan Indonesia.
 
-**[Coba di browser](https://mandailang.pages.dev/editor/)** | [Belajar dari nol](https://mandailang.pages.dev/learn/) | [Contoh program](examples/README.md) | [Dokumentasi](#dokumentasi) | [Berkontribusi](CONTRIBUTING.md)
+**[Coba di browser](https://mandailang.pages.dev/editor/)** | [Belajar dari nol](https://mandailang.pages.dev/learn/) | [Download](https://github.com/mandailang/mandailang/releases/latest) | [Contoh program](examples/README.md) | [Dokumentasi](#dokumentasi) | [Berkontribusi](CONTRIBUTING.md)
 
-[![Beranda MandaiLang: editor dengan arti di bawah tiap kata kunci dan hasil program, di depan atap Bagas Godang yang bercahaya](docs/images/playground.png)](https://mandailang.pages.dev)
+[![Editor MandaiLang: arti tampil di bawah tiap kata kunci, dan hasil program di sebelahnya](docs/images/editor.webp)](https://mandailang.pages.dev/editor/)
 
-> Versi 0.1 masih versi awal. Kata kunci bisa berubah kalau ada koreksi dari penutur Mandailing.
+- **Langsung jalan.** Editornya ada di browser, tanpa instalasi dan tanpa akun.
+- **Cukup untuk lomba.** Ada map, himpunan, multiset, heap, bilangan besar, dan ekspor ke satu file C++.
+- **Error yang menuntun.** Tiap error menyebut barisnya, artinya, dan saran perbaikannya.
+- **Katanya bersumber.** Tiap kata dicatat bersama kamus atau penuturnya.
 
 ## Contoh
 
@@ -104,13 +114,16 @@ Buka [mandailang.pages.dev/editor](https://mandailang.pages.dev/editor/). Tidak 
 
 ### Di komputer
 
-File download belum dirilis. Untuk sekarang, pasang dari source code dengan [Rust](https://rustup.rs) 1.88 atau lebih baru:
+Download paket untuk Windows, macOS, atau Linux di [halaman rilis](https://github.com/mandailang/mandailang/releases/latest). Ekstrak, buka terminal di folder `mandailang`, lalu jalankan contoh pertama:
 
 ```sh
-git clone https://github.com/mandailang/mandailang.git
-cd mandailang
-cargo install --path crates/cli
-mdl examples/hello.mdlg
+./mdl examples/hello.mdlg
+```
+
+Atau pasang dari source code dengan [Rust](https://rustup.rs) 1.88 atau lebih baru:
+
+```sh
+cargo install --git https://github.com/mandailang/mandailang mandailang-cli
 ```
 
 | Perintah | Fungsi |
@@ -124,7 +137,7 @@ mdl examples/hello.mdlg
 
 ### Di VS Code
 
-Syntax highlighting, snippet, dan indentasi otomatis ada di [editors/vscode](editors/vscode/README.md).
+Ekstensinya memberi syntax highlighting, snippet, dan indentasi otomatis. Cara memasangnya ada di [editors/vscode](editors/vscode/README.md).
 
 ## Dokumentasi
 
@@ -140,16 +153,20 @@ Syntax highlighting, snippet, dan indentasi otomatis ada di [editors/vscode](edi
 | [Peta jalan](docs/ROADMAP.md) | yang sudah ada dan yang berikutnya |
 | [Catatan perubahan](CHANGELOG.md) | yang baru di tiap versi |
 
+## Dibuat dengan
+
+Intinya ditulis dengan Rust tanpa library luar. Kode yang sama menjadi perintah `mdl` dan modul WebAssembly di situs, jadi hasil program selalu sama di keduanya. Penjelasan lengkapnya ada di [Arsitektur](docs/ARCHITECTURE.md).
+
 ## Berkontribusi
 
 Tidak harus bisa Rust. Kamu bisa:
 
-- [mengoreksi kata atau cerita budaya](https://github.com/mandailang/mandailang/issues/new?template=word.yml), terutama kalau kamu penutur Mandailing;
-- [melaporkan bug](https://github.com/mandailang/mandailang/issues/new?template=bug.yml);
-- [mengusulkan fitur atau contoh](https://github.com/mandailang/mandailang/issues/new?template=feature.yml);
-- memperbaiki dokumentasi atau kode lewat pull request.
+- [mengoreksi kata atau cerita budaya](https://github.com/mandailang/mandailang/issues/new?template=word.yml), terutama kalau kamu penutur Mandailing
+- [melaporkan bug](https://github.com/mandailang/mandailang/issues/new?template=bug.yml)
+- [mengusulkan fitur atau contoh](https://github.com/mandailang/mandailang/issues/new?template=feature.yml)
+- memperbaiki dokumentasi atau kode lewat pull request
 
-Langkahnya ada di [CONTRIBUTING.md](CONTRIBUTING.md). Semua yang ikut serta mengikuti [Kode Etik](CODE_OF_CONDUCT.md). Celah keamanan jangan ditulis di issue; ikuti [SECURITY.md](SECURITY.md).
+Langkahnya ada di [CONTRIBUTING.md](CONTRIBUTING.md). Semua yang ikut serta mengikuti [Kode Etik](CODE_OF_CONDUCT.md). Celah keamanan jangan ditulis di issue. Ikuti [SECURITY.md](SECURITY.md).
 
 ## Kontributor
 
