@@ -27,10 +27,13 @@ test("every icon named in a page exists", () => {
 test("the reference is parsed with its lists and tables", () => {
   const sections = parseSections(read("../../docs/SPEC.md"));
   const functions = sections.find(({ title }) => title === "Fungsi bawaan");
-  const table = functions?.blocks[0];
+  assert.deepEqual(functions?.blocks[0], { type: "heading", text: "Semua jenis" });
+  const table = functions?.blocks[1];
   assert.equal(table?.type, "table");
   assert.deepEqual(table?.type === "table" && table.header, ["Fungsi", "Hasil"]);
   assert.equal(table?.type === "table" && table.rows.length, 5);
+  const operators = sections.find(({ title }) => title === "Operator")?.blocks.find(({ type }) => type === "table");
+  assert.ok(operators?.type === "table" && operators.rows.some(([sign]) => sign === "`|`"), "a cell may hold a |");
   const syntax = sections.find(({ title }) => title === "Teks program");
   assert.deepEqual(syntax?.blocks[0]?.type === "list" && syntax.blocks[0].ordered, false);
 });

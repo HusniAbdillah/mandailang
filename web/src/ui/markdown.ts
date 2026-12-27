@@ -1,5 +1,5 @@
 // Renders the subset of Markdown that docs/TUTORIAL.md and docs/SPEC.md use:
-// second-level headings, paragraphs, lists, tables, fenced code, `code`,
+// second- and third-level headings, paragraphs, lists, tables, fenced code, `code`,
 // *emphasis*, and links.
 
 import { element, externalLink } from "./dom.ts";
@@ -10,6 +10,7 @@ export interface Section {
 }
 
 export type Block =
+  | { type: "heading"; text: string }
   | { type: "paragraph"; text: string }
   | { type: "list"; ordered: boolean; items: string[] }
   | { type: "table"; header: string[]; rows: string[][] }
@@ -18,7 +19,8 @@ export type Block =
 const ITEM = /^(?:\d+\.|-) /;
 
 function cells(row: string): string[] {
-  return row.replace(/^\||\|\s*$/g, "").split("|").map((cell) => cell.trim());
+  const inner = row.replace(/^\||\|\s*$/g, "");
+  return inner.split(/(?<!\\)\|/).map((cell) => cell.trim().replaceAll("\\|", "|"));
 }
 
 /** Splits a document at its second-level headings and drops what precedes them. */
@@ -40,6 +42,8 @@ export function parseSections(markdown: string): Section[] {
       while (i < lines.length && !lines[i]?.startsWith("```")) code.push(lines[i++] ?? "");
       i++;
       blocks.push({ type: "fence", info: line.slice(3).trim(), code: code.join("\n") });
+    } else if (line.startsWith("### ")) {
+      blocks.push({ type: "heading", text: line.slice(4).trim() });
     } else if (ITEM.test(line)) {
       const items = [line.replace(ITEM, "")];
       while (ITEM.test(lines[i] ?? "")) items.push((lines[i++] ?? "").replace(ITEM, ""));
@@ -70,7 +74,7 @@ export function renderInline(text: string): Node[] {
     if (part.startsWith("*") && part.length > 2) return element("em", "", part.slice(1, -1));
     const [, label, target = ""] = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part) ?? [];
     if (label === undefined) return document.createTextNode(part);
-    const address = DOCUMENTS[target];
+    const address = target.startsWith("#") ? target : DOCUMENTS[target];
     if (address === undefined) return document.createTextNode(label);
     if (address.startsWith("https:")) return externalLink(label, address);
     const link = element("a", "", label);
@@ -82,6 +86,8 @@ export function renderInline(text: string): Node[] {
 /** Everything but fenced code, which each page presents in its own way. */
 export function renderBlock(block: Exclude<Block, { type: "fence" }>): HTMLElement {
   switch (block.type) {
+    case "heading":
+      return element("h3", "", ...renderInline(block.text));
     case "paragraph":
       return element("p", "", ...renderInline(block.text));
     case "list":
