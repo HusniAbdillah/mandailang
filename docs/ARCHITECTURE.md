@@ -7,12 +7,45 @@ Peta kode untuk kontributor. Alasan di balik rancangannya ada di [DECISIONS.md](
 Satu inti bahasa dalam Rust dipakai oleh dua tampilan: perintah `mdl` di komputer dan situs di browser. Karena mesinnya sama, hasil programnya juga sama.
 
 ```mermaid
-flowchart LR
-    source["Program .mdlg"] --> lexer --> parser --> compiler["Kompilator"] --> vm["Mesin virtual"]
-    parser --> export["Penulis C++"] --> cpp["Program C++"]
-    vm --> cli["mdl (terminal)"]
-    vm --> wasm["WebAssembly"] --> worker["Web Worker"] --> page["Situs"]
+flowchart TD
+    source["Program .mdlg"] --> parser["Pembaca kode<br>teks menjadi pohon program"]
+    parser --> vm["Kompilator dan mesin virtual<br>bytecode, lalu dijalankan"]
+    parser --> export["Penulis C++<br>menerjemahkan pohon"]
+    vm --> cli["Terminal<br>perintah mdl"]
+    vm --> web["Browser<br>WebAssembly di Web Worker"]
+    export --> cpp["Satu file .cpp<br>untuk situs lomba"]
 ```
+
+| Tujuan | Yang terjadi |
+|---|---|
+| Terminal | `mdl` menjalankan mesin virtual. Hanya di sini program bisa membaca dan menulis file. |
+| Browser | Mesin yang sama berjalan di komputer pengguna, terpisah dari tampilan supaya halaman tidak macet. Kode tidak dikirim ke server. |
+| C++ | Program tidak dijalankan, tetapi ditulis ulang sebagai satu file C++. |
+
+## Perjalanan satu baris kode
+
+Contohnya `tuliskon 2 + 3 * 4`. Lexer memecah teksnya menjadi kata dan tanda, lalu parser menyusunnya menjadi pohon:
+
+```mermaid
+flowchart TD
+    print["tuliskon"] --> plus["+"]
+    plus --> two["2"]
+    plus --> times["*"]
+    times --> three["3"]
+    times --> four["4"]
+```
+
+Pohon dikerjakan dari bawah, jadi `3 * 4` dihitung sebelum ditambah 2.
+
+| Tahap | Kode | Hasil untuk contoh ini |
+|---|---|---|
+| Dipecah | `syntax/lexer.rs` | `tuliskon`, `2`, `+`, `3`, `*`, `4` |
+| Disusun | `syntax/parser` | pohon di atas; blok tanpa `sidung` ditolak di sini |
+| Digabung | `syntax/link.rs` | file dari `pake` masuk ke pohon yang sama |
+| Diubah menjadi bytecode | `engine/compiler` | kalikan, tambahkan, tampilkan |
+| Dijalankan | `engine/vm` | 12, lalu 14, lalu `14` tampil di layar |
+
+Error saat program berjalan, misalnya pembagian dengan nol, muncul di tahap terakhir dengan nomor barisnya.
 
 ## Isi folder
 
