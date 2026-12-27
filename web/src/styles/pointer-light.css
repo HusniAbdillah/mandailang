@@ -1,0 +1,31 @@
+/* The light behind a list, moved by ui/pointer-light.ts. It lies under all text
+   and above the colour of the page. */
+.pointer-light {
+  --reach: min(21rem, 62vw);
+
+  position: fixed;
+  top: calc(-1 * var(--reach));
+  left: calc(-1 * var(--reach));
+  z-index: -1;
+  width: calc(2 * var(--reach));
+  height: calc(2 * var(--reach));
+  background:
+    repeating-linear-gradient(
+      118deg,
+      transparent var(--shift, 0px) calc(var(--shift, 0px) + 15px),
+      rgb(255 226 190 / 10%) calc(var(--shift, 0px) + 15px) calc(var(--shift, 0px) + 16px),
+      rgb(255 226 190 / 3%) calc(var(--shift, 0px) + 16px) calc(var(--shift, 0px) + 22px),
+      transparent calc(var(--shift, 0px) + 22px) calc(var(--shift, 0px) + 30px)
+    ),
+    radial-gradient(closest-side, rgb(233 120 60 / 20%), rgb(200 32 30 / 9%) 55%, transparent);
+  mask-image: radial-gradient(closest-side, #000, rgb(0 0 0 / 45%) 50%, transparent);
+  opacity: 0;
+  transform: translate(var(--x, 0), var(--y, 0));
+  transition: opacity 450ms ease-out;
+  pointer-events: none;
+}
+
+.pointer-light.on {
+  opacity: 1;
+  transition-duration: 250ms;
+}
