@@ -1,0 +1,29 @@
+name: Usulan
+description: Fitur, contoh program, atau pelajaran baru. (Suggest a feature or an example.)
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Apa yang ingin kamu lakukan, tapi sekarang belum bisa?
+      description: Ceritakan keadaannya, bukan hanya solusinya. English is fine too.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Usulanmu
+      description: Kalau berupa bahasa atau contoh program, tulis seperti apa kodenya nanti.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Sumber
+      description: Diisi kalau usulannya memakai kata Mandailing atau unsur budaya.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Mau ikut mengerjakan?
+      options:
+        - label: Ya, saya mau mencoba membuat pull request
