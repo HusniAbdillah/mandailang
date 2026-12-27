@@ -1,4 +1,4 @@
-//! Functions for lists, maps, sets, and heaps.
+//! Functions for lists, maps, sets, multisets, and heaps.
 
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
@@ -16,6 +16,7 @@ pub(super) fn length(value: &Value) -> Result<Value> {
         Value::List(d) => d.0.borrow().len(),
         Value::Map(m) => m.0.borrow().len(),
         Value::Set(s) => s.0.borrow().len(),
+        Value::Multiset(m) => m.0.borrow().len(),
         Value::Heap(h) => h.0.borrow().len(),
         other => {
             return Err(Error::type_mismatch(
@@ -28,6 +29,36 @@ pub(super) fn length(value: &Value) -> Result<Value> {
         }
     };
     Ok(Value::Int(length as i64))
+}
+
+/// `bahat(collection, item)`: how often an item is in it.
+pub(super) fn count(target: &Value, item: &Value) -> Result<Value> {
+    let example = "bahat([4, 7, 4], 4)";
+    let count = match target {
+        Value::Multiset(m) => m.0.borrow().count(&Key(item.clone())),
+        Value::List(d) => {
+            let mut count = 0;
+            for candidate in d.0.borrow().iter() {
+                count += usize::from(ops::equals(candidate, item, 0)?);
+            }
+            count
+        }
+        Value::Text(t) => {
+            let part = text("bahat", item, "bahat(\"horas\", \"a\")")?.as_str();
+            if part.is_empty() {
+                return Err(Error::type_mismatch(
+                    "teks yang dihitung tidak boleh kosong",
+                    "Untuk banyaknya huruf, tulis bahat(t).",
+                ));
+            }
+            t.as_str().matches(part).count()
+        }
+        other => {
+            let wanted = "list, teks, atau multiset";
+            return Err(wrong_type("bahat", wanted, other, example));
+        }
+    };
+    Ok(Value::Int(count as i64))
 }
 
 pub(super) fn map(pairs: Option<&Value>) -> Result<Value> {
@@ -84,6 +115,7 @@ pub(super) fn push(args: &[Value]) -> Result<Value> {
         [Value::Set(s), item] => {
             s.0.borrow_mut().insert(key(item)?);
         }
+        [Value::Multiset(m), item] => m.0.borrow_mut().insert(key(item)?),
         [Value::Heap(h), item] => h.0.borrow_mut().push(std::cmp::Reverse(key(item)?)),
         [Value::Map(_), _] => {
             return Err(Error::type_mismatch(
@@ -125,22 +157,23 @@ pub(super) fn take(target: &Value, at: Option<&Value>) -> Result<Value> {
     Ok(items.remove(at).expect("the position was checked"))
 }
 
-/// Removes a key or an item; tells whether it was there.
+/// Removes a key or an item, from a multiset only one of them; tells whether it was there.
 pub(super) fn remove(target: &Value, item: &Value) -> Result<Value> {
     let item = Key(item.clone());
     let found = match target {
         Value::Map(m) => m.0.borrow_mut().remove(&item).is_some(),
         Value::Set(s) => s.0.borrow_mut().remove(&item),
+        Value::Multiset(m) => m.0.borrow_mut().remove(&item),
         Value::List(_) => {
             return Err(Error::type_mismatch(
-                "apus(...) hanya untuk map dan set",
+                "apus(...) hanya untuk map, set, dan multiset",
                 "Untuk menghapus isi list di indeks i, pakai buat(d, i).",
             ));
         }
         other => {
             return Err(wrong_type(
                 "apus",
-                "map atau set",
+                "map, set, atau multiset",
                 other,
                 "apus(m, \"kunci\")",
             ));
@@ -153,6 +186,7 @@ pub(super) fn has(target: &Value, item: &Value) -> Result<Value> {
     let found = match target {
         Value::Map(m) => m.0.borrow().contains_key(&Key(item.clone())),
         Value::Set(s) => s.0.borrow().contains(&Key(item.clone())),
+        Value::Multiset(m) => m.0.borrow().count(&Key(item.clone())) > 0,
         _ => !matches!(find_in("adong", target, item)?, Value::Int(-1)),
     };
     Ok(Value::bool(found))
@@ -232,6 +266,10 @@ pub(super) fn extreme(name: &str, args: &[Value], wanted: Ordering) -> Result<Va
     match args {
         [Value::Set(s)] => {
             let items = s.0.borrow();
+            return end(items.first(), items.last());
+        }
+        [Value::Multiset(m)] => {
+            let items = m.0.borrow();
             return end(items.first(), items.last());
         }
         [Value::Map(m)] => {

@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, BTreeSet, BinaryHeap, VecDeque};
 use std::fmt;
 use std::rc::Rc;
 
+use super::multiset::Counts;
 use super::{Builtin, Text, ops};
 use crate::diagnostics::Error;
 
@@ -23,6 +24,7 @@ pub enum Value {
     List(Rc<List>),
     Map(Rc<Map>),
     Set(Rc<Set>),
+    Multiset(Rc<Multiset>),
     Heap(Rc<Heap>),
     Record(Rc<Record>),
     Function(Rc<Callable>),
@@ -72,6 +74,10 @@ pub struct Map(pub RefCell<BTreeMap<Key, Value>>);
 /// Always in order.
 #[derive(Default)]
 pub struct Set(pub RefCell<BTreeSet<Key>>);
+
+/// Like a set, but it keeps equal items.
+#[derive(Default)]
+pub struct Multiset(pub RefCell<Counts>);
 
 /// A priority queue that gives its smallest item first.
 #[derive(Default)]
@@ -264,6 +270,10 @@ impl Value {
         Value::Set(Rc::new(Set(RefCell::new(items))))
     }
 
+    pub fn multiset(items: Counts) -> Value {
+        Value::Multiset(Rc::new(Multiset(RefCell::new(items))))
+    }
+
     pub fn heap(items: BinaryHeap<Reverse<Key>>) -> Value {
         Value::Heap(Rc::new(Heap(RefCell::new(items))))
     }
@@ -298,6 +308,7 @@ impl Value {
             Value::List(_) => "list",
             Value::Map(_) => "map",
             Value::Set(_) => "set",
+            Value::Multiset(_) => "multiset",
             Value::Heap(_) => "heap",
             Value::Record(_) => "bontuk",
             Value::Function(_) => "karejo",
@@ -312,6 +323,7 @@ impl Value {
             Value::List(d) => Rc::as_ptr(d).cast(),
             Value::Map(m) => Rc::as_ptr(m).cast(),
             Value::Set(s) => Rc::as_ptr(s).cast(),
+            Value::Multiset(m) => Rc::as_ptr(m).cast(),
             Value::Heap(h) => Rc::as_ptr(h).cast(),
             Value::Record(r) => Rc::as_ptr(r).cast(),
             _ => std::ptr::null(),
@@ -337,6 +349,7 @@ impl Value {
             // `{}` is the empty map.
             Value::Set(s) if s.0.borrow().is_empty() => return f.write_str("set()"),
             Value::Set(_) => ("{", "}"),
+            Value::Multiset(_) => ("multiset([", "])"),
             Value::Heap(_) => ("heap([", "])"),
             Value::Record(r) => {
                 f.write_str(&r.shape.name)?;
@@ -372,6 +385,10 @@ impl Value {
                 value.write_to(f, parents)
             }),
             Value::Set(s) => s.0.borrow().iter().try_for_each(|item| {
+                comma(f)?;
+                item.0.write_to(f, parents)
+            }),
+            Value::Multiset(m) => m.0.borrow().iter().try_for_each(|item| {
                 comma(f)?;
                 item.0.write_to(f, parents)
             }),

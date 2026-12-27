@@ -75,7 +75,7 @@ const fn common(
 }
 
 #[rustfmt::skip]
-pub const GLOSSARY: [Entry; 74] = [
+pub const GLOSSARY: [Entry; 75] = [
     keyword("baen", "buat", "buat", "Membuat variabel.", "baen umur = 12", "Kamus BRIN, hlm. 57"),
     keyword("tuliskon", "tampilkan", "tuliskan", "Menampilkan nilai di layar.", "tuliskon \"Horas\"", "Wikipedia bahasa Mandailing"),
     keyword("sapai", "tanyakan", "tanyakan", "Meminta jawaban dari pengguna.", "baen nama = sapai \"Ise goarmu? \"", "Kamus Angkola Mandailing 2016, hlm. 234"),
@@ -99,7 +99,7 @@ pub const GLOSSARY: [Entry; 74] = [
     builtin("tulisan", "teks", "tulisan", "Mengubah nilai menjadi teks, juga dengan banyaknya angka di belakang koma.", "tulisan(3.14159, 2)", "Kamus Angkola Mandailing 2016, hlm. 233"),
     builtin("angko", "angka", "angka", "Mengubah teks menjadi angka, juga untuk seluruh isi list.", "angko(\"12\") + 1", "Wikipedia bahasa Mandailing"),
     builtin("jenis", "jenis", "jenis", "Nama jenis suatu nilai.", "jenis([1, 2])", "Wikipedia bahasa Mandailing"),
-    builtin("bahat", "banyaknya", "banyak", "Banyaknya huruf dalam teks atau isi list, map, set, dan heap.", "bahat(\"horas\")", "Kamus Angkola Mandailing 2016, hlm. 46"),
+    builtin("bahat", "banyaknya", "banyak", "Banyaknya huruf dalam teks atau isi list, map, dan set. Dengan nilai kedua: berapa kali nilai itu ada.", "bahat(\"horas\")", "Kamus Angkola Mandailing 2016, hlm. 46"),
     builtin("tamba", "tambah", "tambah", "Menambah isi list, set, atau heap.", "tamba(d, 4)", "Kamus Angkola Mandailing 2016, hlm. 221"),
     builtin("buat", "ambil", "ambil", "Mengeluarkan isi terakhir list, isi di suatu indeks, atau yang terkecil dari heap.", "buat(d)", "Kamus Angkola Mandailing 2016, hlm. 73"),
     builtin("apus", "hapus", "hapus", "Menghapus isi set atau kunci map.", "apus(m, \"aek\")", "Kamus Angkola Mandailing 2016, hlm. 36"),
@@ -125,6 +125,7 @@ pub const GLOSSARY: [Entry; 74] = [
     common("list", "list", "daftar", "List baru dari isi teks, set, heap, atau kunci map.", "list({3, 5})"),
     common("map", "map", "peta", "Map baru dari list berisi pasangan.", "map([[\"a\", 1]])"),
     common("set", "set", "himpunan", "Set baru: tiap isi hanya sekali, selalu urut.", "set([3, 5, 3])"),
+    common("multiset", "multihimpunan", "himpunan yang boleh berulang", "Seperti set, tetapi nilai yang sama tetap dihitung sendiri-sendiri.", "multiset([3, 1, 3])"),
     common("heap", "heap", "tumpukan", "Antrean yang selalu mengeluarkan isi terkecil lebih dulu.", "heap([5, 3])"),
     common("copy", "salin", "salin", "Salinan yang bisa diubah tanpa mengubah aslinya.", "copy(d)"),
     common("reverse", "balik", "balik", "Teks atau list dengan urutan terbalik.", "reverse(\"aek\")"),

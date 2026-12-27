@@ -89,7 +89,7 @@ impl Vm {
         let args = &self.stack[first..];
         let value = builtin.call(args, &mut self.world)?;
         let mut spent = 0;
-        if builtin.is_heavy() {
+        if builtin.is_heavy(args.len()) {
             let size = args.first().map_or(0, cost);
             spent = size.saturating_add(cost(&value));
         }

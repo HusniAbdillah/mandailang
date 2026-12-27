@@ -43,15 +43,17 @@ fn check_key(value: &Value, depth: usize) -> Result<()> {
     match value {
         Value::List(d) => inner(&mut d.0.borrow().iter()),
         Value::Record(r) => inner(&mut r.fields.borrow().iter()),
-        Value::Map(_) | Value::Set(_) | Value::Heap(_) | Value::Function(_) => {
-            Err(Error::type_mismatch(
-                format!(
-                    "{} tidak bisa menjadi kunci atau isi set dan heap",
-                    value.type_name()
-                ),
-                "Pakai angka, teks, atau list yang berisi angka dan teks.",
-            ))
-        }
+        Value::Map(_)
+        | Value::Set(_)
+        | Value::Multiset(_)
+        | Value::Heap(_)
+        | Value::Function(_) => Err(Error::type_mismatch(
+            format!(
+                "{} tidak bisa menjadi kunci atau isi set dan heap",
+                value.type_name()
+            ),
+            "Pakai angka, teks, atau list yang berisi angka dan teks.",
+        )),
         _ => Ok(()),
     }
 }
@@ -100,6 +102,7 @@ pub(super) fn copy_within(value: &Value, depth: usize, room: &mut usize) -> Resu
         }
         // Keys cannot change, so both copies may share them.
         Value::Set(s) => Value::set(s.0.borrow().iter().map(|k| Key(k.0.clone())).collect()),
+        Value::Multiset(m) => Value::multiset(m.0.borrow().clone()),
         Value::Heap(h) => {
             let items = h.0.borrow();
             Value::heap(items.iter().map(|k| Reverse(Key(k.0.0.clone()))).collect())
@@ -185,7 +188,7 @@ pub(super) enum Side {
     Above,
 }
 
-/// The item of a set or map nearest to `value`, or `kosong`. For a sorted
+/// The item of a set, multiset, or map nearest to `value`, or `kosong`. For a sorted
 /// list it is a position instead: -1 or the length if there is none.
 pub(super) fn neighbour(name: &str, target: &Value, value: &Value, side: Side) -> Result<Value> {
     // Only used to compare, so it need not be copied.
@@ -196,6 +199,13 @@ pub(super) fn neighbour(name: &str, target: &Value, value: &Value, side: Side) -
             match side {
                 Side::Below => items.range(..=wanted).next_back().map(reveal),
                 Side::Above => items.range(wanted..).next().map(reveal),
+            }
+        }
+        Value::Multiset(m) => {
+            let items = m.0.borrow();
+            match side {
+                Side::Below => items.below(wanted).map(reveal),
+                Side::Above => items.above(wanted).map(reveal),
             }
         }
         Value::Map(m) => {

@@ -49,6 +49,14 @@ fn write_value(value: &Value, out: &mut String, depth: usize) -> Result<()> {
             }
             out.push(']');
         }
+        Value::Multiset(m) => {
+            out.push('[');
+            for (i, item) in m.0.borrow().iter().enumerate() {
+                separate(out, i);
+                write_value(&item.0, out, depth + 1)?;
+            }
+            out.push(']');
+        }
         Value::Map(m) => {
             out.push('{');
             for (i, (key, value)) in m.0.borrow().iter().enumerate() {

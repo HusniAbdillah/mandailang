@@ -88,6 +88,7 @@ pub(super) fn cost(value: &Value) -> u32 {
         Value::List(list) => (list.0.borrow().len() / ITEMS_PER_UNIT) as u32,
         Value::Map(map) => (map.0.borrow().len() / ITEMS_PER_UNIT) as u32,
         Value::Set(set) => (set.0.borrow().len() / ITEMS_PER_UNIT) as u32,
+        Value::Multiset(items) => (items.0.borrow().len() / ITEMS_PER_UNIT) as u32,
         Value::Heap(heap) => (heap.0.borrow().len() / ITEMS_PER_UNIT) as u32,
         _ => 0,
     }

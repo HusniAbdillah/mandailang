@@ -240,6 +240,9 @@ pub(super) fn equals(a: &Value, b: &Value, depth: usize) -> Result<bool> {
                 && items(&mut a.values(), &mut b.values())?)
         }
         (Value::Set(a), Value::Set(b)) => Ok(Rc::ptr_eq(a, b) || *a.0.borrow() == *b.0.borrow()),
+        (Value::Multiset(a), Value::Multiset(b)) => {
+            Ok(Rc::ptr_eq(a, b) || *a.0.borrow() == *b.0.borrow())
+        }
         (Value::Heap(a), Value::Heap(b)) => Ok(Rc::ptr_eq(a, b)),
         (Value::Function(a), Value::Function(b)) => Ok(Rc::ptr_eq(a, b)
             || a.captured.is_empty()

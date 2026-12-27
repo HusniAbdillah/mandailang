@@ -14,7 +14,7 @@ use super::collection::{Side, copy, key, neighbour};
 use super::{Value, World, date, json, sequence};
 use crate::diagnostics::{Error, Result};
 use arguments::{decimal, items, list, text};
-use collections::{extreme, find, has, length, map, push, remove, sort, sort_by, take};
+use collections::{count, extreme, find, has, length, map, push, remove, sort, sort_by, take};
 use divisors::{gcd, lcm};
 use numbers::{fixed, math, outside, random, rounded, sum, to_number};
 use permutations::{next_permutation, permutations};
@@ -51,6 +51,7 @@ pub enum Builtin {
     List,
     Map,
     Set,
+    Multiset,
     Heap,
     Copy,
     Reverse,
@@ -85,11 +86,11 @@ const ANY: usize = usize::MAX;
 
 /// Name, function, and the fewest and most arguments it takes. In the order
 /// of the variants.
-pub const BUILTINS: [(&str, Builtin, usize, usize); 54] = [
+pub const BUILTINS: [(&str, Builtin, usize, usize); 55] = [
     ("tulisan", Builtin::Text, 1, 2),
     ("angko", Builtin::Number, 1, 1),
     ("parbaeni", Builtin::Random, 2, 2),
-    ("bahat", Builtin::Length, 1, 1),
+    ("bahat", Builtin::Length, 1, 2),
     ("tamba", Builtin::Push, 2, 3),
     ("buat", Builtin::Take, 1, 2),
     ("apus", Builtin::Remove, 2, 2),
@@ -115,6 +116,7 @@ pub const BUILTINS: [(&str, Builtin, usize, usize); 54] = [
     ("list", Builtin::List, 0, 1),
     ("map", Builtin::Map, 0, 1),
     ("set", Builtin::Set, 0, 1),
+    ("multiset", Builtin::Multiset, 0, 1),
     ("heap", Builtin::Heap, 0, 1),
     ("copy", Builtin::Copy, 1, 1),
     ("reverse", Builtin::Reverse, 1, 1),
@@ -168,18 +170,17 @@ impl Builtin {
     }
 
     /// Whether the time it takes grows with the size of its first argument.
-    pub fn is_heavy(self) -> bool {
+    pub fn is_heavy(self, args: usize) -> bool {
         !matches!(
             self,
             Builtin::Random
-                | Builtin::Length
                 | Builtin::Push
                 | Builtin::Take
                 | Builtin::Remove
                 | Builtin::GetOr
                 | Builtin::Below
                 | Builtin::Above
-        )
+        ) && (self, args) != (Builtin::Length, 1)
     }
 
     pub fn call(self, args: &[Value], world: &mut World) -> Result<Value> {
@@ -201,7 +202,10 @@ impl Builtin {
             },
             Builtin::Number => to_number(&args[0]),
             Builtin::Random => random(&args[0], &args[1], world),
-            Builtin::Length => length(&args[0]),
+            Builtin::Length => match args {
+                [target, item] => count(target, item),
+                _ => length(&args[0]),
+            },
             Builtin::Push => push(args),
             Builtin::Take => take(&args[0], args.get(1)),
             Builtin::Remove => remove(&args[0], &args[1]),
@@ -247,6 +251,11 @@ impl Builtin {
                 let keys = items(name, args.first())?;
                 let keys: Result<BTreeSet<_>> = keys.iter().map(key).collect();
                 keys.map(Value::set)
+            }
+            Builtin::Multiset => {
+                let keys = items(name, args.first())?;
+                let keys: Result<_> = keys.iter().map(key).collect();
+                keys.map(Value::multiset)
             }
             Builtin::Heap => {
                 let keys = items(name, args.first())?;

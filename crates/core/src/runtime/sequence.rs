@@ -157,6 +157,7 @@ pub(super) fn snapshot(collection: &Value, pairs: bool) -> Option<Vec<Value>> {
         }
         Value::Map(m) => m.0.borrow().keys().map(reveal).collect(),
         Value::Set(s) => s.0.borrow().iter().map(reveal).collect(),
+        Value::Multiset(m) => m.0.borrow().iter().map(reveal).collect(),
         Value::Heap(h) => {
             let items = h.0.borrow();
             let mut items: Vec<_> = items.iter().map(|item| &item.0).collect();
