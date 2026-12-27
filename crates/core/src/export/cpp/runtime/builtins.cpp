@@ -188,6 +188,15 @@ V run_sort(V* a, int count, int at) {
     items_of(a[0]) = Items(std::move(items));
     return NOTHING;
 }
+// The values of `f(3, 5)` or `f([3, 5])`, and at least one.
+std::vector<V> arguments(const char* name, V* a, int count, const Str& example, int at) {
+    if (count == 1) {
+        std::vector<V> all = need_list(name, a[0], example, at).all();
+        if (all.empty()) empty_list(at, name);
+        return all;
+    }
+    return std::vector<V>(a, a + count);
+}
 V extreme(const char* name, V* a, int count, int sign, int at) {
     if (count == 1 && (a[0].kind == SET || a[0].kind == MAP || a[0].kind == HEAP)) {
         std::vector<V> ends;
@@ -197,8 +206,7 @@ V extreme(const char* name, V* a, int count, int sign, int at) {
         if (ends.empty()) empty_list(at, name);
         return reveal(ends[sign > 0]);
     }
-    std::vector<V> all = count == 1 ? need_list(name, a[0], Str(name) + "(d) atau " + name + "(3, 5)", at).all() : std::vector<V>(a, a + count);
-    if (all.empty()) empty_list(at, name);
+    std::vector<V> all = arguments(name, a, count, Str(name) + "(d) atau " + name + "(3, 5)", at);
     bool mixed = false;
     size_t best = 0;
     for (size_t i = 1; i < all.size(); i++)
