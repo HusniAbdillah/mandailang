@@ -1,14 +1,25 @@
-# Builds the downloadable packages. They are kept as artifacts of the run;
-# nothing is released automatically.
+# Builds the downloadable packages. A version tag also collects them in a draft
+# release, which stays hidden until a maintainer publishes it. See
+# docs/RELEASING.md.
 name: Packages
 
 on:
   workflow_dispatch:
+  push:
+    tags: ["v*"]
 
 permissions:
   contents: read
 
 jobs:
+  version:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag matches the packages
+        run: test "$GITHUB_REF_NAME" = "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)"
+
   command:
     strategy:
       fail-fast: false
@@ -61,3 +72,29 @@ jobs:
         with:
           name: mandailang-vscode
           path: editors/vscode/*.vsix
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [version, command, vscode]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+      - name: Prepare the files
+        run: |
+          mkdir release
+          mv packages/mandailang-x86_64-pc-windows-msvc mandailang
+          zip --recurse-paths release/mandailang-x86_64-pc-windows-msvc.zip mandailang
+          mv packages/*/*.tar.gz packages/*/*.vsix release/
+          (cd release && sha256sum -- * > SHA256SUMS)
+          bash scripts/release-notes.sh "${GITHUB_REF_NAME#v}" > notes.md
+      - name: Create the draft release
+        run: >
+          gh release create "$GITHUB_REF_NAME" release/* --draft --verify-tag
+          --title "MandaiLang ${GITHUB_REF_NAME#v}" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
