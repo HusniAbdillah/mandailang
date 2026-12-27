@@ -1,5 +1,5 @@
 <p>
-  <img src="web/public/icon.svg" alt="" width="96" height="96">
+  <img src="brand/app-icon.svg" alt="" width="96" height="96">
 </p>
 
 # MandaiLang
