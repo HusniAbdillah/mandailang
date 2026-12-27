@@ -3,7 +3,7 @@ import { element } from "../ui/dom.ts";
 
 export function renderGlossary(panel: HTMLElement, glossary: readonly GlossaryEntry[]): void {
   panel.append(
-    element("p", "intro", "Setiap kata diambil dari kamus atau karya akademik. Kalau ada yang keliru, koreksimu sangat berarti."),
+    element("p", "intro", "Tiap kata disertai sumbernya. Kalau ada yang keliru, koreksimu sangat berarti."),
   );
   const groups = [
     { title: "Kata kunci", kind: "keyword" },
