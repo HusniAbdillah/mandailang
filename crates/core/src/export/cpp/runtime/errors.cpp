@@ -23,7 +23,7 @@ struct Error {
 [[noreturn]] void long_big(int at) { limit(at, "bilangannya lebih dari 100.000 angka", "Untuk sisa bagi, pakai % setelah tiap perkalian."); }
 [[noreturn]] void long_text(int at) { limit(at, "teksnya terlalu panjang", "Periksa perulangan yang terus menyambung teks."); }
 [[noreturn]] void long_list(int at) { limit(at, "isi listnya terlalu banyak", "Periksa perulangan yang terus menambah isi list."); }
-[[noreturn]] void too_deep(int at) { limit(at, "nilai yang disalin bertingkat terlalu dalam", "Buat isinya satu per satu di dalam ganop."); }
+[[noreturn]] void too_deep(int at) { limit(at, "nilai yang disalin bertingkat terlalu dalam", "Buat isinya satu per satu di dalam satiop."); }
 [[noreturn]] void divide_by_zero(int at) {
     fail(at, DIVISION, "inda bisa mambagi tu nol", "angka tidak bisa dibagi nol", "Periksa pembaginya dengan anggo sebelum membagi.");
 }

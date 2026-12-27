@@ -127,15 +127,15 @@ std::vector<V> snapshot(const V& v, bool pairs) {
     }
     return out;
 }
-// `ganop x : items`. Items added to a list on the way are visited too.
+// `satiop x : items`. Items added to a list on the way are visited too.
 struct Walk {
     V source, item;
     size_t at = 0;
     Walk(V v, bool pairs, int line) : source(std::move(v)) {
         if (source.kind == MAP || source.kind == SET || source.kind == MULTISET || source.kind == HEAP) source = list(snapshot(source, pairs));
         else if (source.kind != LIST && source.kind != TEXT)
-            wrong(line, Str("ganop memerlukan list, teks, map, lugut, atau rentang, bukan ") + type_name(source),
-                  "Untuk menghitung dari 0 sampai sebelum n, tulis ganop i : 0..n.");
+            wrong(line, Str("satiop memerlukan list, teks, map, lugut, atau rentang, bukan ") + type_name(source),
+                  "Untuk menghitung dari 0 sampai sebelum n, tulis satiop i : 0..n.");
     }
     bool next() {
         if (source.kind == TEXT) {
@@ -148,7 +148,7 @@ struct Walk {
         return true;
     }
 };
-// `ganop i : start..end`
+// `satiop i : start..end`
 struct Range {
     Int at, left;
     Range(Two t, bool inclusive, int line) : at(bound(t.a, line)) {
