@@ -7,16 +7,16 @@ baen arti = ["air", "rumah", "kampung", "kerbau"]
 baen nilai = 0
 
 baen i = 0
-salolot i < ginjang(hata)
-    suratkon "Apa arti kata " + hata[i] + "?"
+salolot i < bahat(hata)
+    tuliskon "Apa arti kata " + hata[i] + "?"
     baen jawaban = sapai "> "
     anggo jawaban == arti[i]
-        suratkon "Tutu!"
+        tuliskon "Botul!"
         nilai = nilai + 1
     anggo inda
-        suratkon "Belum tepat. " + hata[i] + " berarti " + arti[i] + "."
+        tuliskon "Belum tepat. " + hata[i] + " berarti " + arti[i] + "."
     sidung
     i = i + 1
 sidung
 
-suratkon "Nilaimu " + surat(nilai) + " dari " + surat(ginjang(hata))
+tuliskon "Nilaimu " + tulisan(nilai) + " dari " + tulisan(bahat(hata))
