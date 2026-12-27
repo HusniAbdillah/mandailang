@@ -286,12 +286,8 @@ h2 {
 }
 
 .site-footer-note {
-  margin-bottom: 1rem;
-}
-
-.site-footer-note p {
   max-width: 25rem;
-  margin-bottom: 0.9rem;
+  margin-bottom: 1rem;
   color: var(--ink);
   font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
   font-weight: 500;

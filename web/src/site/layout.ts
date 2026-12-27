@@ -55,7 +55,7 @@ export function preload(): Plugin {
   };
 }
 
-export function layout(version: string): Plugin {
+export function layout(): Plugin {
   return {
     name: "mandailang-layout",
     transformIndexHtml: {
@@ -68,7 +68,7 @@ export function layout(version: string): Plugin {
           .replaceAll("<!-- loading -->", LOADING)
           .replace("<!-- head -->", head(page))
           .replace("<!-- header -->", header(page, root))
-          .replace("<!-- footer -->", page.app ? closing() : footer(root, version) + closing())
+          .replace("<!-- footer -->", page.app ? closing() : footer(root) + closing())
           .replace(/<!-- woven (\w+) -->/g, (_, motif: string) => strip(motif))
           .replace(/\{icon (\w+)\}/g, (_, name: string) => iconMarkup(name as IconName));
       },
@@ -156,15 +156,12 @@ function header(page: Page, root: string): string {
     </header>`;
 }
 
-function footer(root: string, version: string): string {
+function footer(root: string): string {
   return `
     <footer class="site-footer">
       ${woven("sancangDuri", "footer")}
       <div class="site-footer-inner">
-        <div class="site-footer-note">
-          <p>Programmu berjalan di perangkatmu sendiri dan tidak dikirim ke mana pun.</p>
-          <span>Versi ${version}, lisensi MIT</span>
-        </div>
+        <p class="site-footer-note">Programmu berjalan di perangkatmu sendiri dan tidak dikirim ke mana pun.</p>
         <nav class="site-footer-links" aria-label="Menu bawah">
           ${menuLinks(root)}
         </nav>
