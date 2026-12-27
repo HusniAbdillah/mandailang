@@ -19,9 +19,12 @@ Kami berusaha membalas dalam tujuh hari. Celahnya diumumkan setelah perbaikannya
 
 ## Yang termasuk celah
 
-- Program MandaiLang yang bisa membaca atau mengubah file, mengakses jaringan, atau menjalankan perintah lain. Bahasanya sengaja tidak punya kemampuan itu.
+- Program MandaiLang di situs yang bisa membaca atau mengubah file, mengakses jaringan, atau menyentuh halaman.
+- Program MandaiLang di `mdl` yang bisa mengakses jaringan atau menjalankan perintah lain.
 - Link program atau isi program yang bisa menjalankan JavaScript di situs.
 - Program yang membuat `mdl` atau browser mogok, padahal seharusnya berhenti dengan error MDL007.
+
+Di `mdl`, program memang bisa membaca dan menulis file lewat `baca` dan `simpan`, dengan izin akun yang menjalankannya. Jadi periksa dulu program dari orang yang tidak kamu kenal, atau jalankan di situs.
 
 Perulangan tanpa akhir di `mdl` bukan celah; hentikan dengan Ctrl+C. Di situs, program berhenti sendiri setelah lima detik.
 
