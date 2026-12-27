@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Prints the section of CHANGELOG.md for one version, without its heading.
+# Prints the notes for one release: its section of CHANGELOG.md, then how to
+# install it.
 # Usage: scripts/release-notes.sh 0.1.0
 
 set -euo pipefail
@@ -13,4 +14,5 @@ if [ -z "$notes" ]; then
   echo "CHANGELOG.md has no section for $1" >&2
   exit 1
 fi
-printf '%s\n' "$notes"
+printf '%s\n\n' "$notes"
+sed "s/VERSION/$1/g" docs/INSTALL-NOTES.md
