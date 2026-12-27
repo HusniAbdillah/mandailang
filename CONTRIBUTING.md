@@ -74,7 +74,7 @@ Pemeriksaan yang sama berjalan otomatis di pull request. Kalau gagal dan kamu bi
 
 Kata Mandailing perlu bukti, karena bahasa ini dekat dengan bahasa Batak lain tetapi tidak sama. Sertakan salah satu dari ini:
 
-- kamus atau karya akademik, dengan nomor halaman;
+- kamus atau karya akademik, dengan nomor halaman
 - keterangan penutur Mandailing, dengan daerah asalnya.
 
 Setelah katanya disepakati, ubah di tempat-tempat ini:
@@ -153,4 +153,4 @@ npm run build
 npm test
 ```
 
-Code, comments, file names, and commit messages are in English. Text that users read is in Indonesian; write it in English if you cannot, and a maintainer will translate it. A change to a Mandailing word needs a source: a dictionary, an academic work, or a speaker and their region.
+Code, comments, file names, and commit messages are in English. Text that users read is in Indonesian. Write it in English if you cannot, and a maintainer will translate it. A change to a Mandailing word needs a source: a dictionary, an academic work, or a speaker and their region.
