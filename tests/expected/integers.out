@@ -21,4 +21,4 @@ sala
 --- error ---
 Sala [MDL007] baris 44: madung malewati batas
   Artinya: hasil hitungannya terlalu besar.
-  Saran: Bilangan bulat paling besar adalah 9223372036854775807. Untuk sisa bagi, pakai % setelah tiap perkalian.
+  Saran: Bilangan bulat paling besar adalah 9223372036854775807. Untuk sisa bagi, pakai % setelah tiap perkalian. Untuk yang lebih besar, pakai big(...).

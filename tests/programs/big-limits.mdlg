@@ -1,0 +1,34 @@
+# Making big numbers from other values, and what they refuse.
+
+baen a = big("123456789012345678901234567890")
+baen b = big(-987654321)
+tuliskon angko(big(12)) + 0.5, angko(big("-9223372036854775808")), angko([big(1), "2"]), big(["1", 2, a])
+tuliskon round(a) == a, tulisan(a) + "!", "\(b)", bahat(tulisan(a))
+
+karejo salah(f)
+    cubo
+        tuliskon f()
+    anggo sala e
+        tuliskon e.kode, e.arti
+    sidung
+sidung
+
+salah(karejo(): a + 0.5)
+salah(karejo(): a / 11)
+salah(karejo(): a // 0)
+salah(karejo(): a ** -1)
+salah(karejo(): a & 1)
+salah(karejo(): ~a)
+salah(karejo(): a + "1")
+salah(karejo(): big(2.5))
+salah(karejo(): big("12.5"))
+salah(karejo(): big(""))
+salah(karejo(): big(botul))
+salah(karejo(): angko(a))
+salah(karejo(): [1, 2][big(1)])
+salah(karejo(): sqrt(a))
+baen g = big(10) ** 50004
+tuliskon bahat(tulisan(g))
+salah(karejo(): g * g)
+salah(karejo(): a ** a)
+salah(karejo(): 9223372036854775807 + 1)

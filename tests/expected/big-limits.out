@@ -1,0 +1,20 @@
+12.5 -9223372036854775808 [1, 2] [1, 2, 123456789012345678901234567890]
+botul 123456789012345678901234567890! -987654321 30
+MDL003 tanda + untuk big memerlukan bilangan bulat
+MDL003 hasil bagi big ini bukan bilangan bulat
+MDL004 angka tidak bisa dibagi nol
+MDL003 big tidak bisa dipangkatkan dengan angka negatif
+MDL003 tanda & tidak tersedia untuk big
+MDL003 tanda ~ tidak tersedia untuk big
+MDL003 tanda + tidak bisa dipakai untuk big dan teks
+MDL003 big(...) memerlukan bilangan bulat, bukan 2.5
+MDL008 "12.5" bukan bilangan bulat
+MDL008 "" bukan bilangan bulat
+MDL003 big(...) memerlukan teks atau bilangan bulat, bukan benar/salah
+MDL007 hasil hitungannya terlalu besar
+MDL003 indeks list harus angka, bukan big
+MDL003 sqrt(...) memerlukan angka, bukan big
+50005
+MDL007 bilangannya lebih dari 100.000 angka
+MDL007 bilangannya lebih dari 100.000 angka
+MDL007 hasil hitungannya terlalu besar
