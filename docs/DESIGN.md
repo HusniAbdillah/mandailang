@@ -1,15 +1,15 @@
 # Sistem desain MandaiLang
 
-Tampilan MandaiLang berangkat dari bolang, ragam hias di *tutup ari*, yaitu bagian depan atap Bagas Godang dan Sopo Godang. Ornamennya digambar sendiri sebagai vektor berdasarkan uraian di sumber, bukan disalin dari foto atau kain milik orang lain.
+Gambaran dasarnya adalah Bagas Godang pada malam hari: rumah gelap dengan cahaya hangat dari balik anyaman bambu di tutup ari, bagian depan atapnya. Karena itu situsnya gelap, dan cahayanya hanya satu. Ornamen bolang digambar sendiri sebagai vektor berdasarkan uraian di sumber, bukan disalin dari foto atau kain milik orang lain.
 
 ## Warna
 
 | Nama | Kode | Dipakai untuk |
 |---|---|---|
-| na lomlom (hitam) | `#17110f` | kepala halaman, editor, teks |
-| na rara (merah) | `#c8201e` | tombol utama, ornamen, logo |
-| na bontar (putih) | `#fffaf3` | teks di atas hitam dan merah, ornamen |
-| omas (emas) | `#e9b24a` | papan atap, kata kunci, penanda fokus |
+| na lomlom (hitam) | `#17110f`, latar `#0e0a09` | latar, jendela editor |
+| na rara (merah) | `#c8201e` | tombol Jalankan, cahaya atap, ornamen, logo |
+| na bontar (putih) | `#fffaf3` | teks, tombol utama, ornamen |
+| omas (emas) | `#e9b24a`, terang `#f7ca6c` | papan atap, kata kunci, penanda halaman dan fokus |
 
 Tiga warna pertama adalah warna bolang. Emas diambil dari perhiasan kepala pengantin (*bulang*) dan hanya menjadi aksen.
 
@@ -23,14 +23,16 @@ WCAG AA meminta minimal 4,5 untuk teks dan 3 untuk bentuk.
 
 | Pasangan | Rasio |
 |---|---|
-| teks hitam di latar halaman `#f3f0ef` | 16,5 |
-| teks pendamping `#63554f` di latar halaman | 6,3 |
-| putih di tombol merah | 5,5 |
+| teks di latar halaman | 19,0 |
+| teks pendamping `#b7a9a1` di latar halaman | 8,6 |
+| teks pendamping di jendela terang `#211917` | 7,6 |
+| teks gelap di tombol utama | 14,1 |
+| putih di tombol Jalankan | 4,5 |
 | kata kunci `#f7ca6c` di editor | 12,1 |
 | tulisan `#ffb3a1` di editor | 10,9 |
 | angka `#9fdcb8` di editor | 11,9 |
 | nomor baris `#a08e85` di editor | 6,0 |
-| ornamen merah di atas hitam | 3,3 |
+| judul error `#ff9d8f` di kotaknya | 8,8 |
 
 Merah di atas hitam tidak dipakai untuk teks. Karena merah juga warna merek, pesan error selalu punya judul, nomor baris, dan kotaknya sendiri, jadi tidak bergantung pada warna.
 
@@ -38,15 +40,15 @@ Merah di atas hitam tidak dipakai untuk teks. Karena merah juga warna merek, pes
 
 | Huruf | Dipakai untuk |
 |---|---|
-| Atkinson Hyperlegible Next, 400, 700, dan 800 | semua teks; 800 untuk judul besar dan logo |
-| Atkinson Hyperlegible Mono, 400 dan 700 | kode |
+| Host Grotesk | semua teks; 600 untuk judul, 400 sampai 500 untuk selebihnya |
+| Geist Mono | kode |
 | Noto Sans Batak | aksara Mandailing |
 
-Atkinson Hyperlegible dirancang agar huruf yang mirip, seperti I, l, dan 1, mudah dibedakan. Itu penting saat pemula membaca kode. Ketiganya berlisensi OFL 1.1 dan disajikan dari situs sendiri.
+Host Grotesk dipilih setelah delapan huruf dibandingkan dengan judul situs ini. Bentuknya tenang di ukuran besar, dan a serta g-nya punya watak sendiri. Geist Mono membedakan 0 dari O dan 1 dari l, yang penting saat pemula membaca kode. Ketiganya berlisensi OFL 1.1 dan disajikan dari situs sendiri.
 
 ## Ornamen
 
-Bentuknya ada di satu berkas, `web/src/ornament/bolang.ts`, dan dipakai oleh halaman, segitiga atap, serta gambar program.
+Bentuknya ada di satu berkas, `web/src/ornament/bolang.ts`, dan dipakai di halaman Budaya.
 
 | Motif | Bentuk | Arti |
 |---|---|---|
@@ -61,7 +63,7 @@ Urutan di segitiga atap mengikuti catatan Hasibuan dan Misgiya tentang tutup ari
 
 Aturan pemakaian:
 
-- Pita ornamen dipakai di batas bagian halaman, tidak di belakang teks.
+- Motif bolang hanya tampil di halaman Budaya, bersama artinya. Atap bercahaya di beranda memakai bilah anyaman polos, bukan salah satu motif.
 - Urutan motif di segitiga atap tidak diacak.
 - Motif tidak dipakai untuk menandai error atau sebagai lelucon.
 - Bentuk yang khas Toba, seperti topeng gorga dan atap pelana melengkung, tidak dipakai.
@@ -81,17 +83,45 @@ Logo terdiri dari tiga unsur:
 | `mark-black.svg`, `mark-white.svg` | cetak satu warna |
 | `app-icon.svg`, `app-icon-square.svg` | ikon aplikasi |
 | `favicon.svg` | ukuran di bawah 32 px, tanpa aksara |
-| `social.svg` | gambar pratinjau tautan |
 | `banner.svg` | kepala README dan profil organisasi |
 
 Jangan mengubah warna, memiringkan, atau memberi bayangan pada logo. Beri ruang kosong di sekelilingnya paling sedikit selebar huruf I.
 
-## Tata letak dan gerak
+## Atap bercahaya
 
-- Sudut hampir siku (3–4 px), mengikuti anyaman bambu.
-- Di layar lebar, editor dan panduan mengisi satu layar. Di ponsel keduanya bersusun.
-- Tautan program yang dibagikan langsung menuju editor.
-- Hanya ada satu gerakan pembuka: pita di segitiga atap muncul dari bawah ke atas. Gerakan ini mati bila perangkat meminta gerak dikurangi.
+`web/src/ornament/roof-light.ts` menggambar dua papan bersilang dan bilah bambu di baliknya dengan WebGL. Cahayanya bergerak pelan dan condong ke arah kursor. Ini satu-satunya hiasan besar di situs:
+
+- dipakai di beranda dan di gambar yang dibagikan;
+- halaman lain hanya mendapat sisa cahayanya di sudut atas;
+- berhenti saat tidak terlihat, dan diam bila perangkat meminta gerak dikurangi;
+- di perangkat tanpa kartu grafis, CSS menggantinya dengan segitiga polos.
+
+## Tata letak
+
+- Menu melayang di atas halaman. Di editor dan Belajar, yang mengisi satu layar, menu menempel di tepi atas.
+- Garis tipis memisahkan isi. Kotak hanya dipakai untuk sesuatu yang berupa jendela: editor, hasil, dan preview kode.
+- Sudut mengikuti ukuran bendanya: 6 px untuk potongan kode, 10 px untuk alat, 16 sampai 20 px untuk jendela. Tombol dan menu berbentuk pil.
+- Ikon dipakai bila tidak ada tempat untuk kata, atau bila bentuknya lebih dikenal daripada katanya (GitHub, cari, jalankan). Ikon tidak dipasang di samping kata sebagai hiasan.
+
+## Gerak
+
+| Gerak | Lama | Gunanya |
+|---|---|---|
+| pembuka beranda: judul naik, atap menyala, demo mengetik | sekitar 1,5 detik, sekali | memperkenalkan bahasa ini |
+| pindah halaman: menu tetap, garis penanda bergeser, isi berganti | 0,4 detik | menunjukkan bahwa kita masih di situs yang sama |
+| tangga pelajaran tersusun saat terlihat | 0,8 detik, sekali | menunjukkan urutannya |
+| tombol, menu, dan toast | 0,1 sampai 0,3 detik | menjawab tindakan |
+
+Halaman tujuan disiapkan browser sejak kursor berhenti di link. Selama mesin bahasa dimuat, editor menampilkan bentuk program, bukan tulisan "Memuat", dan baru muncul setelah seperempat detik supaya tidak berkedip. Semua gerak mati bila perangkat meminta gerak dikurangi.
+
+## Gambar yang dibagikan
+
+| Bentuk | Ukuran | Dipakai untuk |
+|---|---|---|
+| Story dan status | 1080 x 1920 | Status WhatsApp, Story Instagram |
+| Mendatar | 1920 x 1080 | kiriman, grup, presentasi |
+
+Di bentuk tegak, jendela dan logo berada di luar bagian yang tertutup nama akun dan kotak balasan. Baris yang terlalu panjang dilipat, dan program yang terlalu panjang diberi keterangan jumlah baris sisanya.
 
 ## Sumber
 
