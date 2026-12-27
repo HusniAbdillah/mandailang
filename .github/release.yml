@@ -1,0 +1,15 @@
+# Groups the pull requests in the notes that GitHub writes for a release.
+changelog:
+  exclude:
+    authors: [dependabot]
+  categories:
+    - title: Kosakata dan budaya
+      labels: [vocabulary]
+    - title: Fitur
+      labels: [enhancement]
+    - title: Perbaikan
+      labels: [bug]
+    - title: Dokumentasi
+      labels: [documentation]
+    - title: Lainnya
+      labels: ["*"]
