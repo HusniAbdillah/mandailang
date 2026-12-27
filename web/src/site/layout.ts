@@ -166,11 +166,14 @@ function footer(root: string, version: string): string {
     </footer>`;
 }
 
-/** The name as the logo writes it: its last two shapes, without the roof. */
+/**
+ * The name as the logo writes it: its last two shapes, without the roof. The
+ * view ends two thirds down the letters, so that they sink below the page.
+ */
 const WORDMARK = (() => {
   const logo = readFileSync(new URL("../../public/logo.svg", import.meta.url), "utf8");
   const shapes = logo.match(/<path [^>]*>/g)?.slice(-2) ?? [];
-  return `<svg class="site-footer-name" viewBox="262 84 856 160" aria-hidden="true">${shapes.join("")}</svg>`;
+  return `<svg class="site-footer-name" viewBox="262 84 856 92" aria-hidden="true">${shapes.join("")}</svg>`;
 })();
 
 function strip(motif: string): string {
