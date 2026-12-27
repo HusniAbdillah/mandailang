@@ -48,7 +48,7 @@ Host Grotesk dipilih setelah delapan huruf dibandingkan dengan judul situs ini. 
 
 ## Ornamen
 
-Bentuknya ada di satu berkas, `web/src/ornament/bolang.ts`, dan dipakai di halaman Budaya.
+Bentuknya ada di satu berkas, `web/src/ornament/bolang.ts`, dan dipakai untuk pita di tiap halaman dan segitiga atap di halaman Budaya.
 
 | Motif | Bentuk | Arti |
 |---|---|---|
@@ -63,7 +63,10 @@ Urutan di segitiga atap mengikuti catatan Hasibuan dan Misgiya tentang tutup ari
 
 Aturan pemakaian:
 
-- Motif bolang hanya tampil di halaman Budaya, bersama artinya. Atap bercahaya di beranda memakai bilah anyaman polos, bukan salah satu motif.
+- Artinya hanya dijelaskan di halaman Budaya. Di halaman lain motif tampil sebagai pita: satu motif di tengah, diapit Bindu (`web/src/ornament/woven.ts`).
+- Contoh memakai Sipatomu-tomu, Kamus memakai Jagar-jagar, Dokumentasi dan kaki halaman memakai Sancang Duri, dan beranda memakai Burangir.
+- Layar pertama beranda tidak memakai motif. Atap bercahayanya memakai bilah anyaman polos.
+- Pita tidak dipasang di Belajar dan Editor, karena layarnya dipakai penuh untuk menulis program.
 - Urutan motif di segitiga atap tidak diacak.
 - Motif tidak dipakai untuk menandai error atau sebagai lelucon.
 - Bentuk yang khas Toba, seperti topeng gorga dan atap pelana melengkung, tidak dipakai.
@@ -110,6 +113,7 @@ Jangan mengubah warna, memiringkan, atau memberi bayangan pada logo. Beri ruang 
 | pembuka beranda: judul naik, atap menyala, demo mengetik | sekitar 1,5 detik, sekali | memperkenalkan bahasa ini |
 | pindah halaman: menu tetap, garis penanda bergeser, isi berganti | 0,4 detik | menunjukkan bahwa kita masih di situs yang sama |
 | tangga pelajaran tersusun saat terlihat | 0,8 detik, sekali | menunjukkan urutannya |
+| pita bolang membuka dari tengah | mengikuti scroll | menandai pergantian bagian |
 | tombol, menu, dan toast | 0,1 sampai 0,3 detik | menjawab tindakan |
 
 Halaman tujuan disiapkan browser sejak kursor berhenti di link. Selama mesin bahasa dimuat, editor menampilkan bentuk program, bukan tulisan "Memuat", dan baru muncul setelah seperempat detik supaya tidak berkedip. Semua gerak mati bila perangkat meminta gerak dikurangi.
