@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { fromHash, toHash } from "../src/share/link.ts";
 
 test("a program survives the trip through a link", () => {
-  for (const source of ["", 'suratkon "Horas"\n', "# ᯄᯬᯒᯚ᯲ ÿ?>~\n".repeat(50)]) {
+  for (const source of ["", 'tuliskon "Horas"\n', "# ᯄᯬᯒᯚ᯲ ÿ?>~\n".repeat(50)]) {
     const hash = toHash(source);
     assert.match(hash, /^#kode=[\w-]*$/);
     assert.equal(fromHash(hash), source);

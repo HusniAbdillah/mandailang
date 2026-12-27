@@ -17,16 +17,16 @@ const brief = (line: string) =>
 test("words of the language carry their meaning", () => {
   assert.deepEqual(brief("anggo  inda"), ["keyword:anggo  inda:jika tidak"]);
   assert.deepEqual(brief("anggo indah"), ["keyword:anggo:jika"]);
-  assert.deepEqual(brief("baen x = surat(12)"), ["keyword:baen:buat", "builtin:surat:teks", "number:12"]);
+  assert.deepEqual(brief("baen x = tulisan(12)"), ["keyword:baen:buat", "builtin:tulisan:teks", "number:12"]);
 });
 
 test("text, comments, and plain names are left alone", () => {
-  assert.deepEqual(brief('suratkon "anggo \\" # x" # sidung'), [
-    "keyword:suratkon:tampilkan",
+  assert.deepEqual(brief('tuliskon "anggo \\" # x" # sidung'), [
+    "keyword:tuliskon:tampilkan",
     'text:"anggo \\" # x"',
     "comment:# sidung",
   ]);
-  assert.deepEqual(brief("surat = 1"), ["number:1"]);
+  assert.deepEqual(brief("tulisan = 1"), ["number:1"]);
   assert.deepEqual(brief('"belum ditutup'), ['text:"belum ditutup']);
 });
 
