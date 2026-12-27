@@ -9,6 +9,14 @@
       "begin": "\"",
       "end": "\"|$",
       "patterns": [
+        {
+          "name": "meta.interpolation.mandailang",
+          "begin": "\\\\\\(",
+          "end": "\\)|$",
+          "beginCaptures": { "0": { "name": "punctuation.section.interpolation.begin.mandailang" } },
+          "endCaptures": { "0": { "name": "punctuation.section.interpolation.end.mandailang" } },
+          "patterns": [{ "include": "#parentheses" }, { "include": "$self" }]
+        },
         { "name": "constant.character.escape.mandailang", "match": "\\\\[nt\"\\\\]" },
         { "name": "invalid.illegal.escape.mandailang", "match": "\\\\." }
       ]
@@ -21,20 +29,27 @@
       }
     },
     {
+      "match": "^\\s*(bontuk)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+      "captures": {
+        "1": { "name": "storage.type.struct.mandailang" },
+        "2": { "name": "entity.name.type.mandailang" }
+      }
+    },
+    {
       "name": "keyword.control.mandailang",
-      "match": "(?<![\\p{L}\\p{N}_])(anggo\\s+inda|anggo|inda|salolot|ganop|honti|torus|mulak|sidung)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(anggo\\s+inda|anggo\\s+sala(?=\\s+[\\p{L}_])|anggo|inda|salolot|ganop|honti|torus|mulak|cubo|pake|sidung)(?![\\p{L}\\p{N}_])"
     },
     {
       "name": "storage.type.mandailang",
-      "match": "(?<![\\p{L}\\p{N}_])(baen|karejo)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(baen|karejo|bontuk)(?![\\p{L}\\p{N}_])"
     },
     {
       "name": "support.function.mandailang",
       "match": "(?<![\\p{L}\\p{N}_])(tuliskon|sapai)(?![\\p{L}\\p{N}_])"
     },
     {
-      "name": "constant.language.boolean.mandailang",
-      "match": "(?<![\\p{L}\\p{N}_])(botul|sala)(?![\\p{L}\\p{N}_])"
+      "name": "constant.language.mandailang",
+      "match": "(?<![\\p{L}\\p{N}_])(botul|sala|kosong)(?![\\p{L}\\p{N}_])"
     },
     {
       "name": "keyword.operator.logical.mandailang",
@@ -42,7 +57,7 @@
     },
     {
       "name": "support.function.builtin.mandailang",
-      "match": "(?<![\\p{L}\\p{N}_])(tulisan|angko|parbaeni|bahat|tamba|susun|menek|godang|sarak|padomu)(?=\\s*\\()"
+      "match": "(?<![\\p{L}\\p{N}_])(tulisan|angko|jenis|bahat|tamba|buat|apus|adong|isi|jalaki|susun|gonti|pili|menek|godang|itoru|iginjang|etong|sarak|padomu|parbaeni|tolak|baca|simpan|sannari|date|list|map|set|heap|copy|reverse|upper|lower|trim|ord|chr|abs|sqrt|round|floor|ceil|sin|cos|atan2|log|exp|json|parse_json|args)(?=\\s*\\()"
     },
     {
       "name": "entity.name.function.call.mandailang",
@@ -52,6 +67,13 @@
       "name": "constant.numeric.mandailang",
       "match": "(?<![\\p{L}\\p{N}_])\\d+(\\.\\d+)?(?![\\p{L}\\p{N}_])"
     },
-    { "name": "keyword.operator.mandailang", "match": "\\*\\*=?|//=?|\\.\\.=?|[-+*/%=<>!]=?|:" }
-  ]
+    { "name": "keyword.operator.mandailang", "match": "\\*\\*=?|//=?|<<=?|>>=?|\\.\\.=?|[-+*/%=<>!&|^]=?|~|:" }
+  ],
+  "repository": {
+    "parentheses": {
+      "begin": "\\(",
+      "end": "\\)|$",
+      "patterns": [{ "include": "#parentheses" }, { "include": "$self" }]
+    }
+  }
 }
