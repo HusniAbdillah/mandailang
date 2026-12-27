@@ -31,7 +31,7 @@ test("the reference is parsed with its lists and tables", () => {
   const table = functions?.blocks[1];
   assert.equal(table?.type, "table");
   assert.deepEqual(table?.type === "table" && table.header, ["Fungsi", "Hasil"]);
-  assert.equal(table?.type === "table" && table.rows.length, 5);
+  assert.equal(table?.type === "table" && table.rows.length, 6);
   const operators = sections.find(({ title }) => title === "Operator")?.blocks.find(({ type }) => type === "table");
   assert.ok(operators?.type === "table" && operators.rows.some(([sign]) => sign === "`|`"), "a cell may hold a |");
   const syntax = sections.find(({ title }) => title === "Teks program");
