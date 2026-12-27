@@ -82,7 +82,7 @@ pub const GLOSSARY: [Entry; 76] = [
     keyword("anggo", "jika", "kalau", "Menjalankan blok jika syaratnya benar.", "anggo umur > 17", "Kamus Angkola Mandailing 2016, hlm. 30"),
     keyword("anggo inda", "jika tidak", "kalau tidak", "Menjalankan blok jika syarat anggo salah.", "anggo inda", "Kamus BRIN, hlm. 130 dan 279"),
     keyword("salolot", "selama", "selama", "Mengulang blok selama syaratnya benar.", "salolot i <= 9", "Kamus Angkola Mandailing 2016, hlm. 152"),
-    keyword("ganop", "setiap", "tiap, setiap", "Mengulang blok untuk tiap isi list, huruf, atau angka dalam rentang.", "ganop i : 1..=9", "Kamus Angkola Mandailing 2016, hlm. 105"),
+    keyword("satiop", "setiap", "setiap", "Mengulang blok untuk tiap isi list, huruf, atau angka dalam rentang.", "satiop i : 1..=9", "Kamus BRIN, hlm. 258"),
     keyword("honti", "berhenti", "berhenti", "Keluar dari perulangan.", "honti", "Kamus BRIN, hlm. 111"),
     keyword("torus", "lanjut", "terus", "Langsung ke putaran berikutnya.", "torus", "Kamus BRIN, hlm. 279"),
     keyword("karejo", "fungsi", "kerja", "Membuat fungsi.", "karejo dua_kali(n)", "Kamus BRIN, hlm. 140"),
