@@ -55,11 +55,22 @@ pub fn cpp(program: &Program, sources: &Sources) -> Result<String> {
     let mut writer = Writer::new(program);
     let written = writer.program(program, sources);
     let code = written.map_err(|e| sources.place(e))?;
-    // Tabs make it a fifth smaller.
-    let runtime = shake(&RUNTIME.concat(), &code).replace("    ", "\t");
+    let runtime = shorten(&shake(&RUNTIME.concat(), &code));
     Ok(format!(
         "// Dibuat oleh mdl cpp dari program MandaiLang.\n{runtime}\n{code}{MAIN}"
     ))
+}
+
+/// Tabs make it a fifth smaller, and the reasons behind the runtime are of no
+/// use to a contest. Only the headings stay.
+fn shorten(runtime: &str) -> String {
+    let is_reason = |line: &str| {
+        let line = line.trim_start();
+        line.starts_with("//") && !line.starts_with("// ----")
+    };
+    let lines = runtime.split_inclusive('\n');
+    let lines: String = lines.filter(|line| !is_reason(line)).collect();
+    lines.replace("    ", "\t")
 }
 
 struct Writer {
