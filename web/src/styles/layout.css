@@ -270,65 +270,87 @@ h2 {
 }
 
 .site-footer {
-  position: relative;
-  overflow: hidden;
+  --column-gap: clamp(1.5rem, 6vw, 6rem);
+
+  padding-bottom: clamp(2rem, 5vw, 4.5rem);
   color: var(--quiet);
   font-size: 0.9375rem;
 }
 
 .site-footer-inner {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.75rem 5rem;
+  display: grid;
+  gap: 1.5rem var(--column-gap);
   max-width: var(--content);
   margin: 0 auto;
-  padding: 3rem var(--gutter);
+  padding: clamp(2.75rem, 5.5vw, 4.75rem) var(--gutter) clamp(3rem, 7vw, 6rem);
 }
 
-.site-footer p {
-  flex: 1 1 18rem;
-  max-width: 24rem;
+.site-footer-note {
+  margin-bottom: 1rem;
 }
 
-.site-footer nav {
+.site-footer-note p {
+  max-width: 25rem;
+  margin-bottom: 0.9rem;
+  color: var(--ink);
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.site-footer-links {
   display: grid;
-  grid-template-columns: repeat(2, auto);
-  gap: 0.35rem 3rem;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0 var(--column-gap);
   align-content: start;
 }
 
-.site-footer nav a {
-  padding: 0.2rem 0;
+.site-footer-links a {
+  justify-self: start;
+  padding: 0.35rem 0;
   text-decoration: none;
   transition: color 150ms;
 }
 
-.site-footer nav a:hover {
+.site-footer-links a:hover {
   color: var(--ink);
 }
 
-.site-footer-end {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-content: start;
+@media (min-width: 40rem) {
+  .site-footer-inner {
+    grid-template-columns: 2fr 1fr;
+  }
+
+  .site-footer-note {
+    grid-column: 1 / -1;
+  }
+
+  .site-footer-links:last-child {
+    grid-template-columns: auto;
+  }
 }
 
-.site-footer-end .icon-button {
-  margin-left: -0.6rem;
+@media (min-width: 56rem) {
+  .site-footer-inner {
+    grid-template-columns: 1fr auto auto;
+  }
+
+  .site-footer-note {
+    grid-column: auto;
+    margin-bottom: 0;
+  }
+
+  .site-footer-links {
+    grid-template-columns: repeat(2, auto);
+  }
 }
 
-.site-footer-end .icon-button + .icon-button {
-  margin-left: 0;
-}
-
-.site-footer-end span {
-  grid-column: 1 / -1;
-}
-
-/* The name closes the site, sinking behind the lower edge of the window. */
+/* The letters start and end exactly where the text above them does. */
 .site-footer-name {
   display: block;
-  width: min(100% - 2 * var(--gutter), var(--content));
+  width: calc(min(100%, var(--content)) - 2 * var(--gutter));
   margin: 0 auto;
 }
 

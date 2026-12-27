@@ -152,14 +152,16 @@ function footer(root: string, version: string): string {
     <footer class="site-footer">
       ${woven("sancangDuri", "footer")}
       <div class="site-footer-inner">
-        <p>Programmu berjalan di perangkatmu sendiri dan tidak dikirim ke mana pun.</p>
-        <nav aria-label="Menu bawah">
+        <div class="site-footer-note">
+          <p>Programmu berjalan di perangkatmu sendiri dan tidak dikirim ke mana pun.</p>
+          <span>Versi ${version}, lisensi MIT</span>
+        </div>
+        <nav class="site-footer-links" aria-label="Menu bawah">
           ${menuLinks(root)}
         </nav>
-        <div class="site-footer-end">
-          ${iconLink(REPOSITORY, "github", "MandaiLang di GitHub")}
-          ${iconLink(REPORT, "report", "Laporkan masalah atau kata yang keliru")}
-          <span>Versi ${version}, lisensi MIT</span>
+        <div class="site-footer-links">
+          <a href="${REPOSITORY}" target="_blank" rel="noopener">GitHub</a>
+          <a href="${REPORT}" target="_blank" rel="noopener">Laporkan masalah</a>
         </div>
       </div>
       ${WORDMARK}
@@ -167,13 +169,26 @@ function footer(root: string, version: string): string {
 }
 
 /**
- * The name as the logo writes it: its last two shapes, without the roof. The
- * view ends two thirds down the letters, so that they sink below the page.
+ * The name as the logo writes it: its last two shapes, without the roof. At
+ * this size plain white would outshout the page, so the golden pillar is the
+ * lamp, and the letters lose its light with distance.
  */
 const WORDMARK = (() => {
   const logo = readFileSync(new URL("../../public/logo.svg", import.meta.url), "utf8");
-  const shapes = logo.match(/<path [^>]*>/g)?.slice(-2) ?? [];
-  return `<svg class="site-footer-name" viewBox="262 84 856 92" aria-hidden="true">${shapes.join("")}</svg>`;
+  const [letters = "", pillar = ""] = logo.match(/<path [^>]*>/g)?.slice(-2) ?? [];
+  const stops = [
+    [0, "#f6e3cd"],
+    [0.1, "#dcc6b1"],
+    [0.28, "#9c8575"],
+    [0.55, "#5c4b43"],
+    [1, "#352a26"],
+  ]
+    .map(([offset, color]) => `<stop offset="${offset}" stop-color="${color}"/>`)
+    .join("");
+  return `<svg class="site-footer-name" viewBox="270 90 833 147" aria-hidden="true" focusable="false">
+        <radialGradient id="footer-light" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(754.6 124) scale(540 310)">${stops}</radialGradient>
+        ${letters.replace(/fill="[^"]*"/, 'fill="url(#footer-light)"')}${pillar}
+      </svg>`;
 })();
 
 function strip(motif: string): string {

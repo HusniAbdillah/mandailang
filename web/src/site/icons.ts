@@ -6,7 +6,6 @@ const LINES = {
   stop: '<path d="M6 6h12v12H6z" fill="currentColor"/>',
   code: '<path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/>',
   examples: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
-  report: '<path d="M5 21V4M5 4.500c4-2.5 8 2.5 14 0v9c-6 2.5-10-2.5-14 0"/>',
   script: '<path d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.500l4 4"/>',
   meaning: '<path d="M4 6h16M4 11h9M4 18h16" /><path d="M16 11h4" stroke-dasharray="1.5 2.5"/>',
   tidy: '<path d="M4 5h16M9 10h11M9 15h11M4 20h16"/>',
