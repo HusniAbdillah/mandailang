@@ -28,11 +28,11 @@ Catatan keputusan yang belum diatur PRD, atau yang menyimpang darinya.
 - **Bilangan besar harus diminta dengan `big(...)`.** Python mengubah setiap bilangan yang tidak muat secara otomatis. Di sini angka biasa tetap 64 bit, jadi perulangan tetap cepat dan lupa memakai `%` langsung terlihat sebagai MDL007, bukan sebagai program yang makin lambat.
 - **`permutations` tidak mengulang urutan yang sama.** Hasilnya sama dengan mengurutkan list lalu memanggil `next_permutation` sampai `sala`.
 - **Teks dihitung per huruf, bukan per byte.** `bahat("é")` adalah 1. Isinya tidak bisa diubah, jadi aman dipakai sebagai kunci.
-- **Map dan set selalu urut.** Outputnya sama di setiap jalan dan di semua platform, `itoru` serta `iginjang` jadi mungkin, dan tidak ada input yang sengaja membuatnya lambat.
+- **Map dan lugut selalu urut.** Outputnya sama di setiap jalan dan di semua platform, `itoru` serta `iginjang` jadi mungkin, dan tidak ada input yang sengaja membuatnya lambat.
 - **Satu list untuk tumpukan dan antrean.** Menambah dan mengambil di kedua ujungnya sama cepat, jadi tidak perlu jenis lain.
 - **Kunci dibekukan.** List yang menjadi kunci disalin. Mengubah list aslinya tidak bisa merusak urutan map.
 - **Nilai dihitung dari kiri ke kanan.** Ini ditetapkan karena `sapai`, `buat`, dan `tamba` di satu baris memberi hasil yang bergantung pada urutannya.
-- **Istilah umum tidak diterjemahkan.** `sqrt`, `map`, dan `json` sama di hampir semua bahasa, jadi pengetahuannya terbawa. Kata Mandailing dipakai untuk kata kunci dan pekerjaan sehari-hari yang memang punya padanan.
+- **Istilah umum tidak diterjemahkan.** `sqrt`, `map`, dan `json` sama di hampir semua bahasa, jadi pengetahuannya terbawa. Kata Mandailing dipakai kalau kamus mencatat padanan yang pas, seperti `lugut` untuk himpunan dan `balik` untuk membalik urutan. Nama bahasa Inggrisnya tetap dikenali pesan error, yang lalu menyarankan kata Mandailingnya.
 - **Tanpa class dan inheritance.** `bontuk`, fungsi, dan `x.f(a)` sudah cukup untuk program sampai ukuran sedang, dan aturannya jauh lebih sedikit.
 - **Fungsi tanpa nama hanya satu ekspresi.** Yang lebih panjang lebih mudah dibaca kalau punya nama.
 - **`pake` menyatukan nama.** Tidak ada ruang nama terpisah. Dua fungsi dengan nama sama ditolak dengan menyebut kedua tempatnya.

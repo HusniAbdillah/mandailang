@@ -245,7 +245,7 @@ manuk: 48000
 sala 0
 ```
 
-`isi(arga, "horbo", 0)` mengambil harganya, atau 0 kalau tidak ada. Untuk kumpulan tanpa nilai, pakai set: `{"eme", "lasiak"}`. *Lasiak* berarti cabai dan *horbo* kerbau.
+`isi(arga, "horbo", 0)` mengambil harganya, atau 0 kalau tidak ada. Untuk kumpulan tanpa nilai, pakai lugut (himpunan): `{"eme", "lasiak"}`. *Lasiak* berarti cabai dan *horbo* kerbau.
 
 ## 13. Membuat bentuk sendiri
 

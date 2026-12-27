@@ -11,7 +11,7 @@ Versi pertama.
 - Kata kunci dan fungsi bawaan dalam bahasa Mandailing, masing-masing dengan sumber.
 - Bilangan bulat yang tepat sampai 64 bit, pecahan, teks, benar-salah, dan `kosong`.
 - `big` untuk bilangan bulat yang lebih panjang dari 19 angka.
-- List, map, set, multiset, heap, dan jenis nilai sendiri dengan `bontuk`.
+- List, map, lugut (himpunan), multiset, heap, dan jenis nilai sendiri dengan `bontuk`.
 - Percabangan dengan `anggo`, serta perulangan dengan `salolot` dan `ganop`.
 - FPB, KPK, dan semua urutan isi list dengan `gcd`, `lcm`, dan `permutations`.
 - Fungsi dengan `karejo`, juga sebagai nilai dan tanpa nama. Rekursinya bisa sampai 100.000 tingkat.

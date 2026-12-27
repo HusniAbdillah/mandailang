@@ -94,7 +94,7 @@ Ada 23 program lain di [examples](examples/README.md), dari menyapa sampai Dijks
 | `dohot`, `sanga` | dan, atau | dan, atau | `x > 0 dohot x < 10` |
 | `sidung` | selesai | menutup blok | `sidung` |
 
-Ada 56 fungsi bawaan untuk list, map, set, multiset, heap, teks, angka, bilangan besar, file, JSON, dan tanggal. Arti dan contohnya ada di [Kamus](https://mandailang.pages.dev/dictionary/), sedangkan sumber tiap kata ada di [docs/VOCABULARY.md](docs/VOCABULARY.md).
+Ada 56 fungsi bawaan untuk list, map, lugut (himpunan), multiset, heap, teks, angka, bilangan besar, file, JSON, dan tanggal. Arti dan contohnya ada di [Kamus](https://mandailang.pages.dev/dictionary/), sedangkan sumber tiap kata ada di [docs/VOCABULARY.md](docs/VOCABULARY.md).
 
 ## Memakai MandaiLang
 

@@ -17,7 +17,7 @@ Rust punya ownership, lifetime, dan trait supaya program aman tanpa garbage coll
 | Bagian | Isi | Buktinya |
 |---|---|---|
 | Dasar untuk lomba | bilangan bulat yang tepat, `//` dan `**`, potongan teks dan list, `ganop`, `honti`, `torus`, mengurutkan, rekursi 100.000 tingkat | 34 soal pemula di `tests/problems` |
-| Struktur data | map, set, multiset, heap, `bontuk`, fungsi sebagai nilai, operator bit | BFS, Dijkstra, disjoint set, dan segment tree di `examples` |
+| Struktur data | map, lugut (himpunan), multiset, heap, `bontuk`, fungsi sebagai nilai, operator bit | BFS, Dijkstra, disjoint set, dan segment tree di `examples` |
 | Hitungan untuk lomba | `gcd`, `lcm`, `next_permutation`, `permutations`, dan bilangan besar | program acak yang hasilnya dicocokkan di kedua mesin dan di C++ |
 | Kecepatan dan alat lomba | mesin sekitar dua kali lebih cepat dari rancangan awal, `mdl uji`, dan `mdl cpp` | tabel di bawah; semua program acuan juga dijalankan lewat C++ |
 | Alat sehari-hari | `pake`, `baca`, `simpan`, `cubo`, JSON, tanggal, dan `args` | `tests/programs` dan tes perintah `mdl` |
