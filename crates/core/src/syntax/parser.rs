@@ -1,5 +1,6 @@
 //! Recursive-descent parser with precedence climbing for binary operators.
 
+use std::collections::{BTreeSet, HashSet};
 use std::rc::Rc;
 
 use super::ast::{
@@ -7,7 +8,7 @@ use super::ast::{
 };
 use super::lexer::{Keyword, Token, TokenKind, tokenize};
 use crate::diagnostics::{Error, Result, suggest};
-use crate::runtime::Value;
+use crate::runtime::{Shape, Value};
 
 /// Limit on nested brackets and blocks; keeps the browser stack safe.
 const MAX_NESTING: usize = 100;
@@ -17,7 +18,7 @@ const MAX_OPERATORS: usize = 500;
 const MAX_ARGS: usize = 255;
 
 /// Operators that may be joined to `=`.
-const ASSIGNMENTS: [(&str, BinaryOp); 7] = [
+const ASSIGNMENTS: [(&str, BinaryOp); 12] = [
     ("+=", BinaryOp::Add),
     ("-=", BinaryOp::Sub),
     ("*=", BinaryOp::Mul),
@@ -25,23 +26,45 @@ const ASSIGNMENTS: [(&str, BinaryOp); 7] = [
     ("//=", BinaryOp::FloorDiv),
     ("%=", BinaryOp::Rem),
     ("**=", BinaryOp::Pow),
+    ("&=", BinaryOp::BitAnd),
+    ("|=", BinaryOp::BitOr),
+    ("^=", BinaryOp::BitXor),
+    ("<<=", BinaryOp::ShiftLeft),
+    (">>=", BinaryOp::ShiftRight),
 ];
 
-pub fn parse(source: &str) -> Result<Program> {
-    Parser::new(source)?.program()
+/// Parses one file, whose lines are numbered from `first_line`. The program
+/// may still refer to other files; see [`super::link`].
+pub(super) fn parse_file(source: &str, first_line: u32) -> Result<Program> {
+    let shift = |mut e: Error| {
+        e.line += first_line - 1;
+        e
+    };
+    let mut parser = Parser::new(source).map_err(shift)?;
+    for token in &mut parser.tokens {
+        token.line += first_line - 1;
+    }
+    parser.program()
 }
 
-/// Like [`parse`], but input that is a single expression prints its value.
-pub fn parse_repl(source: &str) -> Result<Program> {
-    if let Ok(mut p) = Parser::new(source)
-        && let Ok(e) = p.single_expr()
-    {
-        return Ok(vec![Stmt {
-            line: e.line,
-            kind: StmtKind::Show(e),
-        }]);
+/// Parses functions that belong to the language itself. They have no lines,
+/// so their errors are reported where the program called them.
+pub(crate) fn parse_internal(source: &str) -> Program {
+    let mut parser = Parser::new(source).expect("the source ships with the language");
+    for token in &mut parser.tokens {
+        token.line = 0;
     }
-    parse(source)
+    let program = parser.program();
+    program.expect("the source ships with the language")
+}
+
+/// Input that is a single expression, as a program that prints its value.
+pub(super) fn parse_expression(source: &str) -> Option<Program> {
+    let expr = Parser::new(source).ok()?.single_expr().ok()?;
+    Some(vec![Stmt {
+        line: expr.line,
+        kind: StmtKind::Show(expr),
+    }])
 }
 
 struct Parser {
@@ -49,10 +72,16 @@ struct Parser {
     pos: usize,
     depth: usize,
     operators: usize,
-    functions: Vec<(Rc<str>, u32)>,
+    /// Every name so far. Sharing them makes looking up fields faster.
+    names: HashSet<Rc<str>>,
+    /// Functions and shapes with the lines that define them.
+    definitions: Vec<(Rc<str>, u32)>,
     in_function: bool,
     /// Loops around the current statement.
     loops: usize,
+    /// For each unnamed function around the current expression, innermost
+    /// last, the names it mentions.
+    mentioned: Vec<BTreeSet<Rc<str>>>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -63,6 +92,8 @@ enum Opener {
     While,
     For,
     Function,
+    Try,
+    Rescue,
 }
 
 impl Opener {
@@ -74,6 +105,8 @@ impl Opener {
             Opener::While => "salolot",
             Opener::For => "ganop",
             Opener::Function => "karejo",
+            Opener::Try => "cubo",
+            Opener::Rescue => "anggo sala",
         }
     }
 }
@@ -85,9 +118,11 @@ impl Parser {
             pos: 0,
             depth: 0,
             operators: 0,
-            functions: Vec::new(),
+            names: HashSet::new(),
+            definitions: Vec::new(),
             in_function: false,
             loops: 0,
+            mentioned: Vec::new(),
         })
     }
 
@@ -124,12 +159,37 @@ impl Parser {
         matches!(self.kind(), TokenKind::Newline | TokenKind::Eof)
     }
 
+    /// The kind of the token `n` places ahead.
+    fn ahead(&self, n: usize) -> &TokenKind {
+        let last = self.tokens.len() - 1;
+        &self.tokens[(self.pos + n).min(last)].kind
+    }
+
     fn at_else(&self) -> bool {
         *self.kind() == TokenKind::Keyword(Keyword::If)
-            && self
-                .tokens
-                .get(self.pos + 1)
-                .is_some_and(|t| t.kind == TokenKind::Keyword(Keyword::Inda))
+            && *self.ahead(1) == TokenKind::Keyword(Keyword::Inda)
+    }
+
+    /// At `anggo sala e`. Nothing else may begin like that.
+    fn at_rescue(&self) -> bool {
+        *self.kind() == TokenKind::Keyword(Keyword::If)
+            && *self.ahead(1) == TokenKind::Keyword(Keyword::False)
+            && matches!(self.ahead(2), TokenKind::Name(_))
+    }
+
+    fn intern(&mut self, name: &str) -> Rc<str> {
+        if let Some(known) = self.names.get(name) {
+            return known.clone();
+        }
+        let name: Rc<str> = name.into();
+        self.names.insert(name.clone());
+        name
+    }
+
+    fn mention(&mut self, name: &Rc<str>) {
+        if let Some(names) = self.mentioned.last_mut() {
+            names.insert(name.clone());
+        }
     }
 
     fn skip_newlines(&mut self) {
@@ -220,6 +280,16 @@ impl Parser {
                 )
                 .at(line));
             }
+            if self.at_rescue() {
+                if opener == Opener::Try {
+                    return Ok(items);
+                }
+                return Err(Error::syntax(
+                    "anggo sala ini tidak punya cubo di atasnya",
+                    "Tulis cubo sebelum perintah yang mungkin gagal, dan tutup dulu blok di dalamnya dengan sidung.",
+                )
+                .at(line));
+            }
             items.push(self.stmt()?);
             self.expect_line_end()?;
             self.advance();
@@ -233,7 +303,12 @@ impl Parser {
             TokenKind::Symbol("==" | "!=" | "<" | "<=" | ">" | ">=") => {
                 "Satu perbandingan hanya punya dua sisi; sambung dengan dohot.".to_string()
             }
-            TokenKind::Symbol(")" | "]") => "Hapus kurung penutup yang berlebih.".to_string(),
+            TokenKind::Symbol(")" | "]" | "\\)") => {
+                "Hapus kurung penutup yang berlebih.".to_string()
+            }
+            TokenKind::Symbol("{" | "}") => {
+                "Blok tidak memakai kurung kurawal; tutup dengan sidung.".to_string()
+            }
             TokenKind::Symbol(":") => {
                 "Hapus \":\"; isi blok cukup ditulis di baris berikutnya.".to_string()
             }
@@ -276,7 +351,7 @@ impl Parser {
             }
             TokenKind::Keyword(Keyword::Print) => {
                 self.advance();
-                StmtKind::Print(self.expr()?)
+                StmtKind::Print(self.printed()?)
             }
             TokenKind::Keyword(Keyword::Return) => {
                 if !self.in_function {
@@ -320,6 +395,9 @@ impl Parser {
                 }
             }
             TokenKind::Keyword(Keyword::Function) => self.function(line)?,
+            TokenKind::Keyword(Keyword::Try) => self.try_stmt(line)?,
+            TokenKind::Keyword(Keyword::Shape) => self.shape(line)?,
+            TokenKind::Keyword(Keyword::Use) => self.use_stmt(line)?,
             TokenKind::Name(name) => self.name_stmt(&name)?,
             _ => {
                 return Err(Error::syntax(
@@ -358,9 +436,16 @@ impl Parser {
             self.expect_assign(&name)?;
             return Ok(StmtKind::Let(name, self.expr()?));
         }
-        let mut names = vec![name];
+        let names = self.more_names(name, "baen a, b = list", line)?;
+        self.expect_assign(&names.join(", "))?;
+        Ok(StmtKind::LetMany(names, self.values()?))
+    }
+
+    /// The names after `first`, which are separated by commas.
+    fn more_names(&mut self, first: Rc<str>, shape: &str, line: u32) -> Result<Vec<Rc<str>>> {
+        let mut names = vec![first];
         while self.eat_symbol(",") {
-            let name = self.name("baen a, b = list")?;
+            let name = self.name(shape)?;
             if names.contains(&name) {
                 return Err(Error::syntax(
                     format!("nama {name} ditulis dua kali"),
@@ -370,14 +455,53 @@ impl Parser {
             }
             names.push(name);
         }
-        self.expect_assign(&names.join(", "))?;
-        Ok(StmtKind::LetMany(names, self.expr()?))
+        Ok(names)
+    }
+
+    /// One value, or several separated by commas, which make a list.
+    fn values(&mut self) -> Result<Expr> {
+        let first = self.expr()?;
+        if self.symbol() != Some(",") {
+            return Ok(first);
+        }
+        let line = first.line;
+        let mut items = vec![first];
+        while self.eat_symbol(",") {
+            items.push(self.expr()?);
+        }
+        Ok(Expr {
+            line,
+            kind: ExprKind::List(items),
+        })
+    }
+
+    /// What `tuliskon` shows. Several values are separated by spaces.
+    fn printed(&mut self) -> Result<Expr> {
+        let first = self.expr()?;
+        if self.symbol() != Some(",") {
+            return Ok(first);
+        }
+        let line = first.line;
+        let mut parts = vec![first];
+        while self.eat_symbol(",") {
+            parts.push(Expr {
+                line,
+                kind: ExprKind::Literal(Value::text(" ")),
+            });
+            parts.push(self.expr()?);
+        }
+        Ok(Expr {
+            line,
+            kind: ExprKind::Template(parts),
+        })
     }
 
     fn for_stmt(&mut self, line: u32) -> Result<StmtKind> {
         self.advance();
         let name = self.name("ganop x : list")?;
+        let names = self.more_names(name, "ganop a, b : list", line)?;
         if !self.eat_symbol(":") {
+            let name = names.join(", ");
             return Err(Error::syntax(
                 format!("setelah ganop {name} harus ada tanda \":\""),
                 format!("Tulis ganop {name} : list, atau ganop {name} : 0..9."),
@@ -395,7 +519,7 @@ impl Parser {
         };
         let body = self.loop_body(Opener::For, line)?;
         Ok(StmtKind::For {
-            name,
+            names,
             sequence,
             body,
         })
@@ -447,33 +571,66 @@ impl Parser {
         })
     }
 
-    fn function(&mut self, line: u32) -> Result<StmtKind> {
+    fn try_stmt(&mut self, line: u32) -> Result<StmtKind> {
+        self.advance();
+        self.expect_line_end()?;
+        let body = self.nested_block(Opener::Try, line)?;
+        if !self.at_rescue() {
+            return Err(Error::syntax(
+                "cubo ini tidak punya bagian anggo sala",
+                "Sebelum sidung, tulis anggo sala e, lalu perintah yang dijalankan jika gagal.",
+            )
+            .at(line));
+        }
+        let rescue_line = self.line();
+        self.advance();
+        self.advance();
+        let error = self.name("anggo sala e")?;
+        self.expect_line_end()?;
+        let rescue = self.nested_block(Opener::Rescue, rescue_line)?;
+        self.expect_end();
+        Ok(StmtKind::Try {
+            body,
+            error,
+            rescue,
+        })
+    }
+
+    /// Reads the name of a function or shape, which must be at the top level
+    /// and new.
+    fn definition(&mut self, word: &str, shape: &str, line: u32) -> Result<Rc<str>> {
         if self.depth > 0 {
             return Err(Error::syntax(
-                "karejo tidak boleh berada di dalam blok lain",
-                "Pindahkan karejo ke luar blok.",
+                format!("{word} tidak boleh berada di dalam blok lain"),
+                format!("Pindahkan {word} ke luar blok."),
             )
             .at(line));
         }
         self.advance();
-        let name = self.name("karejo nama(parameter)")?;
-        if let Some((_, previous)) = self.functions.iter().find(|(n, _)| *n == name) {
+        let name = self.name(shape)?;
+        if let Some((_, previous)) = self.definitions.iter().find(|(n, _)| *n == name) {
             return Err(Error::syntax(
-                format!("karejo {name} sudah dibuat di baris {previous}"),
+                format!("{word} {name} sudah dibuat di baris {previous}"),
                 "Pakai nama lain untuk salah satunya.",
             )
             .at(line));
         }
-        self.functions.push((name.clone(), line));
-        let open_line = self.line();
-        if !self.eat_symbol("(") {
+        self.definitions.push((name.clone(), line));
+        if self.symbol() != Some("(") {
             return Err(Error::syntax(
-                format!("setelah karejo {name} harus ada tanda kurung"),
-                format!("Tulis karejo {name}() atau karejo {name}(parameter)."),
+                format!("setelah {word} {name} harus ada tanda kurung"),
+                format!("Tulis {word} {name}() atau {word} {name}(parameter)."),
             )
             .at(line));
         }
-        let mut params: Vec<Rc<str>> = Vec::new();
+        Ok(name)
+    }
+
+    /// Names in brackets, of which the opening one has not been read yet.
+    fn params(&mut self, line: u32) -> Result<Vec<Rc<str>>> {
+        let open_line = self.line();
+        self.advance();
+        let mut params = Vec::new();
         if self.symbol() != Some(")") {
             loop {
                 let p = self.name("karejo nama(a, b)")?;
@@ -491,6 +648,12 @@ impl Parser {
             }
         }
         self.close(")", open_line)?;
+        Ok(params)
+    }
+
+    fn function(&mut self, line: u32) -> Result<StmtKind> {
+        let name = self.definition("karejo", "karejo nama(parameter)", line)?;
+        let params = self.params(line)?;
         self.expect_line_end()?;
         self.in_function = true;
         let body = self.nested_block(Opener::Function, line)?;
@@ -501,88 +664,116 @@ impl Parser {
             params,
             body,
             line,
+            outer: Vec::new(),
         })))
     }
 
-    fn name_stmt(&mut self, name: &str) -> Result<StmtKind> {
-        let line = self.line();
-        let next = &self.tokens[self.pos + 1].kind;
-        match next {
-            TokenKind::Symbol("=") => {
-                self.advance();
-                self.advance();
-                Ok(StmtKind::Assign(name.into(), self.expr()?))
-            }
-            TokenKind::Symbol(s) if assignment(s).is_some() => {
-                let op = assignment(s).expect("checked by the guard");
-                self.advance();
-                self.advance();
-                Ok(StmtKind::Update(name.into(), op, self.expr()?))
-            }
-            TokenKind::Symbol("[") => self.index_stmt(name),
-            TokenKind::Symbol("(") => {
-                let e = self.postfix()?;
-                if matches!(e.kind, ExprKind::Call(..)) {
-                    Ok(StmtKind::Call(e))
-                } else {
-                    Err(Error::syntax(
-                        "nilai ini tidak dipakai untuk apa pun",
-                        "Simpan dengan baen atau tampilkan dengan tuliskon.",
-                    )
-                    .at(line))
-                }
-            }
-            _ => {
-                let (reason, hint) = match suggest::keyword(name) {
-                    Some(k) => (
-                        format!("\"{name}\" bukan perintah MandaiLang"),
-                        format!("Mungkin maksudnya {k}?"),
-                    ),
-                    None => (
-                        format!("\"{name}\" sendirian bukan perintah"),
-                        format!("Tulis {name} = nilai, atau tuliskon {name}."),
-                    ),
-                };
-                Err(Error::syntax(reason, hint).at(line))
-            }
-        }
+    fn shape(&mut self, line: u32) -> Result<StmtKind> {
+        let name = self.definition("bontuk", "bontuk Nama(isi, isi)", line)?;
+        let fields = self.params(line)?;
+        Ok(StmtKind::Shape(Rc::new(Shape { name, fields })))
     }
 
-    /// `d[i] = nilai` or `d[i] += nilai`.
-    fn index_stmt(&mut self, name: &str) -> Result<StmtKind> {
-        let line = self.line();
-        let target = self.postfix()?;
-        let op = self.symbol().and_then(assignment);
-        if op.is_some() {
-            self.advance();
-        } else if !self.eat_symbol("=") {
+    fn use_stmt(&mut self, line: u32) -> Result<StmtKind> {
+        if self.depth > 0 {
             return Err(Error::syntax(
-                "nilai ini tidak dipakai untuk apa pun",
-                format!("Tampilkan dengan tuliskon, atau ubah dengan {name}[...] = nilai."),
+                "pake tidak boleh berada di dalam blok lain",
+                "Tulis pake di awal file.",
             )
             .at(line));
         }
-        let ExprKind::Index(list, index) = target.kind else {
+        self.advance();
+        let TokenKind::Text(path) = self.kind() else {
             return Err(Error::syntax(
-                "potongan list tidak bisa diubah sekaligus",
-                "Ubah isinya satu per satu di dalam ganop.",
+                "setelah pake harus ada nama file di dalam kutip ganda",
+                "Contoh: pake \"bantu.mdlg\"",
             )
             .at(line));
         };
-        Ok(StmtKind::AssignIndex {
-            list: *list,
-            index: *index,
-            op,
-            value: self.expr()?,
-        })
+        let path = path.as_str().into();
+        self.advance();
+        Ok(StmtKind::Use(path))
+    }
+
+    /// A statement that begins with a name: an assignment or a call.
+    fn name_stmt(&mut self, name: &str) -> Result<StmtKind> {
+        let line = self.line();
+        let continues = match self.ahead(1) {
+            TokenKind::Symbol("=" | "[" | "(" | "." | ",") => true,
+            TokenKind::Symbol(s) => assignment(s).is_some(),
+            _ => false,
+        };
+        if !continues {
+            let (reason, hint) = match suggest::keyword(name) {
+                Some(k) => (
+                    format!("\"{name}\" bukan perintah MandaiLang"),
+                    format!("Mungkin maksudnya {k}?"),
+                ),
+                None => (
+                    format!("\"{name}\" sendirian bukan perintah"),
+                    format!("Tulis {name} = nilai, atau tuliskon {name}."),
+                ),
+            };
+            return Err(Error::syntax(reason, hint).at(line));
+        }
+        let target = self.postfix()?;
+        if self.symbol() == Some(",") {
+            return self.assign_many(target, line);
+        }
+        if let Some(op) = self.symbol().and_then(assignment) {
+            self.advance();
+            let value = self.expr()?;
+            return assign(target, Some(op), value).map_err(|e| e.at(line));
+        }
+        if self.eat_symbol("=") {
+            let value = self.expr()?;
+            return assign(target, None, value).map_err(|e| e.at(line));
+        }
+        let hint = match target.kind {
+            ExprKind::Call(..) | ExprKind::CallValue(..) => return Ok(StmtKind::Call(target)),
+            ExprKind::Index(..) => {
+                format!("Tampilkan dengan tuliskon, atau ubah dengan {name}[...] = nilai.")
+            }
+            _ => "Simpan dengan baen atau tampilkan dengan tuliskon.".into(),
+        };
+        Err(Error::syntax("nilai ini tidak dipakai untuk apa pun", hint).at(line))
+    }
+
+    /// `a, d[0] = b, c`. The values are computed first and wait in variables
+    /// that no program can name.
+    fn assign_many(&mut self, first: Expr, line: u32) -> Result<StmtKind> {
+        let mut targets = vec![first];
+        while self.eat_symbol(",") {
+            targets.push(self.postfix()?);
+        }
+        if !self.eat_symbol("=") {
+            return Err(Error::syntax(
+                "setelah nama-nama ini harus ada tanda =",
+                "Contoh untuk menukar isi: a, b = b, a.",
+            )
+            .at(line));
+        }
+        let names: Vec<_> = (0..targets.len())
+            .map(|i| self.intern(&format!(" {i}")))
+            .collect();
+        let stmt = |kind| Stmt { line, kind };
+        let mut stmts = vec![stmt(StmtKind::LetMany(names.clone(), self.values()?))];
+        for (target, name) in targets.into_iter().zip(names) {
+            let value = Expr {
+                line,
+                kind: ExprKind::Name(name),
+            };
+            stmts.push(stmt(assign(target, None, value).map_err(|e| e.at(line))?));
+        }
+        Ok(StmtKind::Block(stmts))
     }
 
     fn name(&mut self, shape: &str) -> Result<Rc<str>> {
         let error = match self.kind() {
             TokenKind::Name(n) => {
-                let n: Rc<str> = n.as_str().into();
+                let n = n.clone();
                 self.advance();
-                return Ok(n);
+                return Ok(self.intern(&n));
             }
             TokenKind::Keyword(k) => Error::syntax(
                 format!(
@@ -618,7 +809,11 @@ impl Parser {
         // A forgotten bracket only surfaces on a later line, but the line to
         // fix is the one that opened it.
         if at_end || self.line() > open_line {
-            let opener = if closer == ")" { "(" } else { "[" };
+            let opener = match closer {
+                ")" => "(",
+                "]" => "[",
+                _ => "{",
+            };
             let error = Error::syntax(
                 format!("kurung \"{opener}\" belum ditutup"),
                 format!("Tambahkan \"{closer}\" pasangannya."),
@@ -637,7 +832,8 @@ impl Parser {
     }
 
     /// Binding levels, loosest first:
-    /// 0 `sanga`, 1 `dohot`, 2 comparison, 3 `+ -`, 4 `* / // %`.
+    /// 0 `sanga`, 1 `dohot`, 2 comparison, 3 `|`, 4 `^`, 5 `&`, 6 `<< >>`,
+    /// 7 `+ -`, 8 `* / // %`.
     fn level(&mut self, min_level: u8) -> Result<Expr> {
         let mut left = self.unary()?;
         loop {
@@ -690,12 +886,17 @@ impl Parser {
                 "<=" => (B(BinaryOp::Le), 2),
                 ">" => (B(BinaryOp::Gt), 2),
                 ">=" => (B(BinaryOp::Ge), 2),
-                "+" => (B(BinaryOp::Add), 3),
-                "-" => (B(BinaryOp::Sub), 3),
-                "*" => (B(BinaryOp::Mul), 4),
-                "/" => (B(BinaryOp::Div), 4),
-                "//" => (B(BinaryOp::FloorDiv), 4),
-                "%" => (B(BinaryOp::Rem), 4),
+                "|" => (B(BinaryOp::BitOr), 3),
+                "^" => (B(BinaryOp::BitXor), 4),
+                "&" => (B(BinaryOp::BitAnd), 5),
+                "<<" => (B(BinaryOp::ShiftLeft), 6),
+                ">>" => (B(BinaryOp::ShiftRight), 6),
+                "+" => (B(BinaryOp::Add), 7),
+                "-" => (B(BinaryOp::Sub), 7),
+                "*" => (B(BinaryOp::Mul), 8),
+                "/" => (B(BinaryOp::Div), 8),
+                "//" => (B(BinaryOp::FloorDiv), 8),
+                "%" => (B(BinaryOp::Rem), 8),
                 _ => return None,
             },
             _ => return None,
@@ -704,21 +905,18 @@ impl Parser {
 
     fn unary(&mut self) -> Result<Expr> {
         let line = self.line();
-        if self.eat_symbol("-") {
-            let e = Box::new(self.power()?);
-            return Ok(Expr {
-                line,
-                kind: ExprKind::Neg(e),
-            });
-        }
-        if self.eat_symbol("!") {
-            let e = Box::new(self.power()?);
-            return Ok(Expr {
-                line,
-                kind: ExprKind::Not(e),
-            });
-        }
-        self.power()
+        let kind = match self.symbol() {
+            Some("-") => ExprKind::Neg,
+            Some("!") => ExprKind::Not,
+            Some("~") => ExprKind::Invert,
+            _ => return self.power(),
+        };
+        self.advance();
+        let e = Box::new(self.power()?);
+        Ok(Expr {
+            line,
+            kind: kind(e),
+        })
     }
 
     /// `**` binds tighter than a minus on its left but not on its right, and
@@ -742,15 +940,155 @@ impl Parser {
 
     fn postfix(&mut self) -> Result<Expr> {
         let mut e = self.primary()?;
-        while self.symbol() == Some("[") {
+        while let Some(symbol @ ("[" | "(" | ".")) = self.symbol() {
             let line = self.line();
             self.count_operator()?;
             self.advance();
-            let kind = self.subscript(Box::new(e))?;
-            self.close("]", line)?;
+            let kind = match symbol {
+                "[" => {
+                    let kind = self.subscript(Box::new(e))?;
+                    self.close("]", line)?;
+                    kind
+                }
+                "(" => ExprKind::CallValue(Box::new(e), self.arguments(Vec::new(), line)?),
+                _ => {
+                    let name = self.name("nilai.nama")?;
+                    let open_line = self.line();
+                    if self.eat_symbol("(") {
+                        self.mention(&name);
+                        ExprKind::Call(name, self.arguments(vec![e], open_line)?)
+                    } else {
+                        ExprKind::Field(Box::new(e), name)
+                    }
+                }
+            };
             e = Expr { line, kind };
         }
         Ok(e)
+    }
+
+    /// The rest of a call after its opening bracket. `args` holds what comes
+    /// before the arguments in the brackets.
+    fn arguments(&mut self, mut args: Vec<Expr>, line: u32) -> Result<Vec<Expr>> {
+        args.extend(self.expr_list(")", line)?);
+        if args.len() > MAX_ARGS {
+            return Err(Error::syntax(
+                format!("satu panggilan memuat lebih dari {MAX_ARGS} argumen"),
+                "Kumpulkan argumennya dalam sebuah list.",
+            )
+            .at(line));
+        }
+        Ok(args)
+    }
+
+    /// `karejo(x): x * 2`, of which the first word has been read.
+    fn lambda(&mut self, line: u32) -> Result<Function> {
+        const SHAPE: &str = "Bentuknya: karejo(x): x * 2. Fungsi yang lebih panjang ditulis di luar, lalu dipakai lewat namanya.";
+        if self.symbol() != Some("(") {
+            return Err(Error::syntax("di sini perlu fungsi tanpa nama", SHAPE).at(line));
+        }
+        let params = self.params(line)?;
+        if !self.eat_symbol(":") {
+            return Err(Error::syntax(
+                "setelah parameter fungsi tanpa nama harus ada tanda \":\"",
+                SHAPE,
+            )
+            .at(self.line()));
+        }
+        self.mentioned.push(BTreeSet::new());
+        let value = self.expr()?;
+        let mentioned = self.mentioned.pop().expect("pushed above");
+        let outer: Vec<_> = mentioned
+            .into_iter()
+            .filter(|n| !params.contains(n))
+            .collect();
+        for name in &outer {
+            self.mention(name);
+        }
+        Ok(Function {
+            name: Keyword::Function.word().into(),
+            params,
+            body: vec![Stmt {
+                line: value.line,
+                kind: StmtKind::Yield(value),
+            }],
+            line,
+            outer,
+        })
+    }
+
+    /// A text, with the values inside it if there are any.
+    fn text(&mut self) -> Result<Expr> {
+        let line = self.line();
+        let mut parts = Vec::new();
+        while let TokenKind::Text(t) = self.kind() {
+            if !t.is_empty() {
+                let kind = ExprKind::Literal(Value::text(t.as_str()));
+                parts.push(Expr { line, kind });
+            }
+            self.advance();
+            if !self.eat_symbol("\\(") {
+                break;
+            }
+            parts.push(self.expr()?);
+            if !self.eat_symbol("\\)") {
+                return Err(self.unexpected());
+            }
+        }
+        let is_plain = |parts: &[Expr]| {
+            matches!(
+                parts,
+                [Expr {
+                    kind: ExprKind::Literal(Value::Text(_)),
+                    ..
+                }]
+            )
+        };
+        if is_plain(&parts) {
+            return Ok(parts.remove(0));
+        }
+        let kind = if parts.is_empty() {
+            ExprKind::Literal(Value::text(""))
+        } else {
+            ExprKind::Template(parts)
+        };
+        Ok(Expr { line, kind })
+    }
+
+    /// `{}`, `{key: value}`, or `{a, b}`, of which the first bracket has been
+    /// read.
+    fn braces(&mut self, line: u32) -> Result<ExprKind> {
+        if self.eat_symbol("}") {
+            return Ok(ExprKind::Map(Vec::new()));
+        }
+        let first = self.expr()?;
+        if self.symbol() != Some(":") {
+            let mut items = vec![first];
+            if self.eat_symbol(",") {
+                items.extend(self.expr_list("}", line)?);
+            } else {
+                self.close("}", line)?;
+            }
+            return Ok(ExprKind::Set(items));
+        }
+        let mut entries = Vec::new();
+        let mut key = first;
+        loop {
+            if !self.eat_symbol(":") {
+                return Err(Error::syntax(
+                    "tiap isi map harus berupa kunci: nilai",
+                    "Contoh: {\"a\": 1, \"b\": 2}.",
+                )
+                .at(self.line()));
+            }
+            entries.push((key, self.expr()?));
+            if !self.eat_symbol(",") {
+                break;
+            }
+            key = self.expr()?;
+        }
+        self.close("}", line)?;
+        Ok(ExprKind::Map(entries))
     }
 
     /// What stands between `[` and `]`: an index or a range.
@@ -787,10 +1125,7 @@ impl Parser {
                 self.advance();
                 ExprKind::Literal(Value::Float(n))
             }
-            TokenKind::Text(t) => {
-                self.advance();
-                ExprKind::Literal(Value::text(t))
-            }
+            TokenKind::Text(_) => return self.text(),
             TokenKind::Keyword(Keyword::True) => {
                 self.advance();
                 ExprKind::Literal(Value::Bool(true))
@@ -799,13 +1134,18 @@ impl Parser {
                 self.advance();
                 ExprKind::Literal(Value::Bool(false))
             }
+            TokenKind::Keyword(Keyword::Null) => {
+                self.advance();
+                ExprKind::Literal(Value::Null)
+            }
+            TokenKind::Keyword(Keyword::Function) => {
+                self.advance();
+                ExprKind::Lambda(Rc::new(self.lambda(line)?))
+            }
             TokenKind::Keyword(Keyword::Ask) => {
                 self.advance();
-                match self.kind().clone() {
-                    TokenKind::Text(t) => {
-                        self.advance();
-                        ExprKind::Ask(Rc::new(t.into()))
-                    }
+                match self.kind() {
+                    TokenKind::Text(_) => ExprKind::Ask(Box::new(self.text()?)),
                     // `sapai nama` and `sapai("...")` are likely slips; anything
                     // else belongs to the code around a bare `sapai`.
                     TokenKind::Int(_)
@@ -818,25 +1158,21 @@ impl Parser {
                         )
                         .at(line));
                     }
-                    _ => ExprKind::Ask(Rc::new("".into())),
+                    _ => {
+                        let kind = ExprKind::Literal(Value::text(""));
+                        ExprKind::Ask(Box::new(Expr { line, kind }))
+                    }
                 }
             }
             TokenKind::Name(n) => {
                 self.advance();
-                if self.symbol() == Some("(") {
-                    let open_line = self.line();
-                    self.advance();
-                    let args = self.expr_list(")", open_line)?;
-                    if args.len() > MAX_ARGS {
-                        return Err(Error::syntax(
-                            format!("panggilan {n}(...) memuat lebih dari {MAX_ARGS} argumen"),
-                            "Kumpulkan argumennya dalam sebuah list.",
-                        )
-                        .at(line));
-                    }
-                    ExprKind::Call(n.into(), args)
+                let name = self.intern(&n);
+                self.mention(&name);
+                let open_line = self.line();
+                if self.eat_symbol("(") {
+                    ExprKind::Call(name, self.arguments(Vec::new(), open_line)?)
                 } else {
-                    ExprKind::Name(n.into())
+                    ExprKind::Name(name)
                 }
             }
             TokenKind::Symbol("(") => {
@@ -849,11 +1185,17 @@ impl Parser {
                 self.advance();
                 ExprKind::List(self.expr_list("]", line)?)
             }
+            TokenKind::Symbol("{") => {
+                self.advance();
+                self.braces(line)?
+            }
             kind => {
                 let mut error = Error::syntax(
                     format!("di sini perlu nilai, tetapi ada {}", self.describe()),
                     match kind {
-                        TokenKind::Symbol("-" | "!") => "Taruh bagian kanannya di dalam kurung.",
+                        TokenKind::Symbol("-" | "!" | "~") => {
+                            "Taruh bagian kanannya di dalam kurung."
+                        }
                         TokenKind::Keyword(Keyword::Inda) => "Untuk membalik benar/salah, pakai !.",
                         _ => "Lengkapi dengan angka, teks, atau nama variabel.",
                     },
@@ -870,8 +1212,8 @@ impl Parser {
         let mut n = 0i32;
         for t in &self.tokens {
             match t.kind {
-                TokenKind::Symbol("(" | "[") => n += 1,
-                TokenKind::Symbol(")" | "]") => n -= 1,
+                TokenKind::Symbol("(" | "[" | "{") => n += 1,
+                TokenKind::Symbol(")" | "]" | "}") => n -= 1,
                 _ => {}
             }
         }
@@ -897,6 +1239,41 @@ impl Parser {
 enum Operator {
     Binary(BinaryOp),
     Logical(LogicalOp),
+}
+
+/// The statement that stores `value` in `target`.
+fn assign(target: Expr, op: Option<BinaryOp>, value: Expr) -> Result<StmtKind> {
+    let refuse = |meaning: &str, hint: &str| Err(Error::syntax(meaning, hint));
+    match target.kind {
+        ExprKind::Name(name) => Ok(match op {
+            None => StmtKind::Assign(name, value),
+            Some(op) => StmtKind::Update(name, op, value),
+        }),
+        ExprKind::Index(list, index) => Ok(StmtKind::AssignIndex {
+            list: *list,
+            index: *index,
+            op,
+            value,
+        }),
+        ExprKind::Field(target, name) => Ok(StmtKind::AssignField {
+            target: *target,
+            name,
+            op,
+            value,
+        }),
+        ExprKind::Slice(..) => refuse(
+            "potongan list tidak bisa diubah sekaligus",
+            "Ubah isinya satu per satu di dalam ganop.",
+        ),
+        ExprKind::Call(..) | ExprKind::CallValue(..) => refuse(
+            "hasil panggilan fungsi tidak bisa diganti",
+            "Simpan dulu hasilnya dengan baen, lalu ubah isinya.",
+        ),
+        _ => refuse(
+            "yang di kiri tanda = harus nama, isi list, atau isi bontuk",
+            "Contoh: x = 1, d[0] = 1, atau t.x = 1.",
+        ),
+    }
 }
 
 fn assignment(symbol: &str) -> Option<BinaryOp> {
