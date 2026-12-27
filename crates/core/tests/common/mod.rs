@@ -53,16 +53,25 @@ pub fn run_tree(program: &Program, input: &str) -> Outcome {
 pub fn run_vm(program: &Program, input: &str, budget: u32) -> Outcome {
     let mut vm = Vm::new(SEED);
     vm.max_depth = DEPTH;
-    drive(vm, program, input, budget)
+    drive(vm, program, input, budget, u32::MAX).expect("there is no limit")
+}
+
+/// Like `run_vm`, but gives up on programs that take too long.
+pub fn run_vm_briefly(program: &Program, budget: u32, slices: u32) -> Option<Outcome> {
+    let mut vm = Vm::new(SEED);
+    vm.max_depth = DEPTH;
+    drive(vm, program, "", budget, slices)
 }
 
 /// Runs the machine alone, as the products do.
 pub fn run_product(source: &str, input: &str) -> Outcome {
     let program = parse(source).expect("the program parses");
-    drive(Vm::new(SEED), &program, input, 1_000_000)
+    let vm = Vm::new(SEED);
+    drive(vm, &program, input, 1_000_000, u32::MAX).expect("there is no limit")
 }
 
-fn drive(mut vm: Vm, program: &Program, input: &str, budget: u32) -> Outcome {
+fn drive(mut vm: Vm, program: &Program, input: &str, budget: u32, slices: u32) -> Option<Outcome> {
+    let mut slice = 0;
     let mut input = input.lines();
     vm.load(program);
     let mut output = String::new();
@@ -71,15 +80,16 @@ fn drive(mut vm: Vm, program: &Program, input: &str, budget: u32) -> Outcome {
         output += &vm.take_output();
         match status {
             Ok(Status::Done) => break None,
-            Ok(Status::Paused) => {}
+            Ok(Status::Paused) if slice == slices => return None,
+            Ok(Status::Paused) => slice += 1,
             Ok(Status::NeedsInput) => match input.next() {
                 Some(line) => vm.provide_input(line),
-                None => break Some(vm.abort(Error::input_exhausted())),
+                None => vm.end_input(),
             },
             Err(e) => break Some(e),
         }
     };
-    Outcome { output, error }
+    Some(Outcome { output, error })
 }
 
 /// Runs `source` on every engine, insists they agree, and returns the outcome.
