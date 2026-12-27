@@ -1,4 +1,4 @@
-//! Runs the examples in the readmes and the tutorial and checks the output
+//! Runs the examples in the readmes and the documents and checks the output
 //! that is printed below them.
 
 use std::fs;
@@ -54,7 +54,12 @@ fn check_examples(file: &str) -> usize {
 
 #[test]
 fn every_lesson_shows_its_real_output() {
-    assert_eq!(check_examples("docs/TUTORIAL.md"), 9);
+    assert_eq!(check_examples("docs/TUTORIAL.md"), 16);
+}
+
+#[test]
+fn every_rule_shows_its_real_output() {
+    assert_eq!(check_examples("docs/SPEC.md"), 5);
 }
 
 #[test]
