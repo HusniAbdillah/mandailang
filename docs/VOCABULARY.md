@@ -131,6 +131,7 @@ PRD menulis "Ise goarmu? "; bentuk itu dipertahankan. KAM menyisipkan partikel p
 | Lubuk Larangan: bagian sungai yang ditutup, biasanya dibuka "sakali sataon", dengan denda menurut kesepakatan | [WIKI: Lubuk Larangan](https://btm.wikipedia.org/wiki/Lubuk_Larangan); [Merdeka](https://www.merdeka.com/sumut/serunya-lubuk-larangan-tradisi-unik-tangkap-ikan-sambut-lebaran.html) mencatat ada yang 1–2 tahun atau lebih | bersumber, belum ditinjau |
 | Toge Panyabungan: takjil berisi lupis, ketan hitam, tapai, dan cendol, tanpa tauge | [WIKI: Toge Panyabungan](https://btm.wikipedia.org/wiki/Toge_Panyabungan), mengutip *Katalog Warisan Budaya Takbenda Indonesia 2018*; [GNFI](https://www.goodnewsfromindonesia.id/2023/04/06/nikmatnya-buka-puasa-dengan-toge-panyabungan-santapan-ala-medan-yang-tak-mengandung-tauge) | bersumber, belum ditinjau |
 | Willem Iskander (Sati Nasution, 1840–1876) mendirikan sekolah guru di Tano Bato pada 1862; pelajarannya memuat bahasa dan aksara Mandailing | [Tirto](https://tirto.id/willem-iskander-guru-modern-tanah-batak-cwlr), mengutip Basyral Hamidy Harahap; [Wikipedia Inggris](https://en.wikipedia.org/wiki/Willem_Iskander) | bersumber, belum ditinjau |
+| Enam motif bolang dan arti warna merah serta putih | Nasution; Hasibuan dan Misgiya (2020); rinciannya di [DESIGN.md](DESIGN.md#sumber) | bersumber, belum ditinjau |
 
 Ejaan *Dalihan Na Tolu* mengikuti PRD dan TPP. WIKI menulis "Dalian Na Tolu" dan USU "Nalian na Tolu".
 

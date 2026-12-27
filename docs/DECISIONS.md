@@ -45,3 +45,4 @@ Catatan keputusan yang belum diatur PRD, atau yang menyimpang darinya.
 - Nama tiap gendang di Gordang Sambilan tidak dipakai karena sumbernya tidak sepakat.
 - Tiap contoh dan kartu cerita menampilkan sumbernya. Status tinjauan dicatat di [VOCABULARY.md](VOCABULARY.md), tidak di playground, atas permintaan pemilik.
 - Nama produk ditulis MandaiLang. Perintah, paket, dan repositori tetap huruf kecil.
+- Warna, huruf, ornamen, dan logo dijelaskan di [DESIGN.md](DESIGN.md). Motifnya digambar sendiri dari uraian sumber.
