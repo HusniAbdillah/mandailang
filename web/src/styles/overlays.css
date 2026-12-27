@@ -13,12 +13,13 @@
   align-items: center;
   gap: 1rem;
   max-width: 36rem;
-  padding: 0.6rem 1rem;
-  border-radius: var(--control-radius);
-  background: var(--ink);
-  color: var(--paper);
+  padding: 0.6rem 0.75rem 0.6rem 1.25rem;
+  border-radius: var(--panel-radius);
+  box-shadow: 0 0 0 1px var(--line), 0 20px 50px rgb(0 0 0 / 60%);
+  background: #2b211e;
+  color: var(--ink);
   pointer-events: auto;
-  animation: rise 180ms ease-out;
+  animation: rise 320ms var(--ease-enter);
 }
 
 @keyframes rise {
@@ -29,27 +30,35 @@
 }
 
 .toast .button {
-  border-color: transparent;
-  background: transparent;
+  background: rgb(255 250 243 / 10%);
+  box-shadow: none;
   color: var(--omas-bright);
 }
 
 .toast .button:hover {
-  border-color: var(--omas-bright);
+  background: rgb(255 250 243 / 18%);
 }
 
 .card-dialog {
-  max-width: min(30rem, calc(100vw - 2rem));
+  width: fit-content;
+  min-width: min(26rem, calc(100vw - 2rem));
+  max-width: min(56rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   padding: 1.25rem;
   border: 0;
   border-radius: var(--panel-radius);
-  background: var(--paper);
+  background: var(--surface-raised);
+  box-shadow: 0 0 0 1px var(--line), 0 40px 100px #000;
   color: var(--ink);
 }
 
+.card-dialog[open] {
+  animation: rise 320ms var(--ease-enter);
+}
+
 .card-dialog::backdrop {
-  background: rgb(13 9 8 / 75%);
+  background: rgb(5 3 3 / 70%);
+  backdrop-filter: blur(6px);
 }
 
 .card-dialog h2 {
@@ -60,9 +69,14 @@
   display: block;
   width: auto;
   max-width: 100%;
-  max-height: 60dvh;
-  margin: 0.75rem auto;
-  aspect-ratio: 1080 / 1350;
+  max-height: 62dvh;
+  margin: 1rem auto;
+  border-radius: var(--control-radius);
+}
+
+.card-dialog .segments {
+  width: fit-content;
+  margin: 1rem 0 0;
 }
 
 .dialog-actions {

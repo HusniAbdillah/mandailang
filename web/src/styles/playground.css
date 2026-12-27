@@ -1,0 +1,327 @@
+/* The editor with its results. Its container decides the size, so the panes
+   stand side by side whenever the container is wide enough. */
+.playground-host {
+  container: playground / inline-size;
+  min-width: 0;
+}
+
+.playground {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.playground-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  margin-right: auto;
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms, color 120ms;
+}
+
+.tool:hover {
+  background: rgb(255 250 243 / 8%);
+  color: var(--ink);
+}
+
+.tool[aria-pressed="true"] {
+  background: rgb(255 250 243 / 9%);
+  color: var(--ink);
+}
+
+.run {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-width: 8.25rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 1.1rem;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: linear-gradient(var(--rara-lit), var(--rara));
+  box-shadow: inset 0 1px 0 rgb(255 250 243 / 28%), 0 8px 20px -10px rgb(200 32 30 / 75%);
+  color: var(--bontar);
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms, transform 120ms;
+}
+
+.run:hover {
+  background: linear-gradient(#d42a26, #b91d1b);
+}
+
+.run:active {
+  transform: scale(0.97);
+}
+
+.run.stop,
+.run.stop:hover {
+  background: var(--bontar);
+  box-shadow: none;
+  color: #1a1210;
+}
+
+.companion {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.playground-panes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+  padding: 0 0.6rem 0.6rem;
+}
+
+.code-pane {
+  flex: 3;
+  min-height: 0;
+  overflow: auto;
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+
+.code,
+.code .cm-editor {
+  height: 100%;
+}
+
+.script {
+  padding: 0.5rem 1.25rem 1rem;
+  font: 1.375rem / 2 var(--script), var(--mono);
+  white-space: pre-wrap;
+}
+
+.results {
+  display: flex;
+  flex: 2;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--control-radius);
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px rgb(255 250 243 / 6%);
+}
+
+.results-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+  padding: 0 0.5rem 0 1.25rem;
+}
+
+.results-bar .tools {
+  margin: 0;
+}
+
+.results h2 {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.output {
+  flex: 1;
+  min-height: 0;
+  padding: 0 1.25rem 1.25rem;
+  overflow: auto;
+}
+
+.output:focus-visible {
+  outline-offset: -3px;
+}
+
+.output-text {
+  font-family: var(--mono);
+  font-size: 1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.output-note {
+  color: var(--quiet);
+}
+
+.output-error {
+  margin-top: 0.5rem;
+  padding: 0.85rem 1rem 1rem;
+  border-radius: var(--control-radius);
+  background: rgb(200 32 30 / 18%);
+  box-shadow: inset 0 0 0 1px rgb(255 157 143 / 30%);
+}
+
+.output-error .error-title {
+  color: var(--alarm);
+  font-weight: 600;
+}
+
+.output-error .button {
+  margin-top: 0.75rem;
+}
+
+.answer {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.answer-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--omas);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  font-family: var(--mono);
+}
+
+.answer .button {
+  border-radius: var(--control-radius);
+  background: var(--omas);
+  color: #1a1210;
+}
+
+/* Words when there is room, icons when there is not: never both. */
+.tool .icon {
+  display: none;
+}
+
+@container playground (max-width: 46rem) {
+  .playground-bar .tool:not(:only-child) .icon {
+    display: block;
+  }
+
+  .playground-bar .tool:not(:only-child) .tool-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@container playground (max-width: 28rem) {
+  .results-bar .tool .icon {
+    display: block;
+  }
+
+  .results-bar .tool-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@container playground (min-width: 56rem) {
+  .playground-panes {
+    flex-direction: row;
+  }
+}
+
+/* The full-size editor: everything below the header. */
+.editor-page {
+  height: calc(100dvh - var(--header));
+  min-height: 24rem;
+}
+
+.editor-page .playground-host {
+  height: 100%;
+}
+
+.example-menu {
+  width: min(20rem, calc(100vw - 2rem));
+  max-height: min(34rem, 75dvh);
+  margin: 0;
+  padding: 0.75rem;
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--panel-radius);
+  background: #2b211e;
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line), 0 24px 60px rgb(0 0 0 / 70%);
+}
+
+.example-menu h2 {
+  padding: 0.75rem 0.75rem 0.25rem;
+  color: var(--quiet);
+  font-size: 0.875rem;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+
+.example-menu ul {
+  padding: 0;
+  list-style: none;
+}
+
+.example-menu button {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.75rem;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.example-menu:popover-open {
+  animation: drop 200ms var(--ease);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.example-menu button:hover,
+.example-menu button:focus-visible {
+  background: rgb(255 250 243 / 9%);
+}
+
+@container playground (max-width: 21rem) {
+  .playground-bar,
+  .tools {
+    gap: 0;
+  }
+
+  .run {
+    min-width: 0;
+  }
+}
