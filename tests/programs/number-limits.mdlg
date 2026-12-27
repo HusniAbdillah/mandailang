@@ -1,0 +1,70 @@
+# Hasil yang melewati batas adalah error, dan nilai lamanya tidak berubah.
+baen paling = 9223372036854775807
+
+karejo laporkon(e)
+    tuliskon "\(e.kode) baris \(e.baris): \(e.arti)"
+sidung
+
+baen x = paling
+cubo
+    x += 1
+anggo sala e
+    laporkon(e)
+sidung
+cubo
+    x *= 2
+anggo sala e
+    laporkon(e)
+sidung
+tuliskon x == paling
+
+baen y = -paling - 1
+cubo
+    y -= 1
+anggo sala e
+    laporkon(e)
+sidung
+cubo
+    y //= -1
+anggo sala e
+    laporkon(e)
+sidung
+tuliskon y + paling
+
+baen bit = 3
+cubo
+    bit <<= 62
+anggo sala e
+    laporkon(e)
+sidung
+tuliskon bit
+
+baen d = [paling, paling]
+cubo
+    d[0] += 1
+anggo sala e
+    laporkon(e)
+sidung
+cubo
+    d[1] = d[1] * d[1]
+anggo sala e
+    laporkon(e)
+sidung
+tuliskon d == [paling, paling]
+
+bontuk Titik(x)
+baen t = Titik(paling)
+cubo
+    t.x += 1
+anggo sala e
+    laporkon(e)
+sidung
+tuliskon t.x == paling
+
+karejo di_fungsi(n)
+    baen i = n
+    i = i + 1
+    mulak i
+sidung
+tuliskon di_fungsi(paling - 1) == paling
+tuliskon di_fungsi(paling)

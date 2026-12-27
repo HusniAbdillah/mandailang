@@ -1,0 +1,18 @@
+MDL007 baris 10: hasil hitungannya terlalu besar
+MDL007 baris 15: hasil hitungannya terlalu besar
+botul
+MDL007 baris 23: hasil hitungannya terlalu besar
+MDL007 baris 28: hasil hitungannya terlalu besar
+-1
+MDL007 baris 36: hasil hitungannya terlalu besar
+3
+MDL007 baris 44: hasil hitungannya terlalu besar
+MDL007 baris 49: hasil hitungannya terlalu besar
+botul
+MDL007 baris 58: hasil hitungannya terlalu besar
+botul
+botul
+--- error ---
+Sala [MDL007] baris 66: madung malewati batas
+  Artinya: hasil hitungannya terlalu besar.
+  Saran: Bilangan bulat paling besar adalah 9223372036854775807. Untuk sisa bagi, pakai % setelah tiap perkalian. Untuk yang lebih besar, pakai big(...).

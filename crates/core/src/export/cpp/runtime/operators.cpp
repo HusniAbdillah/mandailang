@@ -27,37 +27,48 @@ inline bool accepts(Op op, int order) {
         default: return order >= 0;
     }
 }
-inline bool whole(Op op, Int x, Int y, Int& r) {
+// Leaves `out` alone if the result is not a whole number that fits.
+inline bool whole(Op op, Int x, Int y, Int& out) {
+    Int r;
     switch (op) {
-        case Add: return !__builtin_add_overflow(x, y, &r);
-        case Sub: return !__builtin_sub_overflow(x, y, &r);
-        case Mul: return !__builtin_mul_overflow(x, y, &r);
+        case Add:
+            if (__builtin_add_overflow(x, y, &r)) return false;
+            break;
+        case Sub:
+            if (__builtin_sub_overflow(x, y, &r)) return false;
+            break;
+        case Mul:
+            if (__builtin_mul_overflow(x, y, &r)) return false;
+            break;
         case Div:
             if (y == 0 || (y == -1 && x == INT64_MIN) || x % y != 0) return false;
             r = x / y;
-            return true;
+            break;
         case FloorDiv:
             if (y == 0 || (y == -1 && x == INT64_MIN)) return false;
             r = x / y;
-            return true;
+            break;
         case Rem:
             if (y == 0) return false;
             if (((x | y) >> 32) == 0) r = uint32_t(x) % uint32_t(y);
             else r = y == -1 ? 0 : x % y;
-            return true;
-        case BitAnd: r = x & y; return true;
-        case BitOr: r = x | y; return true;
-        case BitXor: r = x ^ y; return true;
+            break;
+        case BitAnd: r = x & y; break;
+        case BitOr: r = x | y; break;
+        case BitXor: r = x ^ y; break;
         case ShiftLeft:
             if (y < 0 || y > 63) return false;
             r = Int(uint64_t(x) << y);
-            return r >> y == x;
+            if (r >> y != x) return false;
+            break;
         case ShiftRight:
             if (y < 0 || y > 63) return false;
             r = x >> y;
-            return true;
+            break;
         default: return false;
     }
+    out = r;
+    return true;
 }
 bool power(Int base, Int exponent, Int& r) {
     r = 1;
