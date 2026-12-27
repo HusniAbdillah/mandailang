@@ -6,7 +6,7 @@
 
 Bahasa pemrograman dengan kata kunci bahasa Mandailing, untuk pemula sampai developer ahli. Tujuannya mengenalkan bahasa Mandailing lewat ngoding.
 
-**[Coba di mandailang.pages.dev](https://mandailang.pages.dev)**. Programnya langsung jalan di peramban, tanpa instalasi dan tanpa akun.
+**[Coba di mandailang.pages.dev](https://mandailang.pages.dev)**. Programnya langsung jalan di browser, tanpa instalasi dan tanpa akun.
 
 *A programming language whose keywords are in Mandailing, a language of North Sumatra, Indonesia. Errors come in Mandailing with an Indonesian translation. Try it at [mandailang.pages.dev](https://mandailang.pages.dev).*
 
@@ -24,7 +24,7 @@ sidung
 
 Program ini menanyakan nama, lalu menyapa tiga kali.
 
-[![Playground MandaiLang: editor dengan arti di bawah tiap kata kunci, hasil program, dan pelajaran](docs/images/playground.png)](https://mandailang.pages.dev)
+[![Beranda MandaiLang: editor dengan arti di bawah tiap kata kunci dan hasil program, di depan atap Bagas Godang yang bercahaya](docs/images/playground.png)](https://mandailang.pages.dev)
 
 ## Kata kunci
 
@@ -44,7 +44,7 @@ Sumber tiap kata ada di [docs/VOCABULARY.md](docs/VOCABULARY.md).
 
 ## Memakai di komputer
 
-Paket unduhan belum dirilis. Untuk sekarang, pasang dari kode sumber dengan [Rust](https://rustup.rs) 1.88 atau lebih baru.
+File download belum dirilis. Untuk sekarang, pasang dari source code dengan [Rust](https://rustup.rs) 1.88 atau lebih baru.
 
 ```
 git clone https://github.com/mandailang/mandailang.git
@@ -60,7 +60,7 @@ mdl examples/hello.mdlg
 | `mdl poda` | menampilkan Poda Na Lima |
 | `mdl fmt file.mdlg` | merapikan indentasi |
 
-Pewarnaan sintaks untuk VS Code ada di [editors/vscode](editors/vscode).
+Syntax highlighting untuk VS Code ada di [editors/vscode](editors/vscode).
 
 ## Menjalankan playground sendiri
 
@@ -94,7 +94,7 @@ web              playground
 editors/vscode   ekstensi VS Code
 examples         contoh program, juga tampil di playground
 brand            logo dan gambar merek
-tests            program acuan dan keluaran yang diharapkan
+tests            program acuan dan output yang diharapkan
 ```
 
 Sebelum mengirim perubahan, jalankan:
@@ -106,7 +106,7 @@ cargo test --workspace
 cd web && npm run build && npm test
 ```
 
-Keluaran di `tests/expected` diperiksa di komputer dan di WebAssembly, jadi keduanya selalu berperilaku sama. Kalau perubahan keluaran memang disengaja, jalankan `UPDATE_EXPECTED=1 cargo test --package mandailang-core --test programs`, lalu periksa selisihnya.
+Output di `tests/expected` diperiksa di komputer dan di WebAssembly, jadi keduanya selalu berperilaku sama. Kalau perubahan output memang disengaja, jalankan `UPDATE_EXPECTED=1 cargo test --package mandailang-core --test programs`, lalu periksa selisihnya.
 
 ## Mengoreksi kata
 
