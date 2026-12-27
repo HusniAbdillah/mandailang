@@ -56,8 +56,9 @@ jobs:
         include:
           # The C runtime is linked in, so no Visual C++ package is needed.
           - { os: windows-latest, target: x86_64-pc-windows-msvc, flags: -C target-feature=+crt-static }
-          - { os: macos-latest, target: aarch64-apple-darwin }
-          - { os: macos-latest, target: x86_64-apple-darwin }
+          # Intel runners build for both. The others often have no room.
+          - { os: macos-15-intel, target: aarch64-apple-darwin }
+          - { os: macos-15-intel, target: x86_64-apple-darwin }
           # Statically linked, so it runs on any distribution.
           - { os: ubuntu-latest, target: x86_64-unknown-linux-musl }
           - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl }

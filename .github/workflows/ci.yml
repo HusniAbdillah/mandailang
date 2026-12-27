@@ -15,8 +15,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Hosted macOS runners are scarce, so only main waits for one.
-        os: ${{ fromJSON(github.ref == 'refs/heads/main' && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
+        # Intel, because the other macOS runners often have no room.
+        os: ${{ fromJSON(github.ref == 'refs/heads/main' && '["ubuntu-latest", "windows-latest", "macos-15-intel"]' || '["ubuntu-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
