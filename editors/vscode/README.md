@@ -1,6 +1,6 @@
 # MandaiLang untuk VS Code
 
-Pewarnaan sintaks, indentasi otomatis, pelipatan blok, dan snippet untuk file `.mdlg`.
+[MandaiLang](https://mandailang.pages.dev) adalah bahasa pemrograman dengan kata kunci bahasa Mandailing. Ekstensi ini menambahkan pewarnaan sintaks, indentasi otomatis, pelipatan blok, dan snippet untuk file `.mdlg`.
 
 Ketik `anggo`, `salolot`, `karejo`, `sapai`, atau `baen`, lalu pilih snippet untuk mengisi kerangkanya.
 
