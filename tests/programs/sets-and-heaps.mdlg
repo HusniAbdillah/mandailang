@@ -1,0 +1,44 @@
+# Sets, priority queues, and lists used from both ends.
+
+baen s = {3, 1, 2, 3}
+tamba(s, 0)
+tuliskon s, bahat(s), adong(s, 2), apus(s, 2), apus(s, 2), s
+tuliskon {1, 2} | {2, 3}, {1, 2} & {2, 3}, {1, 2} ^ {2, 3}, {1, 2} - {2, 3}
+tuliskon set(), bahat(set()), set([2, 1, 2]), set("horas"), list({2, 1}), {1, 2} == {2, 1}
+tuliskon itoru(s, 2), iginjang(s, 2), itoru(s, -1), iginjang(s, 9)
+ganop x : {"b", "a"}
+    tuliskon x
+sidung
+tuliskon menek({4, 2}), godang({4, 2}), etong({4, 2}), padomu({4, 2}, "+")
+
+# Smallest first.
+baen h = heap([5, 1, 4])
+tamba(h, 0)
+tuliskon h, bahat(h), menek(h), godang(h)
+salolot bahat(h) > 1
+    tuliskon buat(h)
+sidung
+tuliskon h
+baen tugas = heap()
+tamba(tugas, [2, "makan"])
+tamba(tugas, [1, "masak"])
+baen urutan, nama = buat(tugas)
+tuliskon urutan, nama, tugas
+
+# A stack and a queue.
+baen d = [1, 2, 3]
+tuliskon buat(d), buat(d, 0), buat(d), d
+tamba(d, 0, "depan")
+tamba(d, "ujung")
+tamba(d, 1, "tengah")
+tuliskon d, d[0], buat(d, 1), d
+
+# Neighbours in a sorted list are positions.
+baen urut = [1, 5, 5, 9]
+tuliskon itoru(urut, 5), iginjang(urut, 5), itoru(urut, 0), iginjang(urut, 10)
+
+# Joining lists makes a new one.
+baen kiri = [1]
+baen dua = kiri
+kiri += [2]
+tuliskon kiri, dua, kiri + dua + [], [[]] + [[]]
