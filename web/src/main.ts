@@ -67,7 +67,7 @@ async function start(): Promise<void> {
         output.ask((answer) => runner.answer(answer));
         return;
       case "done":
-        output.finish(output.transcript ? "Selesai." : "Selesai. Pakai suratkon untuk menampilkan sesuatu di sini.");
+        output.finish(output.transcript ? "Selesai." : "Selesai. Pakai tuliskon untuk menampilkan sesuatu di sini.");
         break;
       case "stopped":
         output.finish("Dihentikan.");
