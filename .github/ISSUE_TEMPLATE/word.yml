@@ -1,0 +1,41 @@
+name: Koreksi kata atau budaya
+description: Ada kata Mandailing atau cerita budaya yang keliru. Tidak perlu bisa ngoding. (Correct a word or a cultural fact.)
+labels: [vocabulary]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Koreksi dari penutur Mandailing sangat kami tunggu. Kalau ada yang tidak kamu tahu, kosongkan saja.
+  - type: input
+    id: current
+    attributes:
+      label: Kata atau kalimat yang sekarang
+      placeholder: salolot
+    validations:
+      required: true
+  - type: input
+    id: proposed
+    attributes:
+      label: Yang benar menurutmu
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Alasannya
+      description: Apa arti kata itu sehari-hari? Contoh kalimat sangat membantu.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Sumber
+      description: Kamus atau buku dengan nomor halaman, atau "penutur". Kalau penutur, sebutkan daerahnya.
+      placeholder: Penutur, Panyabungan
+    validations:
+      required: true
+  - type: input
+    id: place
+    attributes:
+      label: Muncul di mana?
+      placeholder: Halaman Kamus
