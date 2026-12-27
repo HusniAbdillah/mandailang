@@ -4,7 +4,7 @@
 baen bibit = multiset([5000, 3000, 8000, 5000, 7000])
 baen uang = [6000, 4000, 9000, 2000, 5000]
 
-ganop u : uang
+satiop u : uang
     baen harga = itoru(bibit, u)
     anggo harga == kosong
         tuliskon "Uang", u, "belum cukup"

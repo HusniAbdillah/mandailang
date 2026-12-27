@@ -12,8 +12,8 @@ baen jalan = [
 
 # Untuk tiap kampung, simpan tetangganya dan ongkos ke sana.
 baen tetangga = {}
-ganop dari, ke, ongkos : jalan
-    ganop awal, akhir : [[dari, ke], [ke, dari]]
+satiop dari, ke, ongkos : jalan
+    satiop awal, akhir : [[dari, ke], [ke, dari]]
         anggo !adong(tetangga, awal)
             tetangga[awal] = []
         sidung
@@ -29,7 +29,7 @@ karejo rute_termurah(awal)
         anggo total > terbaik[kampung]
             torus
         sidung
-        ganop tujuan, ongkos : tetangga[kampung]
+        satiop tujuan, ongkos : tetangga[kampung]
             baen baru = total + ongkos
             anggo !adong(terbaik, tujuan) sanga baru < terbaik[tujuan]
                 terbaik[tujuan] = baru
@@ -40,6 +40,6 @@ karejo rute_termurah(awal)
     mulak terbaik
 sidung
 
-ganop kampung, ongkos : rute_termurah("A")
+satiop kampung, ongkos : rute_termurah("A")
     tuliskon "A ke \(kampung): \(ongkos)"
 sidung

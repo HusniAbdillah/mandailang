@@ -4,7 +4,7 @@
 baen goar = ["Butet", "Lokot", "Togu"]
 
 baen nomor = 1
-ganop urutan : permutations(goar)
+satiop urutan : permutations(goar)
     tuliskon nomor, padomu(urutan, ", ")
     nomor += 1
 sidung

@@ -4,13 +4,13 @@
 baen kalimat = "aek milas aek ngali aek godang dolok godang"
 
 baen jumlah = {}
-ganop kata : sarak(kalimat)
+satiop kata : sarak(kalimat)
     jumlah[kata] = isi(jumlah, kata, 0) + 1
 sidung
 
 # Yang paling sering muncul lebih dulu.
 baen urutan = list(jumlah)
 susun(urutan, karejo(kata): [-jumlah[kata], kata])
-ganop kata : urutan
+satiop kata : urutan
     tuliskon kata + ":", jumlah[kata]
 sidung

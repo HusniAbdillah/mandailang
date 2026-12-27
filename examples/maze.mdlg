@@ -16,7 +16,7 @@ baen antrean = [[0, 0]]
 
 salolot bahat(antrean) > 0
     baen baris, kolom = buat(antrean, 0)
-    ganop b, k : [[baris - 1, kolom], [baris + 1, kolom], [baris, kolom - 1], [baris, kolom + 1]]
+    satiop b, k : [[baris - 1, kolom], [baris + 1, kolom], [baris, kolom - 1], [baris, kolom + 1]]
         anggo b < 0 sanga b >= tinggi sanga k < 0 sanga k >= lebar
             torus
         sidung
@@ -28,7 +28,7 @@ salolot bahat(antrean) > 0
     sidung
 sidung
 
-ganop baris : peta
+satiop baris : peta
     tuliskon baris
 sidung
 tuliskon "Dari M ke K: \(langkah[[tinggi - 1, lebar - 1]]) langkah"

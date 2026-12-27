@@ -5,7 +5,7 @@ baen orang = ["Lokot", "Butet", "Togu", "Taing", "Rina", "Rahmat"]
 baen teman = [["Lokot", "Butet"], ["Togu", "Taing"], ["Butet", "Taing"], ["Rina", "Rahmat"]]
 
 baen ketua = {}
-ganop nama : orang
+satiop nama : orang
     ketua[nama] = nama
 sidung
 
@@ -17,18 +17,18 @@ karejo jalaki_ketua(nama)
     mulak ketua[nama]
 sidung
 
-ganop a, b : teman
+satiop a, b : teman
     ketua[jalaki_ketua(a)] = jalaki_ketua(b)
 sidung
 
 baen kelompok = {}
-ganop nama : orang
+satiop nama : orang
     baen k = jalaki_ketua(nama)
     kelompok[k] = isi(kelompok, k, []) + [nama]
 sidung
 
 tuliskon "Ada \(bahat(kelompok)) kelompok"
-ganop k, anggota : kelompok
+satiop k, anggota : kelompok
     tuliskon padomu(anggota, ", ")
 sidung
 tuliskon "Lokot dan Togu sekelompok:", jalaki_ketua("Lokot") == jalaki_ketua("Togu")

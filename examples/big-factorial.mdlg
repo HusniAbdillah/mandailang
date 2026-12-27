@@ -3,7 +3,7 @@
 
 karejo faktorial(n)
     baen hasil = big(1)
-    ganop i : 1..=n
+    satiop i : 1..=n
         hasil *= i
     sidung
     mulak hasil

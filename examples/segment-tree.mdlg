@@ -11,10 +11,10 @@ karejo tanam(d)
         n *= 2
     sidung
     baen pohon = Pohon(n, [0] * (2 * n))
-    ganop i : 0..bahat(d)
+    satiop i : 0..bahat(d)
         pohon.isi[n + i] = d[i]
     sidung
-    ganop i : 1..n
+    satiop i : 1..n
         baen k = n - i
         pohon.isi[k] = godang(pohon.isi[2 * k], pohon.isi[2 * k + 1])
     sidung
