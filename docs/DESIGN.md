@@ -107,7 +107,7 @@ Jangan mengubah warna, memiringkan, atau memberi bayangan pada logo. Beri ruang 
 | Perangkat | Yang diikuti |
 |---|---|
 | dengan mouse atau trackpad | kursor, dengan sedikit jeda supaya halus |
-| layar sentuh | bacaan: cahaya berada di 42% tinggi layar dan bergeser pelan saat halaman digulir; baris di sana ikut menyala |
+| layar sentuh | bacaan: cahaya berada di 42% tinggi layar dan bergeser pelan saat halaman digulir, dan baris di sana ikut menyala |
 
 - Dipakai di beranda, Contoh, Kamus, Budaya, Dokumentasi, serta daftar dan teks pelajaran.
 - Tidak dipakai di area kode, supaya tidak mengganggu orang yang sedang menulis program.
