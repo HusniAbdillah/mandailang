@@ -30,11 +30,11 @@
     },
     {
       "name": "support.function.mandailang",
-      "match": "(?<![\\p{L}\\p{N}_])(suratkon|sapai)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(tuliskon|sapai)(?![\\p{L}\\p{N}_])"
     },
     {
       "name": "constant.language.boolean.mandailang",
-      "match": "(?<![\\p{L}\\p{N}_])(tutu|gabus)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(botul|sala)(?![\\p{L}\\p{N}_])"
     },
     {
       "name": "keyword.operator.logical.mandailang",
@@ -42,7 +42,7 @@
     },
     {
       "name": "support.function.builtin.mandailang",
-      "match": "(?<![\\p{L}\\p{N}_])(surat|angka|acak|ginjang|tamba)(?=\\s*\\()"
+      "match": "(?<![\\p{L}\\p{N}_])(tulisan|angko|parbaeni|bahat|tamba)(?=\\s*\\()"
     },
     {
       "name": "entity.name.function.call.mandailang",
