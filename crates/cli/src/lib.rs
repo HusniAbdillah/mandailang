@@ -61,7 +61,7 @@ fn dispatch(args: &[&str]) -> CliResult {
         ))),
         [file] => runner::run_source(&read_source(file)?),
         _ => Err(Failure::Usage(
-            "Isian terlalu banyak. Pemakaian: mdl file.mdlg".into(),
+            "Argumen terlalu banyak. Pemakaian: mdl file.mdlg".into(),
         )),
     }
 }
