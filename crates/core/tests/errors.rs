@@ -3,7 +3,7 @@
 mod common;
 
 use mandailang_core::diagnostics::{Error, ErrorCode};
-use mandailang_core::syntax::{parse, parse_repl};
+use mandailang_core::syntax::{Sources, parse, parse_repl};
 
 fn error(source: &str) -> Error {
     common::run(source, "")
@@ -67,6 +67,53 @@ fn mdl001_syntax() {
     check("baen a, a = [1, 2]", Syntax, 1, "berbeda");
     check("baen d = 1..3", Syntax, 1, "ganop");
     check("baen d = [1]\nd[0..1] = 2", Syntax, 2, "ganop");
+    // Handling errors
+    check("cubo\nsidung", Syntax, 1, "anggo sala e");
+    check("cubo\ntuliskon 1", Syntax, 1, "sidung");
+    check("anggo sala e\nsidung", Syntax, 1, "cubo");
+    check(
+        "cubo\nanggo botul\nanggo sala e\nsidung",
+        Syntax,
+        3,
+        "sidung",
+    );
+    check("cubo 1\nanggo sala e\nsidung", Syntax, 1, "");
+    // Shapes, unnamed functions, and other files
+    check("bontuk T", Syntax, 1, "bontuk T()");
+    check("bontuk T(a, a)", Syntax, 1, "berbeda");
+    check("bontuk f(a)\nkarejo f()\nsidung", Syntax, 2, "nama lain");
+    check(
+        "anggo botul\nbontuk T(a)\nsidung",
+        Syntax,
+        2,
+        "ke luar blok",
+    );
+    check("baen f = karejo(x) x", Syntax, 1, "karejo(x): x * 2");
+    check("baen f = karejo x: x", Syntax, 1, "karejo(x): x * 2");
+    check("anggo botul\npake \"a\"\nsidung", Syntax, 2, "awal file");
+    check("pake bantu", Syntax, 1, "pake \"");
+    // Maps, sets, and text with values
+    check("baen m = {1: 2, 3}", Syntax, 1, "{\"a\": 1");
+    check("baen m = {1, 2\nbaen x = 1", Syntax, 1, "\"}\"");
+    check("anggo botul {\n}", Syntax, 1, "sidung");
+    check("tuliskon \"\\(1\"", Syntax, 1, "baen");
+    check("tuliskon \"\\(1\n)\"", Syntax, 1, "baris yang sama");
+    check("tuliskon \"\\(1 2)\"", Syntax, 1, "satu perintah");
+    check("tuliskon \"\\()\"", Syntax, 1, "Lengkapi");
+    check("tuliskon \"\\x\"", Syntax, 1, "\\n");
+    // Assignments
+    check(
+        "baen a = 1\nbaen b = 2\na, b += 1, 2",
+        Syntax,
+        3,
+        "a, b = b, a",
+    );
+    check("f() = 1", Syntax, 1, "baen");
+    check("(1).x", Syntax, 1, "");
+    check("baen t = 1\nt.x", Syntax, 2, "tuliskon");
+    check("baen x = 1\nx++", Syntax, 2, "x += 1");
+    check("tuliskon botul && sala", Syntax, 1, "dohot");
+    check("tuliskon botul || sala", Syntax, 1, "sanga");
     // Functions
     check(
         "anggo botul\nkarejo f()\nsidung\nsidung",
@@ -146,7 +193,10 @@ fn mdl002_undefined_name() {
     check("a = 1", Name, 1, "baen a");
     check("tuliskon 1\nhalo()", Name, 2, "baen halo");
     check("tuliskon panjang(\"a\")", Name, 1, "bahat");
-    check("tuliskon bahat", Name, 1, "bahat(...)");
+    check("bahat = 1", Name, 1, "baen bahat");
+    check("karejo f()\nsidung\nf += 1", Name, 3, "baen f");
+    check("bontuk T(x, y)\ntuliskon T(1, 2).z", Name, 2, "x, y");
+    check("bontuk T(x)\nT(1).z = 2", Name, 2, "Isi T adalah x");
     check(
         "f()\nkarejo f()\ntuliskon x\nsidung\nbaen x = 1",
         Name,
@@ -160,7 +210,7 @@ fn mdl003_type_mismatch() {
     use ErrorCode::Type;
     check("tuliskon \"a\" + 1", Type, 1, "tulisan(");
     check("tuliskon \"3\" * 2", Type, 1, "angko(");
-    check("tuliskon 1 < \"2\"", Type, 1, "dua angka");
+    check("tuliskon 1 < \"2\"", Type, 1, "jenisnya sama");
     check("tuliskon -\"a\"", Type, 1, "angka");
     check("tuliskon !1", Type, 1, "botul");
     check("anggo 1\nsidung", Type, 1, "x > 0");
@@ -184,12 +234,65 @@ fn mdl003_type_mismatch() {
     check("tuliskon menek(1, botul)", Type, 1, "sejenis");
     check("tuliskon godang(1)", Type, 1, "godang(3, 5)");
     check("tuliskon sarak(35)", Type, 1, "sarak(");
-    check("tuliskon padomu(\"a\")", Type, 1, "padomu(");
+    check("tuliskon padomu(5)", Type, 1, "padomu(");
     check("tuliskon angko([botul])", Type, 1, "angko(");
     check("tuliskon [1][0.5]", Type, 1, "d[0]");
     check("tuliskon [1][\"0\"]", Type, 1, "d[0]");
     check("tuliskon 12[0]", Type, 1, "kurung siku");
     check("baen t = \"abc\"\nt[0] = \"d\"", Type, 2, "sarak(");
+    // Maps, sets, and heaps
+    check("tuliskon {{}: 1}", Type, 1, "list yang berisi");
+    check("tuliskon {1, set()}", Type, 1, "list yang berisi");
+    check("tamba(heap(), [karejo(): 1])", Type, 1, "list yang berisi");
+    check("tamba({}, 1)", Type, 1, "m[\"kunci\"]");
+    check("apus([1], 1)", Type, 1, "buat(d, i)");
+    check("tuliskon {1, 2}[0]", Type, 1, "kurung siku");
+    check("tuliskon map([1])", Type, 1, "map([[");
+    check("tuliskon set(5)", Type, 1, "set([");
+    check("tuliskon {1} + {2}", Type, 1, "");
+    check("tuliskon {1} < {2}", Type, 1, "jenisnya sama");
+    check("tuliskon itoru(5, 1)", Type, 1, "itoru(set(");
+    check("tuliskon itoru([1, \"a\"], 1)", Type, 1, "sejenis");
+    check("ganop a, b : [1]\nsidung", Type, 1, "sarak");
+    // Records and functions
+    check("tuliskon 5 .x", Type, 1, ".x()");
+    check("baen x = 5\ntuliskon x(1)", Type, 2, "pakai *");
+    check("baen x = \"a\"\nx()", Type, 2, "karejo");
+    check("tuliskon [1][0](2)", Type, 1, "pakai *");
+    check(
+        "baen f = karejo(d): tamba(d, 1)\ntuliskon f([])",
+        Type,
+        2,
+        "baris sendiri",
+    );
+    check("gonti([1], karejo(x): tamba([], x))", Type, 1, "");
+    check("tuliskon pili(5, karejo(x): botul)", Type, 1, "pili(");
+    check("tuliskon pili([1], 5)", Type, 1, "");
+    check("susun(\"abc\", ord)", Type, 1, "susun(");
+    check(
+        "susun([1, 2], karejo(x): [x, \"a\", {}][x])",
+        Type,
+        1,
+        "sejenis",
+    );
+    // Bits
+    check("tuliskon 1.5 & 2", Type, 1, "round(");
+    check("tuliskon botul | sala", Type, 1, "dohot dan sanga");
+    check("tuliskon 1 << 64", Type, 1, "0 sampai 63");
+    check("tuliskon 1 >> -1", Type, 1, "0 sampai 63");
+    check("tuliskon ~\"a\"", Type, 1, "!");
+    // Text and numbers
+    check("tuliskon ord(\"ab\")", Type, 1, "ord(");
+    check("tuliskon chr(-1)", Type, 1, "chr(97)");
+    check("tuliskon tulisan(1.5, 21)", Type, 1, "tulisan(3.14159, 2)");
+    check("tuliskon tulisan(\"a\", 2)", Type, 1, "tulisan(3.14159, 2)");
+    check("tuliskon sqrt(-1)", Type, 1, "0 atau lebih");
+    check("tuliskon log(0)", Type, 1, "lebih dari 0");
+    check("tuliskon gonti(\"a\", \"\", \"b\")", Type, 1, "gonti(");
+    check("tuliskon etong([\"a\"])", Type, 1, "etong(");
+    check("tuliskon jalaki(5, 5)", Type, 1, "jalaki(");
+    check("tuliskon json(jalaki)", Type, 1, "JSON");
+    check("tuliskon date(\"hari ini\")", Type, 1, "sannari()");
 }
 
 #[test]
@@ -215,6 +318,13 @@ fn mdl005_arity() {
     check("tuliskon sarak()", Arity, 1, "1 atau 2 nilai");
     check("tuliskon menek()", Arity, 1, "paling sedikit 1");
     check("baen a, b = [1, 2, 3]", Arity, 1, "banyaknya nama");
+    check("baen a = 1\na, a = 1, 2, 3", Arity, 2, "banyaknya nama");
+    check("ganop a, b : [[1]]\nsidung", Arity, 1, "banyaknya nama");
+    check("bontuk T(x)\ntuliskon T()", Arity, 2, "1 nilai");
+    check("tuliskon (karejo(a): a)()", Arity, 1, "1 nilai");
+    check("tuliskon pili([1])", Arity, 1, "2 nilai");
+    check("tuliskon gonti([1])", Arity, 1, "2 atau 3 nilai");
+    check("tuliskon gonti([1], karejo(): 1)", Arity, 1, "0 nilai");
 }
 
 #[test]
@@ -227,6 +337,13 @@ fn mdl006_index() {
     check("tuliskon [1, 2][0..3]", Index, 1, "[0..2]");
     check("tuliskon \"horas\"[3..1]", Index, 1, "lebih kecil");
     check("tuliskon menek([])", Index, 1, "bahat(list)");
+    check("tuliskon {\"a\": 1}[\"b\"]", Index, 1, "adong(");
+    check("baen m = {}\nm.x += 1", Index, 2, "isi(");
+    check("buat({}, 1)", Index, 1, "adong(");
+    check("buat([])", Index, 1, "bahat(list)");
+    check("buat(heap())", Index, 1, "bahat(list)");
+    check("buat([1], 1)", Index, 1, "0 sampai 0");
+    check("tamba([1], 2, 9)", Index, 1, "");
 }
 
 #[test]
@@ -251,6 +368,15 @@ fn mdl007_limits() {
     check(grow, Limit, 3, "perulangan");
     check("baen d = [0] * 10000001", Limit, 1, "perulangan");
     check("baen d = [[0] * 5000] * 5000", Limit, 1, "perulangan");
+    check("tuliskon 1 << 63", Limit, 1, "pakai %");
+    check("tuliskon exp(1000)", Limit, 1, "pakai %");
+    check("tuliskon date(10 ** 15)", Limit, 1, "1970");
+    let cycle = "baen d = []\ntamba(d, d)\n";
+    for use_of_it in ["copy(d)", "json(d)", "{d}", "[d] * 2"] {
+        check(&format!("{cycle}tuliskon {use_of_it}"), Limit, 3, "");
+    }
+    let twins = format!("{cycle}baen e = []\ntamba(e, e)\ntuliskon d == e");
+    check(&twins, Limit, 5, "");
     // Whole numbers are exact or an error, never rounded.
     let max = i64::MAX;
     for source in [
@@ -278,6 +404,49 @@ fn mdl008_input() {
     assert_eq!(bad("").error.unwrap().code, ErrorCode::Input);
 }
 
+#[test]
+fn invalid_json_is_an_input_error() {
+    for text in [
+        "",
+        "[1,",
+        "[1 2]",
+        "{1: 2}",
+        "{'a': 1}",
+        "01x",
+        "nul",
+        "[1]]",
+        "-",
+        "1.",
+        "\\\"\\\\x\\\"",
+        "\\\"a",
+    ] {
+        check(
+            &format!("parse_json(\"{text}\")"),
+            ErrorCode::Input,
+            1,
+            "koma",
+        );
+    }
+}
+
+#[test]
+fn mdl009_refused() {
+    let e = error("karejo f()\ntolak(\"habis \\(1 + 1)\")\nsidung\nf()");
+    assert_eq!(
+        (e.code, e.line, &*e.message),
+        (ErrorCode::Refused, 2, "habis 2")
+    );
+}
+
+/// Only the command line may touch files.
+#[test]
+fn mdl010_files() {
+    use ErrorCode::File;
+    check("tuliskon baca(\"a.txt\")", File, 1, "mdl");
+    check("simpan(\"a.txt\", 1)", File, 1, "mdl");
+    check("tuliskon 1\npake \"a.mdlg\"", File, 2, "mdl");
+}
+
 /// Output from before the failing line must not be lost.
 #[test]
 fn earlier_lines_still_run() {
@@ -295,12 +464,25 @@ fn hostile_nesting_is_rejected_without_overflow() {
     for source in [parens, chain, blocks, indexes] {
         assert_eq!(parse(&source).unwrap_err().code, ErrorCode::Syntax);
     }
+    for (open, close) in [("{", "}"), ("{1: ", "}"), ("karejo(): ", ""), ("f(", ")")] {
+        let source = format!("tuliskon {}1{}", open.repeat(50_000), close.repeat(50_000));
+        assert_eq!(parse(&source).unwrap_err().code, ErrorCode::Syntax);
+    }
     // Deep lists built at run time must also print, compare, and drop safely.
     let outcome = common::run(
         "baen d = []\nbaen i = 0\nsalolot i < 50000\nd = [d]\ni = i + 1\nsidung\ntuliskon bahat(tulisan(d))",
         "",
     );
     assert_eq!(outcome.error, None);
+    for wrap in ["{1: d}", "T(d)", "bungkus(d)"] {
+        let outcome = common::run(
+            &format!(
+                "bontuk T(x)\nkarejo bungkus(d)\nmulak karejo(): d\nsidung\nbaen d = 0\nganop i : 0..50000\nd = {wrap}\nsidung\nd = 0"
+            ),
+            "",
+        );
+        assert_eq!(outcome.error, None);
+    }
 }
 
 #[test]
@@ -311,10 +493,23 @@ fn repl_recognises_unfinished_input() {
         "tuliskon (1 +",
         "baen d = [1,",
         "anggo botul\nanggo inda",
+        "cubo\ntuliskon 1",
+        "cubo\nanggo sala e",
+        "baen m = {1: 2,",
     ] {
-        assert!(parse_repl(source).unwrap_err().incomplete, "{source}");
+        assert!(
+            parse_repl(source, None, &mut Sources::default())
+                .unwrap_err()
+                .incomplete,
+            "{source}"
+        );
     }
     for source in ["tuliskon 1 +", "sidung", "tuliskon )", "anggo = 1"] {
-        assert!(!parse_repl(source).unwrap_err().incomplete, "{source}");
+        assert!(
+            !parse_repl(source, None, &mut Sources::default())
+                .unwrap_err()
+                .incomplete,
+            "{source}"
+        );
     }
 }
