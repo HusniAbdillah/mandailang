@@ -188,7 +188,7 @@ Pesannya didefinisikan di `web/src/engine/protocol.ts`. Dua sisi penghubung mesi
 - Angka acaknya memakai SplitMix64, yang tidak cocok untuk kata sandi atau keperluan keamanan.
 - Program dan hasilnya ditampilkan sebagai teks, bukan HTML.
 - `web/public/_headers` melarang situs ditampilkan di dalam situs lain dan melarang browser menebak jenis file.
-- Tiap halaman punya Content-Security-Policy, yang ditulis di `web/src/site/layout.ts`. Browser hanya menjalankan script, gaya, dan worker dari situs ini sendiri.
+- Tiap halaman punya Content-Security-Policy, yang ditulis di `web/src/site/layout.ts`. Browser hanya menjalankan script, gaya, dan worker dari situs ini sendiri. Worker tidak ikut aturan halaman, jadi `_headers` memberinya aturan yang lebih ketat: hanya boleh memuat script dan WebAssembly.
 
 ### Saat pengunjung ramai
 
@@ -205,7 +205,9 @@ Tidak ada data bersama antarpengunjung, jadi tidak ada yang bisa saling menimpa 
 | Jalankan ditekan berkali-kali | hanya satu program berjalan, dan tombolnya kembali setelah program selesai |
 | Hentikan ditekan saat program sibuk | program bekerja dalam potongan sekitar 12 milidetik, jadi perintah berhenti sempat masuk |
 | Program dijalankan lagi | mesin dan memorinya baru, tanpa sisa program sebelumnya |
-| Editor dibuka di dua tab | **belum ditangani:** keduanya menyimpan ke tempat yang sama, jadi perubahan terakhir menimpa yang lain |
+| Editor dibuka di dua tab | tiap tab punya simpanan sendiri, dan Web Locks memastikan satu simpanan hanya ditulis satu tab |
+
+Simpanannya diatur `web/src/share/draft.ts`. Program dari tab lain dan kunjungan sebelumnya bisa dibuka lagi dari menu Contoh. Browser menyimpan delapan program terbaru.
 
 ## Tes
 
