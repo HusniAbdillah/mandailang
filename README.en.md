@@ -46,7 +46,7 @@ karejo total(belanja)
 sidung
 
 baen belanja = [Barang("eme", 65000), Barang("lasiak", 12000)]
-ganop b : belanja
+satiop b : belanja
     anggo b.arga > 50000
         tuliskon "\(b.nama) mahal"
     sidung
@@ -85,7 +85,7 @@ It says that the name "hutaa" does not exist, and asks whether you meant "huta".
 | `sapai` | ask | read an answer |
 | `anggo`, `anggo inda` | if, if not | if, else |
 | `salolot` | as long as | while |
-| `ganop` | each | for each |
+| `satiop` | each | for each |
 | `honti`, `torus` | stop, go on | break, continue |
 | `karejo` | work | define a function |
 | `mulak` | go home, return | return a value |

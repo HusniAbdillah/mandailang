@@ -12,7 +12,7 @@ karejo total(belanja)
 sidung
 
 baen belanja = [Barang("lasiak", 12000), Barang("eme", 65000)]
-ganop b : belanja
+satiop b : belanja
     anggo b.arga > 50000
         tuliskon "\(b.nama) mahal"
     sidung
@@ -37,7 +37,7 @@ Total: 77000
 
 Kata kunci berikut tidak bisa menjadi nama:
 
-`baen` `tuliskon` `sapai` `anggo` `inda` `salolot` `ganop` `honti` `torus` `karejo` `mulak` `bontuk` `cubo` `pake` `botul` `sala` `kosong` `dohot` `sanga` `sidung`
+`baen` `tuliskon` `sapai` `anggo` `inda` `salolot` `satiop` `honti` `torus` `karejo` `mulak` `bontuk` `cubo` `pake` `botul` `sala` `kosong` `dohot` `sanga` `sidung`
 
 ## Tata bahasa
 
@@ -50,7 +50,7 @@ pernyataan = "baen" NAMA { "," NAMA } "=" nilai
            | "anggo" ekspresi blok { "anggo inda anggo" ekspresi blok }
              [ "anggo inda" blok ] "sidung"
            | "salolot" ekspresi blok "sidung"
-           | "ganop" NAMA { "," NAMA } ":" ( ekspresi | rentang ) blok "sidung"
+           | "satiop" NAMA { "," NAMA } ":" ( ekspresi | rentang ) blok "sidung"
            | "honti" | "torus"
            | "cubo" blok "anggo sala" NAMA blok "sidung"
            | "karejo" NAMA parameter blok "sidung"
@@ -77,7 +77,7 @@ isi        = ekspresi ":" ekspresi ;
 panggilan  = akhiran argumen ;
 ```
 
-Tiap pernyataan diakhiri baris baru; begitu juga syarat `anggo`, syarat `salolot`, dan kepala `ganop` serta `karejo`. Urutan `OPERATOR` ada di bagian [Operator](#operator).
+Tiap pernyataan diakhiri baris baru; begitu juga syarat `anggo`, syarat `salolot`, dan kepala `satiop` serta `karejo`. Urutan `OPERATOR` ada di bagian [Operator](#operator).
 
 `anggo inda` berarti "jika tidak". `inda` tidak punya arti lain; negasi hanya `!` dan `!=`. `anggo sala` di dalam `cubo` menangani error; di tempat lain artinya syarat yang selalu salah.
 
@@ -145,11 +145,11 @@ Dari yang paling lemah sampai paling kuat:
 - `tuliskon x` menampilkan `x` lalu pindah baris. `tuliskon a, b` memberi satu spasi di antaranya. Teks di dalam list tampil berkutip.
 - `sapai "..."` menampilkan pertanyaan tanpa pindah baris, lalu menunggu satu baris jawaban. `sapai` tanpa teks langsung menunggu. Hasilnya selalu teks.
 - `anggo` dan `salolot` memerlukan syarat bernilai benar/salah.
-- `ganop x : d` mengulang untuk tiap isi list, huruf teks, kunci map, atau isi lugut, multiset, dan heap. `ganop k, v : m` mengambil kunci dan nilai map sekaligus, dan memecah isi list berupa list.
-- `ganop i : a..b` menghitung dari `a` sampai sebelum `b`; `a..=b` sampai `b`. Rentang yang terbalik tidak diulang sama sekali.
+- `satiop x : d` mengulang untuk tiap isi list, huruf teks, kunci map, atau isi lugut, multiset, dan heap. `satiop k, v : m` mengambil kunci dan nilai map sekaligus, dan memecah isi list berupa list.
+- `satiop i : a..b` menghitung dari `a` sampai sebelum `b`; `a..=b` sampai `b`. Rentang yang terbalik tidak diulang sama sekali.
 - `honti` keluar dari perulangan terdalam, dan `torus` langsung ke putaran berikutnya.
 
-Isi yang ditambahkan ke list selama `ganop` berjalan ikut dikunjungi. Untuk map, lugut, multiset, dan heap, yang dikunjungi adalah isinya saat perulangan dimulai.
+Isi yang ditambahkan ke list selama `satiop` berjalan ikut dikunjungi. Untuk map, lugut, multiset, dan heap, yang dikunjungi adalah isinya saat perulangan dimulai.
 
 ## Fungsi
 
@@ -217,7 +217,7 @@ Pan [2, 3]
 baen umur = {"Lokot": 12, "Butet": 9}
 umur["Togu"] = 10
 apus(umur, "Lokot")
-ganop nama, u : umur
+satiop nama, u : umur
     tuliskon nama, u
 sidung
 tuliskon adong(umur, "Lokot"), isi(umur, "Lokot", 0)

@@ -138,13 +138,13 @@ Luas bagas: 48
 
 ## 8. Menyimpan banyak nilai
 
-List ditulis di dalam kurung siku. `ganop` berarti "tiap": bloknya diulang untuk tiap isi list.
+List ditulis di dalam kurung siku. `satiop` berarti "setiap": bloknya diulang untuk tiap isi list.
 
 ```mandailang
 baen bilangan = ["sada", "dua", "tolu"]
 tamba(bilangan, "opat")
 
-ganop kata : bilangan
+satiop kata : bilangan
     tuliskon kata
 sidung
 tuliskon "Yang pertama: \(bilangan[0]), banyaknya: \(bahat(bilangan))"
@@ -182,7 +182,7 @@ Sala [MDL002] baris 2: inda adong goar "nma"
 `1..=9` berarti dari 1 sampai 9, dan `0..9` berhenti sebelum 9. Di dalam perulangan, `torus` ("terus") langsung ke putaran berikutnya, sedangkan `honti` ("berhenti") keluar.
 
 ```mandailang
-ganop i : 1..=9
+satiop i : 1..=9
     anggo i % 2 == 0
         torus
     sidung
@@ -232,7 +232,7 @@ Map menyimpan pasangan kunci dan nilai, seperti kamus. Kuncinya ditulis di dalam
 baen arga = {"eme": 65000, "lasiak": 12000}
 arga["manuk"] = 48000
 
-ganop barang, rupiah : arga
+satiop barang, rupiah : arga
     tuliskon barang + ":", rupiah
 sidung
 tuliskon adong(arga, "horbo"), isi(arga, "horbo", 0)
@@ -299,7 +299,7 @@ tuliskon angka
 `cubo` berarti "coba". Kalau bloknya gagal, program tidak berhenti, tetapi melanjutkan ke `anggo sala`.
 
 ```mandailang
-ganop jawaban : ["12", "dua belas"]
+satiop jawaban : ["12", "dua belas"]
     cubo
         tuliskon angko(jawaban) + 1
     anggo sala e

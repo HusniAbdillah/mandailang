@@ -12,7 +12,7 @@ Versi pertama.
 - Bilangan bulat yang tepat sampai 64 bit, pecahan, teks, benar-salah, dan `kosong`.
 - `big` untuk bilangan bulat yang lebih panjang dari 19 angka.
 - List, map, lugut (himpunan), multiset, heap, dan jenis nilai sendiri dengan `bontuk`.
-- Percabangan dengan `anggo`, serta perulangan dengan `salolot` dan `ganop`.
+- Percabangan dengan `anggo`, serta perulangan dengan `salolot` dan `satiop`.
 - FPB, KPK, dan semua urutan isi list dengan `gcd`, `lcm`, dan `permutations`.
 - Fungsi dengan `karejo`, juga sebagai nilai dan tanpa nama. Rekursinya bisa sampai 100.000 tingkat.
 - Menangani error dengan `cubo`, dan membagi program ke beberapa file dengan `pake`.

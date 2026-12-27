@@ -44,7 +44,7 @@ karejo total(belanja)
 sidung
 
 baen belanja = [Barang("eme", 65000), Barang("lasiak", 12000)]
-ganop b : belanja
+satiop b : belanja
     anggo b.arga > 50000
         tuliskon "\(b.nama) mahal"
     sidung
@@ -57,7 +57,7 @@ eme mahal
 Total: 77000
 ```
 
-`bontuk` membuat jenis nilai dengan nama di tiap isinya, `karejo` membuat fungsi, dan `ganop` mengulang untuk tiap isi. *Eme* artinya padi, *lasiak* cabai, dan *arga* harga.
+`bontuk` membuat jenis nilai dengan nama di tiap isinya, `karejo` membuat fungsi, dan `satiop` mengulang untuk tiap isi. *Eme* artinya padi, *lasiak* cabai, dan *arga* harga.
 
 ### Pesan error
 
@@ -83,7 +83,7 @@ Ada 23 program lain di [examples](examples/README.md), dari menyapa sampai Dijks
 | `sapai` | tanyakan | meminta jawaban | `sapai "Ise goarmu? "` |
 | `anggo`, `anggo inda` | kalau, kalau tidak | jika, jika tidak | `anggo umur > 17` |
 | `salolot` | selama | mengulang selama syaratnya benar | `salolot i <= 9` |
-| `ganop` | tiap | mengulang untuk tiap isi | `ganop i : 1..=9` |
+| `satiop` | setiap | mengulang untuk tiap isi | `satiop i : 1..=9` |
 | `honti`, `torus` | berhenti, terus | keluar, lanjut ke putaran berikutnya | `honti` |
 | `karejo` | kerja | membuat fungsi | `karejo dua_kali(n)` |
 | `mulak` | pulang, kembali | mengembalikan nilai | `mulak n * 2` |
