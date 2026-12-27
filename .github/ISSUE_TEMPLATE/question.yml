@@ -1,0 +1,11 @@
+name: Pertanyaan
+description: Bingung memakai MandaiLang atau ingin tahu cara kerjanya. (Ask a question.)
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Pertanyaanmu
+      description: Kalau tentang program, sertakan kodenya dan hasil yang kamu harapkan. English is fine too.
+    validations:
+      required: true
