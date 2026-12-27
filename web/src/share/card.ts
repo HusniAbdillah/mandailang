@@ -3,6 +3,7 @@
 
 import type { Token, Tokenizer } from "../editor/tokens.ts";
 import type { GlossaryEntry } from "../engine/wasm.ts";
+import { MOTIFS, TILE_HEIGHT, type Dye, type MotifId } from "../ornament/bolang.ts";
 
 export interface CardContent {
   source: string;
@@ -21,20 +22,23 @@ const SANS = '"Atkinson Hyperlegible Next", sans-serif';
 const MONO = '"Atkinson Hyperlegible Mono", monospace';
 
 const COLORS = {
-  background: "#f5b81f",
-  ink: "#10231b",
-  code: "#0a3b2e",
-  output: "#062a20",
-  light: "#eef6f0",
-  quiet: "#a9ccb9",
+  background: "#c8201e",
+  ink: "#fffaf3",
+  code: "#17110f",
+  output: "#0d0908",
+  light: "#fffaf3",
+  quiet: "#c9b9b0",
 };
-const RADIUS = 36;
+const RADIUS = 6;
+
+const DYES: Record<Dye, string> = { lomlom: "#17110f", rara: "#c8201e", bontar: "#fffaf3" };
+const BAND_HEIGHT = 40;
 
 const TOKEN_COLORS: Record<Token["kind"], string> = {
-  keyword: "#ffc93f",
-  builtin: "#ffc93f",
-  text: "#ffc2a1",
-  number: "#a5dcff",
+  keyword: "#f7ca6c",
+  builtin: "#f7ca6c",
+  text: "#ffb3a1",
+  number: "#9fdcb8",
   comment: COLORS.quiet,
   plain: COLORS.light,
 };
@@ -54,6 +58,7 @@ export async function drawCard(canvas: HTMLCanvasElement, content: CardContent):
   mark.src = MARK_URL;
   await Promise.all([
     mark.decode(),
+    document.fonts.load(`800 40px ${SANS}`),
     document.fonts.load(`700 40px ${SANS}`),
     document.fonts.load(`400 40px ${SANS}`),
     document.fonts.load(`700 40px ${MONO}`),
@@ -67,6 +72,7 @@ export async function drawCard(canvas: HTMLCanvasElement, content: CardContent):
 
   context.fillStyle = COLORS.background;
   context.fillRect(0, 0, WIDTH, HEIGHT);
+  drawBand(context, "sancangDuri", 0);
   drawHeader(context, mark);
 
   const lines = content.source
@@ -83,7 +89,7 @@ export async function drawCard(canvas: HTMLCanvasElement, content: CardContent):
 
   const outputRows = Math.min(output.length, MAX_OUTPUT_ROWS + 1);
   const outputHeight = outputRows > 0 ? 62 + outputRows * OUTPUT_ROW : 0;
-  const top = 170;
+  const top = 180;
   const bottom = wordsTop - 44;
   context.save();
   context.beginPath();
@@ -96,12 +102,30 @@ export async function drawCard(canvas: HTMLCanvasElement, content: CardContent):
   context.restore();
 }
 
+function drawBand(context: CanvasRenderingContext2D, id: MotifId, top: number): void {
+  const { width, shapes } = MOTIFS[id];
+  const scale = BAND_HEIGHT / TILE_HEIGHT;
+  context.save();
+  context.translate(0, top);
+  context.scale(scale, scale);
+  context.fillStyle = DYES.lomlom;
+  context.fillRect(0, 0, WIDTH / scale, TILE_HEIGHT);
+  for (let x = 0; x < WIDTH / scale; x += width) {
+    for (const { dye, path } of shapes) {
+      context.fillStyle = DYES[dye];
+      context.fill(new Path2D(path));
+    }
+    context.translate(width, 0);
+  }
+  context.restore();
+}
+
 function drawHeader(context: CanvasRenderingContext2D, mark: HTMLImageElement): void {
   context.textBaseline = "alphabetic";
-  context.drawImage(mark, MARGIN, 52, 88, 88);
+  context.drawImage(mark, MARGIN, 64, 88, 88);
   context.fillStyle = COLORS.ink;
-  context.font = `700 54px ${SANS}`;
-  context.fillText("MandaiLang", MARGIN + 112, 114);
+  context.font = `800 54px ${SANS}`;
+  context.fillText("MandaiLang", MARGIN + 112, 126);
 }
 
 function drawCode(context: CanvasRenderingContext2D, lines: Token[][], top: number, bottom: number): void {
