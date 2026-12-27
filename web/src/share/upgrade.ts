@@ -17,7 +17,7 @@ const BUILTINS = new Map([
 /** Words that older programs could still use as names. */
 const NEW_KEYWORDS = new Set([
   ...KEYWORDS.values(),
-  "ganop",
+  "satiop",
   "honti",
   "torus",
   "bontuk",

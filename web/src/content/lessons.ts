@@ -17,7 +17,7 @@ export interface Lesson {
   code: string;
 }
 
-const BASICS = ["tuliskon", "baen", "sapai", "angko", "anggo", "salolot", "karejo", "ganop", "sala"];
+const BASICS = ["tuliskon", "baen", "sapai", "angko", "anggo", "salolot", "karejo", "satiop", "sala"];
 const WORDS = [...BASICS, "torus", "sarak", "adong", "bontuk", "pili", "cubo", "etong"];
 const EXERCISE = "# Tulis jawabanmu di sini\n";
 

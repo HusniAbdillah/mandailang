@@ -7,7 +7,7 @@ import { EditorState, type Extension } from "@codemirror/state";
 import type { GlossaryEntry } from "../engine/wasm.ts";
 
 const UNIT = "    ";
-const OPENS_BLOCK = /^\s*(anggo|salolot|ganop|karejo|cubo)(?![\p{L}\p{N}_])/u;
+const OPENS_BLOCK = /^\s*(anggo|salolot|satiop|karejo|cubo)(?![\p{L}\p{N}_])/u;
 /** The name after `anggo sala` must not be the beginning of `dohot` or `sanga`. */
 const CLOSES_BLOCK =
   /^\s*(sidung|anggo\s+inda|anggo\s+sala\s+(?!(?:do?h?o?t?|sa?n?g?a?)(?![\p{L}\p{N}_]))[\p{L}_][\p{L}\p{N}_]*)\s*(#.*)?$/u;
