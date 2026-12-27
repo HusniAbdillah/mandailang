@@ -1,6 +1,8 @@
-//! Lists and texts as sequences: indexing, slicing, repeating, unpacking, and
-//! going through the items one by one.
+//! Indexing, slicing, repeating, unpacking, and going through the items of a
+//! value one by one.
 
+use super::collection::{copy_within, key, reveal};
+use super::value::Key;
 use super::{Text, Value, number, ops};
 use crate::MAX_SIZE;
 use crate::diagnostics::{Error, Result};
@@ -21,11 +23,36 @@ pub fn get(target: &Value, index: &Value) -> Result<Value> {
             let c = t.character(position).expect("position is within the text");
             Ok(Value::character(c))
         }
+        Value::Map(m) => {
+            // Only used to compare, so it need not be copied.
+            let found = m.0.borrow().get(&Key(index.clone())).cloned();
+            found.ok_or_else(|| Error::missing_key(index))
+        }
         _ => Err(not_a_sequence(target)),
     }
 }
 
+/// `isi(target, index, fallback)`
+pub(super) fn get_or(target: &Value, index: &Value, fallback: &Value) -> Result<Value> {
+    use crate::diagnostics::ErrorCode;
+    match get(target, index) {
+        Err(e) if e.code == ErrorCode::Index => Ok(fallback.clone()),
+        result => result,
+    }
+}
+
 pub fn set(target: &Value, index: &Value, value: Value) -> Result<()> {
+    if let Value::Map(m) = target {
+        let key = key(index)?;
+        let mut entries = m.0.borrow_mut();
+        if entries.len() >= MAX_SIZE {
+            return Err(Error::list_too_long());
+        }
+        let previous = entries.insert(key, value);
+        drop(entries);
+        drop(previous);
+        return Ok(());
+    }
     let Value::List(d) = target else {
         return Err(not_changeable(target));
     };
@@ -40,6 +67,10 @@ pub fn set(target: &Value, index: &Value, value: Value) -> Result<()> {
 
 /// `target[index] op= value`
 pub fn update(target: &Value, index: &Value, op: BinaryOp, value: &Value) -> Result<()> {
+    if let Value::Map(_) = target {
+        let current = get(target, index)?;
+        return set(target, index, ops::binary(op, &current, value)?);
+    }
     let Value::List(d) = target else {
         return Err(not_changeable(target));
     };
@@ -78,15 +109,22 @@ pub fn slice(target: &Value, start: &Value, end: Option<&Value>, inclusive: bool
     }
     let range = first as usize..past as usize;
     Ok(match target {
-        Value::List(d) => Value::list(d.0.borrow()[range].to_vec()),
+        Value::List(d) => Value::list(d.0.borrow().range(range).cloned().collect::<Vec<_>>()),
         Value::Text(t) => Value::text(t.slice(range)),
         _ => unreachable!("checked above"),
     })
 }
 
 /// Returns the item at `cursor` and moves the cursor past it, or `None` at
-/// the end. Start with 0. Items added during the loop are visited too.
-pub fn next_item(target: &Value, cursor: &mut i64) -> Result<Option<Value>> {
+/// the end. Start with 0. Items added to a list during the loop are visited
+/// too; a map, set, or heap is walked as it was at the start. With `pairs`, a
+/// map gives its values along with the keys.
+pub fn next_item(target: &mut Value, cursor: &mut i64, pairs: bool) -> Result<Option<Value>> {
+    if *cursor == 0
+        && let Some(items) = snapshot(target, pairs)
+    {
+        *target = Value::list(items);
+    }
     let at = *cursor as usize;
     Ok(match target {
         Value::List(d) => {
@@ -101,12 +139,31 @@ pub fn next_item(target: &Value, cursor: &mut i64) -> Result<Option<Value>> {
         _ => {
             return Err(Error::type_mismatch(
                 format!(
-                    "ganop memerlukan list, teks, atau rentang, bukan {}",
+                    "ganop memerlukan list, teks, map, set, atau rentang, bukan {}",
                     target.type_name()
                 ),
                 "Untuk menghitung dari 0 sampai sebelum n, tulis ganop i : 0..n.",
             ));
         }
+    })
+}
+
+/// The items of a collection that cannot be walked by position.
+pub(super) fn snapshot(collection: &Value, pairs: bool) -> Option<Vec<Value>> {
+    Some(match collection {
+        Value::Map(m) if pairs => {
+            let pair = |(k, v): (&Key, &Value)| Value::list([reveal(k), v.clone()]);
+            m.0.borrow().iter().map(pair).collect()
+        }
+        Value::Map(m) => m.0.borrow().keys().map(reveal).collect(),
+        Value::Set(s) => s.0.borrow().iter().map(reveal).collect(),
+        Value::Heap(h) => {
+            let items = h.0.borrow();
+            let mut items: Vec<_> = items.iter().map(|item| &item.0).collect();
+            items.sort();
+            items.into_iter().map(reveal).collect()
+        }
+        _ => return None,
     })
 }
 
@@ -131,7 +188,7 @@ pub fn unpack(value: &Value, names: usize) -> Result<Vec<Value>> {
     if items.len() != names {
         return Err(Error::unpack(names, items.len()));
     }
-    Ok(items.clone())
+    Ok(items.iter().cloned().collect())
 }
 
 /// `list * times`. Inner lists are copied, so that changing one row of a
@@ -152,33 +209,14 @@ pub(super) fn repeat(list: &Value, times: i64) -> Result<Value> {
     if !items.is_empty() {
         for _ in 0..times {
             for item in items.iter() {
-                out.push(copy(item, 0, &mut room)?);
+                out.push(copy_within(item, 0, &mut room)?);
             }
         }
     }
     Ok(Value::list(out))
 }
 
-fn copy(value: &Value, depth: usize, room: &mut usize) -> Result<Value> {
-    if *room == 0 {
-        return Err(Error::list_too_long());
-    }
-    *room -= 1;
-    let Value::List(d) = value else {
-        return Ok(value.clone());
-    };
-    if depth >= MAX_DEPTH {
-        return Err(Error::limit(
-            "list yang diulang bertingkat terlalu dalam",
-            "Buat isinya satu per satu di dalam ganop.",
-        ));
-    }
-    let items = d.0.borrow();
-    let items: Result<Vec<_>> = items.iter().map(|i| copy(i, depth + 1, room)).collect();
-    items.map(Value::list)
-}
-
-fn position(index: &Value, kind: &str, len: usize) -> Result<usize> {
+pub(super) fn position(index: &Value, kind: &str, len: usize) -> Result<usize> {
     let hint = "Tulis misalnya d[0] untuk isi pertama.";
     match index {
         Value::Int(n) => usize::try_from(*n)
@@ -211,7 +249,7 @@ fn bound(value: &Value) -> Result<i64> {
 fn not_a_sequence(value: &Value) -> Error {
     Error::type_mismatch(
         format!(
-            "tanda [ ] hanya untuk list dan teks, bukan {}",
+            "tanda [ ] hanya untuk list, teks, dan map, bukan {}",
             value.type_name()
         ),
         "Buat list dengan kurung siku, misalnya baen d = [1, 2, 3].",
