@@ -58,15 +58,15 @@ fn mdl001_syntax() {
     check("anggo botul:\nsidung", Syntax, 1, "Hapus \":\"");
     check("// catatan", Syntax, 1, "#");
     // Loops
-    check("tuliskon 1\nganop x : [1]\ntuliskon x", Syntax, 2, "sidung");
-    check("ganop x [1]\nsidung", Syntax, 1, "ganop x : list");
-    check("ganop : [1]\nsidung", Syntax, 1, "ganop x : list");
-    check("ganop i : 1..\nsidung", Syntax, 1, "Lengkapi");
+    check("tuliskon 1\nsatiop x : [1]\ntuliskon x", Syntax, 2, "sidung");
+    check("satiop x [1]\nsidung", Syntax, 1, "satiop x : list");
+    check("satiop : [1]\nsidung", Syntax, 1, "satiop x : list");
+    check("satiop i : 1..\nsidung", Syntax, 1, "Lengkapi");
     check("honti", Syntax, 1, "perulangan");
-    check("ganop x : [1]\nsidung\ntorus", Syntax, 3, "perulangan");
+    check("satiop x : [1]\nsidung\ntorus", Syntax, 3, "perulangan");
     check("baen a, a = [1, 2]", Syntax, 1, "berbeda");
-    check("baen d = 1..3", Syntax, 1, "ganop");
-    check("baen d = [1]\nd[0..1] = 2", Syntax, 2, "ganop");
+    check("baen d = 1..3", Syntax, 1, "satiop");
+    check("baen d = [1]\nd[0..1] = 2", Syntax, 2, "satiop");
     // Handling errors
     check("cubo\nsidung", Syntax, 1, "anggo sala e");
     check("cubo\ntuliskon 1", Syntax, 1, "sidung");
@@ -164,7 +164,8 @@ fn mdl001_suggests_the_mandailing_word() {
     check("print \"a\"", Syntax, 1, "tuliskon");
     check("jika botul", Syntax, 1, "anggo");
     check("suratkn 1", Syntax, 1, "tuliskon");
-    check("untuk i : 0..3", Syntax, 1, "ganop");
+    check("untuk i : 0..3", Syntax, 1, "satiop");
+    check("ganop i : 0..3", Syntax, 1, "satiop");
     check("break", Syntax, 1, "honti");
     check("tuliskon botul manang sala", Syntax, 1, "sanga");
 }
@@ -243,8 +244,8 @@ fn mdl003_type_mismatch() {
     check("tuliskon (-4) ** 0.5", Type, 1, "akarnya");
     check("tuliskon [0] * -1", Type, 1, "0 atau lebih");
     check("tuliskon 3 * [0]", Type, 1, "[0] * 5");
-    check("ganop i : 5\nsidung", Type, 1, "0..n");
-    check("ganop i : 0..2.5\nsidung", Type, 1, "0..9");
+    check("satiop i : 5\nsidung", Type, 1, "0..n");
+    check("satiop i : 0..2.5\nsidung", Type, 1, "0..9");
     check("baen a, b = 5", Type, 1, "sarak");
     check("susun([1, \"a\"])", Type, 1, "sejenis");
     check("tuliskon menek(1, botul)", Type, 1, "sejenis");
@@ -269,7 +270,7 @@ fn mdl003_type_mismatch() {
     check("tuliskon {1} < {2}", Type, 1, "jenisnya sama");
     check("tuliskon itoru(5, 1)", Type, 1, "itoru(lugut(");
     check("tuliskon itoru([1, \"a\"], 1)", Type, 1, "sejenis");
-    check("ganop a, b : [1]\nsidung", Type, 1, "sarak");
+    check("satiop a, b : [1]\nsidung", Type, 1, "sarak");
     // Records and functions
     check("tuliskon 5 .x", Type, 1, ".x()");
     check("baen x = 5\ntuliskon x(1)", Type, 2, "pakai *");
@@ -335,7 +336,7 @@ fn mdl005_arity() {
     check("tuliskon menek()", Arity, 1, "paling sedikit 1");
     check("baen a, b = [1, 2, 3]", Arity, 1, "banyaknya nama");
     check("baen a = 1\na, a = 1, 2, 3", Arity, 2, "banyaknya nama");
-    check("ganop a, b : [[1]]\nsidung", Arity, 1, "banyaknya nama");
+    check("satiop a, b : [[1]]\nsidung", Arity, 1, "banyaknya nama");
     check("bontuk T(x)\ntuliskon T()", Arity, 2, "1 nilai");
     check("tuliskon (karejo(a): a)()", Arity, 1, "1 nilai");
     check("tuliskon pili([1])", Arity, 1, "2 nilai");
@@ -493,7 +494,7 @@ fn hostile_nesting_is_rejected_without_overflow() {
     for wrap in ["{1: d}", "T(d)", "bungkus(d)"] {
         let outcome = common::run(
             &format!(
-                "bontuk T(x)\nkarejo bungkus(d)\nmulak karejo(): d\nsidung\nbaen d = 0\nganop i : 0..50000\nd = {wrap}\nsidung\nd = 0"
+                "bontuk T(x)\nkarejo bungkus(d)\nmulak karejo(): d\nsidung\nbaen d = 0\nsatiop i : 0..50000\nd = {wrap}\nsidung\nd = 0"
             ),
             "",
         );

@@ -5,7 +5,7 @@ karejo dua_kali(n)
 sidung
 
 karejo ulangi(f, kali, n)
-    ganop i : 0..kali
+    satiop i : 0..kali
         n = f(n)
     sidung
     mulak n
@@ -37,7 +37,7 @@ tuliskon kata, gonti([3, 4], tulisan)
 
 # Unnamed functions take along what the variables around them hold.
 baen buatan = []
-ganop i : 1..=3
+satiop i : 1..=3
     baen kuadrat = i * i
     tamba(buatan, karejo(x): x * kuadrat + i)
 sidung

@@ -2,7 +2,7 @@
 baen d = angko(sarak(sapai))
 baen terbaik = d[0]
 baen sekarang = 0
-ganop x : d
+satiop x : d
     sekarang = godang(sekarang + x, x)
     terbaik = godang(terbaik, sekarang)
 sidung

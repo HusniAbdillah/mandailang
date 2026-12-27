@@ -38,7 +38,7 @@ tuliskon next_permutation(kosongan), next_permutation(satu), satu
 
 tuliskon permutations([3, 1, 2])
 tuliskon permutations("aab"), permutations({2, 1}), permutations([])
-ganop p : permutations(["anak", "boru"])
+satiop p : permutations(["anak", "boru"])
     tuliskon padomu(p, " ")
 sidung
 tuliskon bahat(permutations("abcdefgh"))

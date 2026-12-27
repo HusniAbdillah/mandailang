@@ -17,6 +17,6 @@ sidung
 
 baen n = angko(sapai)
 baen d = angko(sarak(sapai))
-ganop x : angko(sarak(sapai))
+satiop x : angko(sarak(sapai))
     tuliskon cari(d, x)
 sidung

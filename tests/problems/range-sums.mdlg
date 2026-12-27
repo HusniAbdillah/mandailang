@@ -1,10 +1,10 @@
 # Jumlah di antara dua posisi, dengan jumlah awalan.
 baen n, q = angko(sarak(sapai))
 baen awalan = [0]
-ganop x : angko(sarak(sapai))
+satiop x : angko(sarak(sapai))
     tamba(awalan, awalan[bahat(awalan) - 1] + x)
 sidung
-ganop i : 0..q
+satiop i : 0..q
     baen a, b = angko(sarak(sapai))
     tuliskon awalan[b] - awalan[a - 1]
 sidung

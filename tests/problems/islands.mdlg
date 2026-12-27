@@ -1,7 +1,7 @@
 # Banyaknya petak yang terhubung, dengan rekursi.
 baen baris, kolom = angko(sarak(sapai))
 baen peta = []
-ganop i : 0..baris
+satiop i : 0..baris
     tamba(peta, sarak(sapai, ""))
 sidung
 
@@ -17,8 +17,8 @@ karejo hapus(i, j)
 sidung
 
 baen banyak = 0
-ganop i : 0..baris
-    ganop j : 0..kolom
+satiop i : 0..baris
+    satiop j : 0..kolom
         anggo hapus(i, j) > 0
             banyak += 1
         sidung

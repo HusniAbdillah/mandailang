@@ -6,7 +6,7 @@ tuliskon s, bahat(s), adong(s, 2), apus(s, 2), apus(s, 2), s
 tuliskon {1, 2} | {2, 3}, {1, 2} & {2, 3}, {1, 2} ^ {2, 3}, {1, 2} - {2, 3}
 tuliskon lugut(), bahat(lugut()), lugut([2, 1, 2]), lugut("horas"), list({2, 1}), {1, 2} == {2, 1}
 tuliskon itoru(s, 2), iginjang(s, 2), itoru(s, -1), iginjang(s, 9)
-ganop x : {"b", "a"}
+satiop x : {"b", "a"}
     tuliskon x
 sidung
 tuliskon menek({4, 2}), godang({4, 2}), etong({4, 2}), padomu({4, 2}, "+")

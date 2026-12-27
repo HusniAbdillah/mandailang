@@ -5,10 +5,10 @@ stok["dolok"] = 1
 stok["aek"] += 1
 stok.tao = stok.tao * 2
 tuliskon stok, bahat(stok), stok.aek
-ganop nama : stok
+satiop nama : stok
     tuliskon nama
 sidung
-ganop nama, banyak : stok
+satiop nama, banyak : stok
     tuliskon "\(nama) = \(banyak)"
 sidung
 
@@ -25,14 +25,14 @@ baen k = [1, 2]
 baen peta = {k: "awal"}
 tamba(k, 3)
 tuliskon peta, adong(peta, [1, 2]), adong(peta, k)
-ganop kunci : peta
+satiop kunci : peta
     tamba(kunci, 9)
 sidung
 tuliskon peta
 
 # The loop walks the map as it was at the start.
 baen hitung = {1: 1, 2: 2}
-ganop i, n : hitung
+satiop i, n : hitung
     hitung[i + 10] = n
     apus(hitung, i)
 sidung

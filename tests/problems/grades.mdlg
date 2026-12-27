@@ -1,5 +1,5 @@
 # Nilai huruf dari nilai angka.
-ganop nilai : angko(sarak(sapai))
+satiop nilai : angko(sarak(sapai))
     anggo nilai >= 85
         tuliskon "A"
     anggo inda anggo nilai >= 70

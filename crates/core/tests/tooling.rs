@@ -35,7 +35,7 @@ cubo
     sidung
 anggo sala e
     susun(m.a, karejo(x): -x)
-    ganop k, v : m
+    satiop k, v : m
         torus
     sidung
 sidung

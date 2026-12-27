@@ -10,7 +10,7 @@ tuliskon big(5) == 5, big(5) < 5.5, 4.5 < big(5), big(5) != big(6), a > 92233720
 tuliskon menek(a, b, 3), godang([a, 1.5, b]), etong([a, 1, b]), gcd(a, 30), lcm(big(10) ** 20, 15), gcd([b, 0]), lcm(a, 0)
 
 baen c = big(1)
-ganop i : 1..=30
+satiop i : 1..=30
     c *= i
 sidung
 tuliskon c

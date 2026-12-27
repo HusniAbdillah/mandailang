@@ -2,7 +2,7 @@
 baen n = angko(sapai)
 baen d = angko(sarak(sapai))
 baen total = 0
-ganop x : d
+satiop x : d
     total += x
 sidung
 tuliskon padomu([menek(d), godang(d), total / n], " ")

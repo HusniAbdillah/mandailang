@@ -7,7 +7,7 @@ tamba(m, 4)
 tamba(m, 5)
 tuliskon m, menek(m), godang(m), etong(m)
 tuliskon itoru(m, 2), iginjang(m, 2), itoru(m, 0), iginjang(m, 6), itoru(m, 5)
-ganop x : m
+satiop x : m
     tuliskon x
 sidung
 tuliskon list(m), lugut(m), balik(m), padomu(m, "-"), susunan(m)
@@ -34,7 +34,7 @@ tuliskon p
 
 # The largest item that is not above a limit, taken away again and again.
 baen tiket = multiset([5, 3, 7, 8, 5])
-ganop uang : [4, 8, 3]
+satiop uang : [4, 8, 3]
     baen harga = itoru(tiket, uang)
     anggo harga == kosong
         tuliskon -1

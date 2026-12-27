@@ -1,7 +1,7 @@
 # Apakah kurungnya berpasangan, dengan list sebagai tumpukan.
 karejo berpasangan(t)
     baen tumpukan = []
-    ganop c : t
+    satiop c : t
         anggo c == "(" sanga c == "["
             tamba(tumpukan, c)
             torus
@@ -19,6 +19,6 @@ karejo berpasangan(t)
     mulak bahat(tumpukan) == 0
 sidung
 
-ganop t : sarak(sapai)
+satiop t : sarak(sapai)
     tuliskon berpasangan(t)
 sidung

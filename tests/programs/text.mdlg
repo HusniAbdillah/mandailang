@@ -15,7 +15,7 @@ tuliskon padomu(sarak("so ra h", ""))
 tuliskon padomu([])
 
 baen gabungan = ""
-ganop i : 0..5
+satiop i : 0..5
     gabungan += tulisan(i)
     baen salinan = gabungan
     salinan += "!"
@@ -25,7 +25,7 @@ gabungan += gabungan
 tuliskon gabungan
 
 karejo palindrom(t)
-    ganop i : 0..bahat(t) // 2
+    satiop i : 0..bahat(t) // 2
         anggo t[i] != t[bahat(t) - 1 - i]
             mulak sala
         sidung

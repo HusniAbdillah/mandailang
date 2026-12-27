@@ -1,7 +1,7 @@
 # Balik urutan kata dan huruf.
 karejo terbalik(d)
     baen hasil = []
-    ganop i : 1..=bahat(d)
+    satiop i : 1..=bahat(d)
         tamba(hasil, d[bahat(d) - i])
     sidung
     mulak hasil

@@ -4,7 +4,7 @@ susun(d)
 baen terbaik = 0
 baen jawaban = d[0]
 baen berturut = 0
-ganop i : 0..bahat(d)
+satiop i : 0..bahat(d)
     anggo i > 0 dohot d[i] == d[i - 1]
         berturut += 1
     anggo inda

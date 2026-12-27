@@ -13,6 +13,6 @@ karejo prima(n)
     mulak botul
 sidung
 
-ganop n : angko(sarak(sapai))
+satiop n : angko(sarak(sapai))
     tuliskon prima(n)
 sidung

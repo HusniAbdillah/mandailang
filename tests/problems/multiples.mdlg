@@ -1,7 +1,7 @@
 # Jumlah kelipatan 3 atau 5 di bawah n.
 baen n = angko(sapai)
 baen total = 0
-ganop i : 1..n
+satiop i : 1..n
     anggo i % 3 == 0 sanga i % 5 == 0
         total += i
     sidung

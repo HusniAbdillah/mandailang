@@ -1,30 +1,30 @@
 # Every kind of loop, and leaving them early with locals still alive.
-ganop i : 0..3
+satiop i : 0..3
     tuliskon i
 sidung
-ganop i : 1..=3
+satiop i : 1..=3
     i *= 10
     tuliskon i
 sidung
-ganop i : 3..0
+satiop i : 3..0
     tuliskon "never"
 sidung
-ganop i : 9223372036854775806..=9223372036854775807
+satiop i : 9223372036854775806..=9223372036854775807
     tuliskon i
 sidung
 
-ganop buah : ["pisang", "durian"]
-    ganop huruf : buah[0..2]
+satiop buah : ["pisang", "durian"]
+    satiop huruf : buah[0..2]
         tuliskon huruf
     sidung
 sidung
-ganop huruf : "né ᯄ"
+satiop huruf : "né ᯄ"
     tuliskon "[" + huruf + "]"
 sidung
 
 # A list may grow while it is walked, which makes it a queue.
 baen antrean = [1]
-ganop n : antrean
+satiop n : antrean
     anggo n < 20
         tamba(antrean, n * 2)
         tamba(antrean, n * 3)
@@ -33,7 +33,7 @@ sidung
 tuliskon antrean
 
 karejo faktor(n)
-    ganop i : 2..n
+    satiop i : 2..n
         baen sisa = n % i
         anggo sisa != 0
             torus
@@ -47,9 +47,9 @@ tuliskon [faktor(91), faktor(97)]
 
 karejo cari(tabel, nilai)
     baen kunjungan = 0
-    ganop baris : tabel
+    satiop baris : tabel
         baen n = 0
-        ganop isi : baris
+        satiop isi : baris
             baen dua = isi * 2
             kunjungan += 1
             anggo dua == nilai * 2
@@ -88,7 +88,7 @@ karejo nilai(n)
         mulak "D"
     sidung
 sidung
-ganop n : [95, 85, 75, 65]
+satiop n : [95, 85, 75, 65]
     tuliskon nilai(n)
 sidung
 tuliskon i

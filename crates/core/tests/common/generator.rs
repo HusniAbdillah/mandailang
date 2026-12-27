@@ -202,7 +202,7 @@ impl Generator {
             }
             20 | 21 => {
                 let sequence = self.sequence();
-                self.line(&format!("ganop k, {name} : {sequence}\ntuliskon k"));
+                self.line(&format!("satiop k, {name} : {sequence}\ntuliskon k"));
                 self.loop_body(depth, in_function);
             }
             22 | 23 => {
@@ -225,7 +225,7 @@ impl Generator {
                     1 => format!("{}..={}", self.pick(3), self.pick(5)),
                     _ => self.sequence(),
                 };
-                self.line(&format!("ganop {name} : {sequence}"));
+                self.line(&format!("satiop {name} : {sequence}"));
                 self.loop_body(depth, in_function);
             }
             _ => {

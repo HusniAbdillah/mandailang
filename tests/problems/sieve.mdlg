@@ -2,7 +2,7 @@
 baen n = angko(sapai)
 baen prima = [botul] * (n + 1)
 baen banyak = 0
-ganop i : 2..=n
+satiop i : 2..=n
     anggo !prima[i]
         torus
     sidung
