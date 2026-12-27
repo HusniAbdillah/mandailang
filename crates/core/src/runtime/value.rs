@@ -72,8 +72,8 @@ impl Value {
                 }
                 f.write_str("\"")
             }
-            Value::Bool(true) => f.write_str("tutu"),
-            Value::Bool(false) => f.write_str("gabus"),
+            Value::Bool(true) => f.write_str("botul"),
+            Value::Bool(false) => f.write_str("sala"),
             Value::List(d) => {
                 let address = Rc::as_ptr(d);
                 if parents.contains(&address) || parents.len() >= MAX_DISPLAY_DEPTH {

@@ -22,15 +22,15 @@ pub enum Keyword {
 /// Every keyword. The web editor and the VS Code grammar are tested against this list.
 pub const KEYWORDS: [(&str, Keyword); 13] = [
     ("baen", Keyword::Let),
-    ("suratkon", Keyword::Print),
+    ("tuliskon", Keyword::Print),
     ("sapai", Keyword::Ask),
     ("anggo", Keyword::If),
     ("inda", Keyword::Inda),
     ("salolot", Keyword::While),
     ("karejo", Keyword::Function),
     ("mulak", Keyword::Return),
-    ("tutu", Keyword::True),
-    ("gabus", Keyword::False),
+    ("botul", Keyword::True),
+    ("sala", Keyword::False),
     ("dohot", Keyword::And),
     ("sanga", Keyword::Or),
     ("sidung", Keyword::End),

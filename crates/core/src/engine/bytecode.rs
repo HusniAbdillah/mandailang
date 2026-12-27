@@ -41,9 +41,9 @@ pub enum Op {
     /// Backward jump; the only one besides calls that consumes budget.
     Loop(u32),
     JumpIfFalse(u32),
-    /// If the top is `gabus`, keep it and jump; otherwise drop it.
+    /// If the top is `sala`, keep it and jump; otherwise drop it.
     AndThen(u32),
-    /// If the top is `tutu`, keep it and jump; otherwise drop it.
+    /// If the top is `botul`, keep it and jump; otherwise drop it.
     OrElse(u32),
     AssertBool,
 

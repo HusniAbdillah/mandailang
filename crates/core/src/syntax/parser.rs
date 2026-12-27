@@ -258,7 +258,7 @@ impl Parser {
                 if !self.in_function {
                     return Err(Error::syntax(
                         "mulak hanya boleh di dalam karejo",
-                        "Untuk menampilkan nilai, pakai suratkon.",
+                        "Untuk menampilkan nilai, pakai tuliskon.",
                     )
                     .at(line));
                 }
@@ -286,7 +286,7 @@ impl Parser {
             _ => {
                 return Err(Error::syntax(
                     format!("baris tidak bisa diawali {}", self.describe()),
-                    "Awali dengan perintah seperti baen, suratkon, anggo, atau salolot.",
+                    "Awali dengan perintah seperti baen, tuliskon, anggo, atau salolot.",
                 )
                 .at(line));
             }
@@ -399,7 +399,7 @@ impl Parser {
                 if !self.eat_symbol("=") {
                     return Err(Error::syntax(
                         "nilai ini tidak dipakai untuk apa pun",
-                        format!("Tampilkan dengan suratkon, atau ubah dengan {name}[...] = nilai."),
+                        format!("Tampilkan dengan tuliskon, atau ubah dengan {name}[...] = nilai."),
                     )
                     .at(line));
                 }
@@ -420,7 +420,7 @@ impl Parser {
                 } else {
                     Err(Error::syntax(
                         "nilai ini tidak dipakai untuk apa pun",
-                        "Simpan dengan baen atau tampilkan dengan suratkon.",
+                        "Simpan dengan baen atau tampilkan dengan tuliskon.",
                     )
                     .at(line))
                 }
@@ -433,7 +433,7 @@ impl Parser {
                     ),
                     None => (
                         format!("\"{name}\" sendirian bukan perintah"),
-                        format!("Tulis {name} = nilai, atau suratkon {name}."),
+                        format!("Tulis {name} = nilai, atau tuliskon {name}."),
                     ),
                 };
                 Err(Error::syntax(reason, hint).at(line))
