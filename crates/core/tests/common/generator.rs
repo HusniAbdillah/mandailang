@@ -23,23 +23,26 @@ impl Generator {
 
     fn expr(&mut self, depth: u32) -> String {
         if depth == 0 {
-            return match self.pick(9) {
-                0 | 1 => self.pick(5).to_string(),
-                2 => "\"t\"".into(),
-                3 => ["botul", "sala"][self.pick(2) as usize].into(),
-                4 => [
-                    "[1, 2]",
-                    "kosong",
-                    "{1: 2, \"t\": [0]}",
-                    "{3, 1}",
-                    "T(1, 2)",
-                    "f",
-                    "heap([2, 1])",
-                    "multiset([2, 1, 2])",
-                    "big(7)",
-                ][self.pick(9) as usize]
-                    .into(),
-                _ => self.name().into(),
+            return match self.pick(40) {
+                0 => "9223372036854775807".into(),
+                n => match n % 9 {
+                    0 | 1 => self.pick(5).to_string(),
+                    2 => "\"t\"".into(),
+                    3 => ["botul", "sala"][self.pick(2) as usize].into(),
+                    4 => [
+                        "[1, 2]",
+                        "kosong",
+                        "{1: 2, \"t\": [0]}",
+                        "{3, 1}",
+                        "T(1, 2)",
+                        "f",
+                        "heap([2, 1])",
+                        "multiset([2, 1, 2])",
+                        "big(7)",
+                    ][self.pick(9) as usize]
+                        .into(),
+                    _ => self.name().into(),
+                },
             };
         }
         let d = depth - 1;
@@ -165,7 +168,18 @@ impl Generator {
             }
             10 => self.line(&format!("susun({name})")),
             0 | 1 => self.line(&format!("baen {name} = {e}")),
-            2 => self.line(&format!("{name} = {e}")),
+            2 => {
+                let line = match self.pick(2) {
+                    0 => format!("{name} = {e}"),
+                    _ => {
+                        let op = ["+", "-", "*", "|", "<<", "=="][self.pick(6) as usize];
+                        // The right side may use the name of a function.
+                        let target = if self.pick(12) == 0 { "f" } else { name };
+                        format!("{target} = {target} {op} {e}")
+                    }
+                };
+                self.line(&line);
+            }
             3 | 4 => self.line(&format!("tuliskon {e}")),
             5 if in_function => self.line(&format!("mulak {e}")),
             5 => self.line(&format!("g({e}, 1)")),
