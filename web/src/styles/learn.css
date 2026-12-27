@@ -1,0 +1,180 @@
+/* Contents, one lesson, and the editor. Side by side they fill the window and
+   scroll on their own; on small screens they follow each other. */
+.contents a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.contents ol,
+.contents ul {
+  padding: 0;
+  list-style: none;
+}
+
+.contents-button {
+  margin-bottom: 1rem;
+}
+
+.learn .contents .caption {
+  padding: 0 0.6rem 0.75rem;
+}
+
+.learn .contents a {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr;
+  gap: 0.75rem;
+  padding: 0.6rem;
+  border-radius: var(--control-radius);
+  line-height: 1.3;
+}
+
+.learn .contents a:hover {
+  background: rgb(255 250 243 / 5%);
+}
+
+.learn .contents a[aria-current] {
+  background: rgb(255 250 243 / 9%);
+  color: var(--ink);
+}
+
+.learn .contents code {
+  display: block;
+  color: var(--quiet);
+  font: 0.875rem / 1.5 var(--mono);
+}
+
+.learn .contents a[aria-current] code {
+  color: var(--omas-bright);
+}
+
+.lesson-mark {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.lesson-mark .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.lesson-mark.finished {
+  border-color: transparent;
+  background: var(--omas);
+  color: #1a1210;
+}
+
+.lesson {
+  padding: 1.5rem var(--gutter) 2rem;
+}
+
+.lesson h1 {
+  margin-bottom: 1.25rem;
+  font-size: clamp(1.875rem, 1.5rem + 1.4vw, 2.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+#lesson:focus {
+  outline: none;
+}
+
+#lesson > * + * {
+  margin-top: 1rem;
+}
+
+#lesson > p,
+#lesson > ol {
+  max-width: 38rem;
+  font-size: 1.125rem;
+}
+
+#lesson ol {
+  display: grid;
+  gap: 0.6rem;
+  padding-left: 1.4rem;
+}
+
+#lesson code,
+.prose :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border-radius: var(--chip-radius);
+  background: rgb(255 250 243 / 9%);
+  color: var(--omas-bright);
+  white-space: nowrap;
+  font: 0.92em var(--mono);
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem var(--gutter);
+  border-top: 1px solid var(--line);
+}
+
+.pager .button:last-child {
+  margin-left: auto;
+}
+
+.learn .playground-host {
+  height: min(38rem, calc(100dvh - var(--header)));
+}
+
+@media (min-width: 64rem) {
+  .learn {
+    display: grid;
+    grid-template: "lesson playground" minmax(0, 1fr) "pager playground" auto / minmax(20rem, 1fr) minmax(0, 1.35fr);
+    height: calc(100dvh - var(--header));
+    min-height: 32rem;
+  }
+
+  .lesson {
+    grid-area: lesson;
+    overflow-y: auto;
+  }
+
+  .pager {
+    grid-area: pager;
+  }
+
+  .learn .playground-host {
+    grid-area: playground;
+    border-left: 1px solid var(--line);
+    height: 100%;
+    min-height: 0;
+  }
+}
+
+@media (min-width: 80rem) {
+  .learn {
+    grid-template:
+      "contents lesson playground" minmax(0, 1fr)
+      "contents pager playground" auto / 17rem minmax(20rem, 1fr) minmax(0, 1.35fr);
+  }
+
+  .learn .contents {
+    position: static;
+    display: block;
+    grid-area: contents;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    padding: 1.5rem 0.75rem;
+    border-right: 1px solid var(--line);
+    background: none;
+    box-shadow: none;
+  }
+
+  .learn .contents-button {
+    display: none;
+  }
+
+  .lesson {
+    padding-top: 1.75rem;
+  }
+}
