@@ -61,7 +61,7 @@ pub fn read_line(input: &mut impl BufRead) -> Option<String> {
     Some(text.trim_end_matches(['\r', '\n']).to_string())
 }
 
-/// `MANDAILANG_SEED` makes `acak` repeatable for tests and teaching.
+/// `MANDAILANG_SEED` makes `parbaeni` repeatable for tests and teaching.
 pub fn seed() -> u64 {
     env::var("MANDAILANG_SEED")
         .ok()
