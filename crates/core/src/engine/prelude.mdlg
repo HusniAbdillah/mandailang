@@ -1,0 +1,29 @@
+# Built-in functions that call a function of the program. They are written in
+# the language itself, so that such a call can pause like any other.
+
+karejo susun(d, f)
+    baen isi_d = __isi("susun", d)
+    baen kunci = []
+    ganop x : isi_d
+        tamba(kunci, f(x))
+    sidung
+    __susun(d, isi_d, kunci)
+sidung
+
+karejo gonti(d, f)
+    baen hasil = []
+    ganop x : __isi("gonti", d)
+        tamba(hasil, f(x))
+    sidung
+    mulak hasil
+sidung
+
+karejo pili(d, f)
+    baen hasil = []
+    ganop x : __isi("pili", d)
+        anggo f(x)
+            tamba(hasil, x)
+        sidung
+    sidung
+    mulak hasil
+sidung
