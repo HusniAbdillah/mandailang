@@ -4,11 +4,11 @@ Sembilan langkah pendek dari nol. Setiap contoh bisa langsung dijalankan di play
 
 ## 1. Menampilkan tulisan
 
-`suratkon` berarti "tuliskan". Apa pun setelahnya muncul di layar.
+`tuliskon` berarti "tuliskan". Apa pun setelahnya muncul di layar.
 
 ```mandailang
-suratkon "Horas!"
-suratkon 7 + 2
+tuliskon "Horas!"
+tuliskon 7 + 2
 ```
 
 ```hasil
@@ -26,8 +26,8 @@ Tulisan diapit kutip ganda. Angka dan hitungan tidak perlu kutip. Coba ganti isi
 baen huta = "Panyabungan"
 baen umur = 12
 umur = umur + 1
-suratkon huta
-suratkon umur
+tuliskon huta
+tuliskon umur
 ```
 
 ```hasil
@@ -43,7 +43,7 @@ Panyabungan
 
 ```mandailang jawaban=Rina
 baen nama = sapai "Ise goarmu? "
-suratkon "Horas, " + nama + "!"
+tuliskon "Horas, " + nama + "!"
 ```
 
 ```hasil
@@ -55,11 +55,11 @@ Horas, Rina!
 
 ## 4. Angka dan teks
 
-Jawaban dari `sapai` selalu berupa teks, juga ketika isinya angka. Ubah dulu dengan `angka(...)` sebelum dihitung. Kebalikannya `surat(...)`, yang mengubah angka menjadi teks supaya bisa disambung.
+Jawaban dari `sapai` selalu berupa teks, juga ketika isinya angka. Ubah dulu dengan `angko(...)` sebelum dihitung. Kebalikannya `tulisan(...)`, yang mengubah angka menjadi teks supaya bisa disambung.
 
 ```mandailang jawaban=12
-baen umur = angka(sapai "Umurmu berapa? ")
-suratkon "Lima tahun lagi umurmu " + surat(umur + 5)
+baen umur = angko(sapai "Umurmu berapa? ")
+tuliskon "Lima tahun lagi umurmu " + tulisan(umur + 5)
 ```
 
 ```hasil
@@ -76,9 +76,9 @@ baen hepeng = 20000
 baen arga = 15000
 
 anggo hepeng >= arga
-    suratkon "Uangnya cukup"
+    tuliskon "Uangnya cukup"
 anggo inda
-    suratkon "Uangnya kurang"
+    tuliskon "Uangnya kurang"
 sidung
 ```
 
@@ -95,7 +95,7 @@ Uangnya cukup
 ```mandailang
 baen i = 1
 salolot i <= 9
-    suratkon "Gordang " + surat(i)
+    tuliskon "Gordang " + tulisan(i)
     i = i + 1
 sidung
 ```
@@ -123,8 +123,8 @@ karejo luas(panjang, lebar)
     mulak panjang * lebar
 sidung
 
-suratkon "Luas saba: " + surat(luas(20, 15))
-suratkon "Luas bagas: " + surat(luas(8, 6))
+tuliskon "Luas saba: " + tulisan(luas(20, 15))
+tuliskon "Luas bagas: " + tulisan(luas(8, 6))
 ```
 
 ```hasil
@@ -136,15 +136,15 @@ Luas bagas: 48
 
 ## 8. Menyimpan banyak nilai
 
-Daftar ditulis di dalam kurung siku. Isinya dibaca dengan nomor urut yang dimulai dari 0. `ginjang(...)` ("panjang") menghitung isinya dan `tamba(...)` ("tambah") menambah isi di akhir.
+Daftar ditulis di dalam kurung siku. Isinya dibaca dengan nomor urut yang dimulai dari 0. `bahat(...)` ("banyak") menghitung isinya dan `tamba(...)` ("tambah") menambah isi di akhir.
 
 ```mandailang
 baen bilangan = ["sada", "dua", "tolu"]
 tamba(bilangan, "opat")
 
 baen i = 0
-salolot i < ginjang(bilangan)
-    suratkon surat(i + 1) + " = " + bilangan[i]
+salolot i < bahat(bilangan)
+    tuliskon tulisan(i + 1) + " = " + bilangan[i]
     i = i + 1
 sidung
 ```
@@ -162,7 +162,7 @@ Semua orang salah ketik. MandaiLang menyebut barisnya, artinya dalam bahasa Indo
 
 ```mandailang
 baen nama = "Rina"
-suratkon nma
+tuliskon nma
 ```
 
 ```hasil
