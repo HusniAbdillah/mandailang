@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Writes a version number everywhere it belongs and dates its section of
 # CHANGELOG.md, which has to exist already.
-# Usage: scripts/prepare-release.sh 0.2.0
+# Usage: scripts/prepare-release.sh 1.1.0
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 new=${1:-}
 if ! [[ $new =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "Usage: scripts/prepare-release.sh 0.2.0" >&2
+  echo "Usage: scripts/prepare-release.sh 1.1.0" >&2
   exit 2
 fi
 if ! grep -q "^## $new (" CHANGELOG.md; then

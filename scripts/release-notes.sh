@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prints the notes for one release: its section of CHANGELOG.md, then how to
 # install it.
-# Usage: scripts/release-notes.sh 0.1.0
+# Usage: scripts/release-notes.sh 1.0.0
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
