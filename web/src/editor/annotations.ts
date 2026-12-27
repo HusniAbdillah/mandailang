@@ -29,10 +29,12 @@ function decorate(view: EditorView, tokenizer: Tokenizer): DecorationSet {
   for (const { from, to } of view.visibleRanges) {
     let line = view.state.doc.lineAt(from);
     while (true) {
-      for (const { kind, text, start, entry } of tokenizer.line(line.text)) {
+      for (const { kind, text, start, entry, gap } of tokenizer.line(line.text)) {
         if (kind === "plain") continue;
         const at = line.from + start;
-        const attributes = entry ? { "data-gloss": entry.indonesian } : undefined;
+        const attributes: Record<string, string> = {};
+        if (entry) attributes["data-gloss"] = entry.indonesian;
+        if (gap) attributes["style"] = `--gap: ${gap}ch`;
         builder.add(at, at + text.length, Decoration.mark({ class: `token-${kind}`, attributes }));
       }
       if (line.to >= to || line.number === view.state.doc.lines) break;
