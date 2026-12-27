@@ -1,6 +1,6 @@
-// Draws a program and its output as one image for social media: upright, only
-// as tall as the program needs, or wide. The lit roof of the home page stays in
-// sight however long the program is.
+// Draws a program and its output as one image for social media: upright for
+// stories and status updates, or wide for posts. A short program is written
+// larger and stands in the middle; the lit roof of the home page follows it.
 
 import type { Token, Tokenizer } from "../editor/tokens.ts";
 import { type Point, roofPicture } from "../ornament/roof-light.ts";
@@ -23,14 +23,15 @@ interface Box {
 
 interface Layout {
   width: number;
+  height: number;
   roofScale: number;
   /** The room for the windows. */
   room: { x: number; width: number; most: number };
   /** The output stands below the program, or beside it. */
   stacked: boolean;
   outputWidth: number;
-  /** The least it takes when it has many lines, and the most. */
-  outputHeight: Range;
+  /** The least the output takes when it has many lines. */
+  leastOutput: number;
   /** Whether the logo is centred. */
   centred: boolean;
   /** Arranges the picture around windows of this height. */
@@ -38,7 +39,6 @@ interface Layout {
 }
 
 interface Frame {
-  height: number;
   /** Where the boards of the roof cross. */
   apex: Point;
   /** The top of the windows and of the logo. */
@@ -60,69 +60,54 @@ const LOGO_HEIGHT = 76;
 const LAYOUTS: Record<Shape, Layout> = {
   upright: {
     width: 1080,
+    height: 1920,
     roofScale: 2,
     room: { x: 64, width: 952, most: 1186 },
     stacked: true,
     outputWidth: 952,
-    outputHeight: { least: 331, most: 646 },
+    leastOutput: 331,
     centred: true,
     frame: uprightFrame,
   },
   wide: {
     width: 1920,
+    height: 1080,
     roofScale: 1.75,
     room: { x: 110, width: 1700, most: 800 },
     stacked: false,
     outputWidth: 570,
-    outputHeight: { least: 646, most: 646 },
+    leastOutput: 646,
     centred: false,
     frame: wideFrame,
   },
 };
 
-/** Sixteen by nine, or lower for a short program. */
 function wideFrame(windows: number): Frame {
-  const above = 196;
-  const around = above + 84;
-  const height = Math.round(Math.min(Math.max(windows + around, 800), 1080));
-  return { height, apex: { x: 1525, y: 190 }, windows: above + (height - around - windows) / 2, logo: 72 };
+  return { apex: { x: 1525, y: 190 }, windows: 196 + (800 - windows) / 2, logo: 72 };
 }
 
-/** Heights of the upright picture: a square, a post in a feed, and a story. */
-const SQUARE = 1080;
-const POST = 1350;
-const STORY = 1920;
+/** Apps cover the top and bottom of a story with their own controls. */
+const CLEAR = { top: 400, bottom: 1720 };
 
-/**
- * A short program makes a short picture. The taller it gets, the more room it
- * leaves above and below, where apps put their own controls on a story.
- */
 function uprightFrame(windows: number): Frame {
-  const above = { least: 300, most: 400 };
-  const below = { least: 70, most: 200 };
   const logo = 58 + LOGO_HEIGHT;
-  const least = above.least + windows + logo + below.least;
-  const growth = (above.most - above.least + below.most - below.least) / (STORY - POST);
-  const wanted = least <= POST ? least : POST + (least - POST) / (1 - growth);
-  const height = Math.round(Math.min(Math.max(wanted, SQUARE), STORY));
-  const progress = Math.max(height - POST, 0) / (STORY - POST);
-  const bottom = height - below.least - progress * (below.most - below.least);
-  const top = bottom - logo - windows;
-  return { height, apex: { x: 540, y: top - 190 }, windows: top, logo: bottom - LOGO_HEIGHT };
+  const spare = CLEAR.bottom - CLEAR.top - windows - logo;
+  const top = CLEAR.top + spare / 2;
+  // With room to spare, more of the roof rises above the windows.
+  return { apex: { x: 540, y: top - 190 - spare / 5 }, windows: top, logo: top + windows + 58 };
 }
 
 const GAP = 40;
 const PADDING = 52;
 
-const CODE_SIZE: Range = { least: 25, most: 56 };
+const CODE_SIZE: Range = { least: 25, most: 76 };
 /** At this size and below, a long line is folded rather than drawn smaller. */
 const FOLD_SIZE = 32;
-/** The smallest size that is easy to read on a phone. */
-const EASY_SIZE = 27;
 /** Row heights relative to the font size: with a meaning below, without one, and empty. */
 const ROW = { annotated: 2.05, plain: 1.6, empty: 0.9 };
-const OUTPUT_SIZE = 33;
-const OUTPUT_ROW = 51;
+const OUTPUT_SIZE: Range = { least: 33, most: 56 };
+/** Relative to the size of the output. */
+const OUTPUT_ROW = 1.45;
 
 const SANS = '"Host Grotesk Variable", sans-serif';
 const MONO = '"Geist Mono Variable", monospace';
@@ -158,19 +143,20 @@ export async function drawCard(canvas: HTMLCanvasElement, content: CardContent, 
   const windows = arrange(context, content, layout);
   const frame = layout.frame(windows.height);
   canvas.width = layout.width;
-  canvas.height = frame.height;
+  canvas.height = layout.height;
 
   drawBackground(context, layout, frame);
   drawLogo(context, logo, layout, frame);
   drawCode(context, windows.code, { ...windows.codeBox, y: windows.codeBox.y + frame.windows });
   if (windows.outputBox.height > 0) {
-    drawOutput(context, windows.results, { ...windows.outputBox, y: windows.outputBox.y + frame.windows });
+    drawOutput(context, windows.results, windows.outputSize, { ...windows.outputBox, y: windows.outputBox.y + frame.windows });
   }
 }
 
 interface Windows {
   code: FittedCode;
   results: string[];
+  outputSize: number;
   /** Measured from the top of the windows. */
   codeBox: Box;
   outputBox: Box;
@@ -182,23 +168,33 @@ function arrange(context: CanvasRenderingContext2D, { source, output, tokenizer 
   const lines = source.trimEnd().split("\n").map((line) => tokenizer.line(line));
   const results = output.trimEnd() ? output.trimEnd().split("\n") : [];
   const width = stacked ? room.width : room.width - outputWidth - GAP;
-  const wanted = Math.min(outputRoom(results.length), layout.outputHeight.most);
-  // Below each other, all of the output is shown if the program stays easy to
-  // read. Otherwise it gives way to the program, but not entirely.
-  const fit = (below: number, largest: number) => {
-    const height = room.most - (stacked && below > 0 ? below + GAP : 0) - 2 * PADDING;
-    return fitCode(context, lines, { width: width - 2 * PADDING, height, largest });
-  };
-  const least = Math.min(wanted, layout.outputHeight.least);
-  let code = fit(wanted, CODE_SIZE.most);
-  if (code.rest > 0 || code.size < EASY_SIZE) code = fit(least, stacked && least > 0 ? EASY_SIZE : CODE_SIZE.most);
+  const inner = width - 2 * PADDING;
+  const beside = (output: number): number => (stacked && output > 0 ? output + GAP : 0);
+
+  // The largest size at which everything fits. When nothing does, both are cut
+  // short, and the output keeps at least a few lines.
+  let outputSize = OUTPUT_SIZE.least;
+  let wanted = 0;
+  let code: FittedCode | undefined;
+  for (let size = CODE_SIZE.most; size >= CODE_SIZE.least && !code; size--) {
+    outputSize = Math.round(Math.min(Math.max(size * 0.8, OUTPUT_SIZE.least), OUTPUT_SIZE.most));
+    wanted = outputRoom(results.length, outputSize);
+    const height = room.most - beside(wanted) - 2 * PADDING;
+    if (wanted <= room.most) code = fitCode(context, lines, inner, height, size);
+  }
+  if (!code) {
+    wanted = Math.min(wanted, room.most);
+    const height = room.most - beside(Math.min(wanted, layout.leastOutput)) - 2 * PADDING;
+    code = cutCode(context, lines, inner, height);
+  }
   const codeHeight = (codeRows(code.rows) + (code.rest > 0 ? ROW.plain : 0)) * code.size + 2 * PADDING;
-  const outputHeight = stacked && least > 0 ? Math.min(wanted, room.most - codeHeight - GAP) : wanted;
+  const outputHeight = stacked && wanted > 0 ? Math.min(wanted, room.most - codeHeight - GAP) : wanted;
   const below = stacked && outputHeight > 0 ? codeHeight + GAP : 0;
   const height = Math.max(codeHeight, below + outputHeight);
   return {
     code,
     results,
+    outputSize,
     codeBox: { x: room.x, y: stacked ? 0 : height - codeHeight, width, height: codeHeight },
     outputBox: { x: room.x + room.width - outputWidth, y: height - outputHeight, width: outputWidth, height: outputHeight },
     height,
@@ -206,8 +202,8 @@ function arrange(context: CanvasRenderingContext2D, { source, output, tokenizer 
 }
 
 /** The height that shows `count` lines of output, or nothing without any. */
-function outputRoom(count: number): number {
-  return count > 0 ? (count + 1) * OUTPUT_ROW + 2 * PADDING - 28 : 0;
+function outputRoom(count: number, size: number): number {
+  return count > 0 ? (count + 1) * size * OUTPUT_ROW + 2 * PADDING - 28 : 0;
 }
 
 function codeRow(row: Piece[]): number {
@@ -226,28 +222,37 @@ interface FittedCode {
   size: number;
 }
 
-/** The largest size at which the program fits. Long lines are folded when it would become too small. */
+/** The program folded to `width`, with the rows of each line together. */
+function foldCode(context: CanvasRenderingContext2D, lines: Piece[][], width: number, size: number): Piece[][][] {
+  context.font = `400 100px ${MONO}`;
+  const advance = context.measureText("0").width / 100;
+  return lines.map((line) => wrapLine(line, Math.floor(width / (size * advance))));
+}
+
+/** Nothing if the program does not fit at this size, or only with folds that a smaller size avoids. */
 function fitCode(
   context: CanvasRenderingContext2D,
   lines: Piece[][],
-  { width, height, largest }: { width: number; height: number; largest: number },
-): FittedCode {
-  context.font = `400 100px ${MONO}`;
-  const advance = context.measureText("0").width / 100;
-  const fold = (size: number) => lines.map((line) => wrapLine(line, Math.floor(width / (size * advance))));
-  for (let size = largest; size >= CODE_SIZE.least; size--) {
-    const rows = fold(size).flat();
-    const folded = rows.length > lines.length;
-    if (codeRows(rows) * size <= height && (!folded || size <= FOLD_SIZE)) return { rows, rest: 0, size };
-  }
+  width: number,
+  height: number,
+  size: number,
+): FittedCode | undefined {
+  const rows = foldCode(context, lines, width, size).flat();
+  const folded = rows.length > lines.length;
+  return codeRows(rows) * size <= height && (!folded || size <= FOLD_SIZE) ? { rows, rest: 0, size } : undefined;
+}
+
+/** As much of the program as fits at the smallest size. */
+function cutCode(context: CanvasRenderingContext2D, lines: Piece[][], width: number, height: number): FittedCode {
   const size = CODE_SIZE.least;
-  const kept = fold(size);
-  while (kept.length > 1 && (codeRows(kept.flat()) + ROW.plain) * size > height) kept.pop();
-  while (kept.at(-1)?.flat().every(({ text }) => !text.trim())) kept.pop();
+  const kept = foldCode(context, lines, width, size);
+  const needed = () => codeRows(kept.flat()) + (kept.length < lines.length ? ROW.plain : 0);
+  while (kept.length > 1 && needed() * size > height) kept.pop();
+  while (kept.length > 1 && kept.at(-1)?.flat().every(({ text }) => !text.trim())) kept.pop();
   return { rows: kept.flat(), rest: lines.length - kept.length, size };
 }
 
-function drawBackground(context: CanvasRenderingContext2D, { width, roofScale }: Layout, { height, apex }: Frame): void {
+function drawBackground(context: CanvasRenderingContext2D, { width, height, roofScale }: Layout, { apex }: Frame): void {
   context.fillStyle = COLORS.page;
   context.fillRect(0, 0, width, height);
   const roof = roofPicture(width, height, apex, roofScale);
@@ -320,23 +325,24 @@ function drawCode(context: CanvasRenderingContext2D, { rows, rest, size }: Fitte
   if (rest > 0) drawRest(context, rest, size, box.x + PADDING, y);
 }
 
-function drawOutput(context: CanvasRenderingContext2D, lines: string[], box: Box): void {
+function drawOutput(context: CanvasRenderingContext2D, lines: string[], size: number, box: Box): void {
   drawWindow(context, box);
+  const row = size * OUTPUT_ROW;
   const x = box.x + PADDING;
-  let y = box.y + PADDING + 20;
+  let y = box.y + PADDING + size * 0.6;
   context.fillStyle = COLORS.quiet;
-  context.font = `500 28px ${SANS}`;
+  context.font = `500 ${Math.round(size * 0.85)}px ${SANS}`;
   context.fillText("Hasil", x, y);
 
-  const shown = fitting(lines, Math.floor((box.height - 2 * PADDING + 28) / OUTPUT_ROW + 0.01) - 1);
+  const shown = fitting(lines, Math.floor((box.height - 2 * PADDING + 28) / row + 0.01) - 1);
   context.fillStyle = COLORS.ink;
-  context.font = `400 ${OUTPUT_SIZE}px ${MONO}`;
-  y += OUTPUT_ROW + 4;
+  context.font = `400 ${size}px ${MONO}`;
+  y += row + 4;
   for (const line of shown) {
     context.fillText(clip(context, line, box.width - 2 * PADDING), x, y);
-    y += OUTPUT_ROW;
+    y += row;
   }
-  if (shown.length < lines.length) drawRest(context, lines.length - shown.length, 28, x, y);
+  if (shown.length < lines.length) drawRest(context, lines.length - shown.length, Math.round(size * 0.85), x, y);
 }
 
 /** The lines that fit in `rows`, keeping a row for the note about the rest. */
