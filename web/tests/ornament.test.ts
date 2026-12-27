@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MEANINGS } from "../src/ornament/bolang-meanings.ts";
 import { MOTIFS, TILE_HEIGHT } from "../src/ornament/bolang.ts";
+import { woven } from "../src/ornament/woven.ts";
 
 test("every motif is explained exactly once", () => {
   assert.deepEqual(MEANINGS.map(({ motif }) => motif).sort(), Object.keys(MOTIFS).sort());
@@ -17,4 +18,10 @@ test("motif paths are well formed and stay within the tile height", () => {
       }
     }
   }
+});
+
+test("two woven strips on a page do not share a pattern", () => {
+  const ids = [...(woven("burangir", "strip") + woven("sancangDuri", "footer")).matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
+  assert.equal(ids.length, 6);
+  assert.equal(new Set(ids).size, 6);
 });
