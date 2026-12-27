@@ -82,7 +82,7 @@ function renderBolang(): void {
 function sourceLine(sources: readonly { label: string; url: string }[]): HTMLElement {
   const line = element("p", "caption", "Sumber: ");
   for (const [index, { label, url }] of sources.entries()) {
-    if (index > 0) line.append("; ");
+    if (index > 0) line.append(", ");
     line.append(externalLink(label, url));
   }
   return line;
