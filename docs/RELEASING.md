@@ -5,14 +5,14 @@ Untuk pengelola proyek. Situs diterbitkan otomatis setiap ada perubahan di `main
 ## Langkah
 
 1. Ganti nomor versi di `Cargo.toml`, `web/package.json`, `editors/vscode/package.json`, dan `CITATION.cff`. Jalankan `cargo check` dan `npm install` di `web` supaya file lock ikut berubah.
-2. Di `CHANGELOG.md`, ganti "belum dirilis" dengan tanggalnya, misalnya `## 0.1.0 (2027-01-15)`. Isi bagian itu menjadi catatan rilis.
+2. Di `CHANGELOG.md`, ganti "belum dirilis" dengan tanggalnya, misalnya `## 0.5.0 (2027-01-15)`. Isi bagian itu menjadi catatan rilis.
 3. Jalankan `cargo test --workspace`. Tesnya gagal kalau ada nomor versi yang tertinggal.
 4. Gabungkan ke `main` dan tunggu CI lulus.
 5. Buat tag dengan nomor versi yang sama:
 
    ```sh
-   git tag -a v0.1.0 -m "MandaiLang 0.1.0"
-   git push origin v0.1.0
+   git tag -a v0.5.0 -m "MandaiLang 0.5.0"
+   git push origin v0.5.0
    ```
 
 6. Workflow [Packages](https://github.com/mandailang/mandailang/actions/workflows/packages.yml) membuat paket untuk Windows, macOS, dan Linux, ekstensi VS Code, dan `SHA256SUMS`, lalu menyimpannya sebagai draf rilis.
