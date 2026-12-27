@@ -14,28 +14,28 @@ Rust punya ownership, lifetime, dan trait supaya program aman tanpa garbage coll
 
 ## Yang sudah ada
 
-| Versi | Isi | Buktinya |
+| Bagian | Isi | Buktinya |
 |---|---|---|
-| 0.2 | bilangan bulat yang tepat, `//` dan `**`, potongan teks dan list, `ganop`, `honti`, `torus`, mengurutkan, rekursi 100.000 tingkat | 34 soal pemula di `tests/problems` |
-| 0.3 | map, set, heap, `bontuk`, fungsi sebagai nilai, operator bit | BFS, Dijkstra, disjoint set, dan segment tree di `examples` |
-| 0.4 | mesin sekitar dua kali lebih cepat, `mdl uji`, dan `mdl cpp` | tabel di bawah; semua program acuan juga dijalankan lewat C++ |
-| 0.5 | `pake`, `baca`, `simpan`, `cubo`, JSON, tanggal, dan `args` | `tests/programs` dan tes perintah `mdl` |
+| Dasar untuk lomba | bilangan bulat yang tepat, `//` dan `**`, potongan teks dan list, `ganop`, `honti`, `torus`, mengurutkan, rekursi 100.000 tingkat | 34 soal pemula di `tests/problems` |
+| Struktur data | map, set, heap, `bontuk`, fungsi sebagai nilai, operator bit | BFS, Dijkstra, disjoint set, dan segment tree di `examples` |
+| Kecepatan dan alat lomba | mesin sekitar dua kali lebih cepat dari rancangan awal, `mdl uji`, dan `mdl cpp` | tabel di bawah; semua program acuan juga dijalankan lewat C++ |
+| Alat sehari-hari | `pake`, `baca`, `simpan`, `cubo`, JSON, tanggal, dan `args` | `tests/programs` dan tes perintah `mdl` |
 
 ## Kecepatan
 
 Diukur pada 27 Desember 2026 di satu laptop Windows, dengan kode yang sama di tiap bahasa. Yang dicatat adalah waktu terbaik dari tiga kali jalan, termasuk membuka program.
 
-| Program | 0.1 | 0.5 | 0.5 lewat `mdl cpp` | Python 3.11 | C++ tulisan tangan |
+| Program | Mesin awal | `mdl` sekarang | Lewat `mdl cpp` | Python 3.11 | C++ tulisan tangan |
 |---|---|---|---|---|---|
 | Sieve bilangan prima sampai 5 juta | 2,27 detik | 1,16 detik | 0,47 detik | 2,49 detik | 0,06 detik |
 | Fibonacci rekursif, n = 32 | 0,46 detik | 0,32 detik | 0,09 detik | 0,74 detik | 0,02 detik |
 | Knapsack, 200 barang, kapasitas 100.000 | 4,30 detik | 1,77 detik | 0,53 detik | 4,74 detik | 0,03 detik |
 
-C++ dibangun dengan `g++ -O2`. Panggilan fungsi baru 1,5 kali lebih cepat dari 0.1, sedangkan perulangan dan list 2 sampai 2,5 kali.
+C++ dibangun dengan `g++ -O2`. Panggilan fungsi baru 1,5 kali lebih cepat dari mesin awal, sedangkan perulangan dan list 2 sampai 2,5 kali.
 
 ## Berikutnya
 
-- **Tinjauan kosakata.** Kata baru sejak 0.2 menunggu keputusan pemilik proyek dan penutur lain. Daftarnya di [VOCABULARY.md](VOCABULARY.md).
+- **Tinjauan kosakata.** Kata tambahan menunggu keputusan pemilik proyek dan penutur lain. Daftarnya di [VOCABULARY.md](VOCABULARY.md).
 - **Ekspor C++ yang lebih cepat.** Variabel yang pasti bilangan bulat bisa ditulis sebagai `long long`, tidak perlu nilai serba guna.
 - **Panggilan fungsi yang lebih cepat** di mesin virtual.
 - **Alat untuk editor**: saran kata dan error saat mengetik di VS Code.

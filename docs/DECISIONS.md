@@ -23,7 +23,7 @@ Catatan keputusan yang belum diatur PRD, atau yang menyimpang darinya.
 - **Fungsi buatan sendiri boleh menggantikan fungsi bawaan.** Menambah fungsi bawaan di versi berikutnya tidak akan merusak program lama.
 - **Nama yang tidak ada baru jadi error saat dijalankan.** Bagian yang benar tetap menghasilkan output, jadi pemula melihat sejauh mana programnya jalan.
 - **Perbandingan tidak bisa dirangkai.** `0 < x < 10` ditolak dengan saran memakai `dohot`, bukan diam-diam salah arti.
-- **Bilangan bulat tepat, dan berhenti kalau tidak muat.** Versi 0.1 memakai pecahan 64-bit untuk semua angka, jadi `1000000006 * 1000000005 % 1000000007` salah tanpa peringatan. Sekarang hasil yang tidak muat menjadi MDL007.
+- **Bilangan bulat tepat, dan berhenti kalau tidak muat.** Rancangan awal memakai pecahan 64-bit untuk semua angka, jadi `1000000006 * 1000000005 % 1000000007` salah tanpa peringatan. Sekarang hasil yang tidak muat menjadi MDL007.
 - **Pemula melihat satu jenis angka.** Bilangan bulat dan pecahan disimpan berbeda, tetapi keduanya bernama "angka", dan `6 / 3` tetap `2`.
 - **Teks dihitung per huruf, bukan per byte.** `bahat("é")` adalah 1. Isinya tidak bisa diubah, jadi aman dipakai sebagai kunci.
 - **Map dan set selalu urut.** Outputnya sama di setiap jalan dan di semua platform, `itoru` serta `iginjang` jadi mungkin, dan tidak ada input yang sengaja membuatnya lambat.
@@ -43,7 +43,7 @@ Catatan keputusan yang belum diatur PRD, atau yang menyimpang darinya.
 - **Tanpa dependensi Rust.** Inti, CLI, dan WebAssembly hanya memakai pustaka standar. Build cepat, ukuran kecil, dan tidak ada rantai pasok yang perlu diawasi.
 - **Dua mesin di inti.** Interpreter pohon dipertahankan sebagai pembanding: ribuan program acak dijalankan di keduanya dan hasilnya harus sama. Produk hanya memakai mesin virtual.
 - **Mesin virtual bisa dijeda.** `run(anggaran)` kembali saat selesai, saat butuh jawaban, atau saat anggarannya habis. CLI dan web memakai antarmuka yang sama.
-- **Operan di dalam instruksi.** Instruksi membaca variabel dan konstanta langsung, tanpa menaruhnya di tumpukan lebih dulu. Perbandingan yang diikuti lompatan menjadi satu instruksi. Bersama jalan pintas untuk bilangan bulat, ini membuat 0.5 sekitar dua kali lebih cepat dari 0.1.
+- **Operan di dalam instruksi.** Instruksi membaca variabel dan konstanta langsung, tanpa menaruhnya di tumpukan lebih dulu. Perbandingan yang diikuti lompatan menjadi satu instruksi. Bersama jalan pintas untuk bilangan bulat, ini membuat mesinnya sekitar dua kali lebih cepat dari rancangan awal.
 - **`susun`, `gonti`, dan `pili` ditulis dalam MandaiLang sendiri** di `engine/prelude.mdlg`, sepanjang menerima fungsi. Mesinnya jadi tidak perlu memanggil fungsi pengguna dari dalam fungsi bawaan, sehingga jeda dan batas waktunya tetap berlaku.
 - **Ekspor C++ membawa aturan bahasa, bukan menebaknya.** `mdl cpp` menyertakan versi C++ dari nilai dan fungsi bawaan, jadi hasil dan pesan errornya sama, termasuk saat angka tidak muat. Harganya: programnya tetap lebih lambat dari C++ yang ditulis tangan. Bagian yang tidak dipakai dibuang supaya muat di batas 64 KB Codeforces.
 - **WebAssembly tanpa wasm-bindgen.** Antarmukanya sekitar sepuluh fungsi yang bertukar teks JSON. Pembungkus TypeScript-nya pendek dan tidak perlu alat tambahan saat build.

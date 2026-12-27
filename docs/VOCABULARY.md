@@ -35,7 +35,7 @@ Skala keyakinan: **tinggi** = tercatat di kamus dengan arti yang sama; **sedang*
 | atau | manang | **`sanga`** | atau | lihat di bawah | tinggi |
 | akhir blok | sidung | `sidung` | selesai | KAM 203 *sidung* "selesai"; WIKI 155 | tinggi |
 
-### Kata kunci versi 0.2 sampai 0.5
+### Kata kunci tambahan
 
 Kata di tabel ini dipilih dari sumber tertulis dan **menunggu keputusan pemilik proyek**.
 
@@ -70,7 +70,7 @@ Yang perlu ditanyakan ke penutur: BRIN 36 menulis `Mdl pala` untuk "atau", tetap
 | banyaknya isi | panjang | **`bahat`** | banyak | TPP; KAM 46 *bahat* "banyak"; BRIN 47 "sajia bahat" = berapa banyak; WIKI 348 | tinggi |
 | tambah ke list | tambah | **`tamba`** | tambah | KAM 221 *tamba* "tambah" | tinggi |
 
-### Fungsi bawaan versi 0.2 sampai 0.5
+### Fungsi bawaan tambahan
 
 Juga **menunggu keputusan pemilik proyek**.
 
