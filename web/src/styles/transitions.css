@@ -1,0 +1,82 @@
+/* Moving between pages. The header stays where it is, the mark under the menu
+   slides to the new page, and only the content changes. Browsers without
+   cross-document transitions simply load the page. The rule that turns them on
+   is in the head of the page (src/site/layout.ts). */
+.site-header {
+  view-transition-name: site-header;
+}
+
+@media (min-width: 56rem) {
+  .site-menu a[aria-current]::after {
+    view-transition-name: menu-mark;
+  }
+}
+
+::view-transition-group(site-header),
+::view-transition-group(menu-mark) {
+  z-index: 2;
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(root) {
+  animation: page-out 140ms ease-in both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 380ms 90ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* While the engine loads, the editor shows the shape of a program. It appears
+   only after a moment, so a fast load never flashes it. */
+.loading {
+  display: grid;
+  gap: 1.15rem;
+  align-content: start;
+  height: 100%;
+  padding: 5rem 1.75rem 2rem;
+  animation: appear 300ms 250ms both;
+}
+
+.loading span {
+  width: var(--w);
+  height: 0.7rem;
+  margin-left: var(--x, 0);
+  border-radius: 1rem;
+  background: linear-gradient(90deg, rgb(255 250 243 / 7%) 35%, rgb(247 202 108 / 26%) 50%, rgb(255 250 243 / 7%) 65%);
+  background-size: 300% 100%;
+  animation: thread 1.6s linear infinite;
+}
+
+.loaded {
+  animation: appear 260ms ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes thread {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
