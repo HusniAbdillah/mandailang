@@ -51,7 +51,7 @@ impl Parser {
             TokenKind::Keyword(word @ (Keyword::Break | Keyword::Continue)) => {
                 if self.loops == 0 {
                     return Err(Error::syntax(
-                        format!("{} hanya boleh di dalam ganop atau salolot", word.word()),
+                        format!("{} hanya boleh di dalam satiop atau salolot", word.word()),
                         "Pindahkan ke dalam perulangan. Di dalam karejo, pakai mulak.",
                     )
                     .at(line));
@@ -72,7 +72,7 @@ impl Parser {
                     format!("baris tidak bisa diawali {}", self.describe()),
                     match self.symbol() {
                         Some("//") => "Komentar diawali dengan #.",
-                        _ => "Awali dengan perintah seperti baen, tuliskon, anggo, atau ganop.",
+                        _ => "Awali dengan perintah seperti baen, tuliskon, anggo, atau satiop.",
                     },
                 )
                 .at(line));
@@ -166,13 +166,13 @@ impl Parser {
 
     fn for_stmt(&mut self, line: u32) -> Result<StmtKind> {
         self.advance();
-        let name = self.name("ganop x : list")?;
-        let names = self.more_names(name, "ganop a, b : list", line)?;
+        let name = self.name("satiop x : list")?;
+        let names = self.more_names(name, "satiop a, b : list", line)?;
         if !self.eat_symbol(":") {
             let name = names.join(", ");
             return Err(Error::syntax(
-                format!("setelah ganop {name} harus ada tanda \":\""),
-                format!("Tulis ganop {name} : list, atau ganop {name} : 0..9."),
+                format!("setelah satiop {name} harus ada tanda \":\""),
+                format!("Tulis satiop {name} : list, atau satiop {name} : 0..9."),
             )
             .at(self.line()));
         }
@@ -376,7 +376,7 @@ fn assign(target: Expr, op: Option<BinaryOp>, value: Expr) -> Result<StmtKind> {
         }),
         ExprKind::Slice(..) => refuse(
             "potongan list tidak bisa diubah sekaligus",
-            "Ubah isinya satu per satu di dalam ganop.",
+            "Ubah isinya satu per satu di dalam satiop.",
         ),
         ExprKind::Call(..) | ExprKind::CallValue(..) => refuse(
             "hasil panggilan fungsi tidak bisa diganti",

@@ -139,10 +139,10 @@ pub fn next_item(target: &mut Value, cursor: &mut i64, pairs: bool) -> Result<Op
         _ => {
             return Err(Error::type_mismatch(
                 format!(
-                    "ganop memerlukan list, teks, map, lugut, atau rentang, bukan {}",
+                    "satiop memerlukan list, teks, map, lugut, atau rentang, bukan {}",
                     target.type_name()
                 ),
-                "Untuk menghitung dari 0 sampai sebelum n, tulis ganop i : 0..n.",
+                "Untuk menghitung dari 0 sampai sebelum n, tulis satiop i : 0..n.",
             ));
         }
     })
@@ -267,7 +267,7 @@ fn not_changeable(value: &Value) -> Error {
     }
 }
 
-/// Used by `sarak` and by `ganop`; kept here because both walk a text.
+/// Used by `sarak` and by `satiop`; kept here because both walk a text.
 pub(super) fn characters(text: &Text) -> Vec<Value> {
     text.as_str().chars().map(Value::character).collect()
 }

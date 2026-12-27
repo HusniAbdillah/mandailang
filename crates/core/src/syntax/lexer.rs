@@ -35,7 +35,7 @@ pub const KEYWORDS: [(&str, Keyword); 20] = [
     ("anggo", Keyword::If),
     ("inda", Keyword::Inda),
     ("salolot", Keyword::While),
-    ("ganop", Keyword::For),
+    ("satiop", Keyword::For),
     ("honti", Keyword::Break),
     ("torus", Keyword::Continue),
     ("karejo", Keyword::Function),

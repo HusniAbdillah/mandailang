@@ -144,7 +144,7 @@ pub struct Range {
     pub inclusive: bool,
 }
 
-/// What `ganop` goes through.
+/// What `satiop` goes through.
 #[derive(Debug, Clone)]
 pub enum Sequence {
     /// The items of a list or the characters of a text.

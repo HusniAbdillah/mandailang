@@ -1,4 +1,4 @@
-//! `ganop` and what every loop needs.
+//! `satiop` and what every loop needs.
 
 use std::rc::Rc;
 

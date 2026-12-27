@@ -84,7 +84,7 @@ impl Opener {
             Opener::If => "anggo",
             Opener::Else => "anggo inda",
             Opener::While => "salolot",
-            Opener::For => "ganop",
+            Opener::For => "satiop",
             Opener::Function => "karejo",
             Opener::Try => "cubo",
             Opener::Rescue => "anggo sala",
@@ -294,7 +294,7 @@ impl Parser {
                 "Hapus \":\"; isi blok cukup ditulis di baris berikutnya.".to_string()
             }
             TokenKind::Symbol(".." | "..=") => {
-                "Rentang seperti 0..9 dipakai di ganop atau di dalam [ ].".to_string()
+                "Rentang seperti 0..9 dipakai di satiop atau di dalam [ ].".to_string()
             }
             TokenKind::Name(n) => match suggest::keyword(n) {
                 Some(k) => format!("Mungkin maksudnya {k}?"),

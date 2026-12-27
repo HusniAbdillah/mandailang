@@ -114,7 +114,7 @@ pub(super) fn copy_within(value: &Value, depth: usize, room: &mut usize) -> Resu
 fn too_deep() -> Error {
     Error::limit(
         "nilai yang disalin bertingkat terlalu dalam",
-        "Buat isinya satu per satu di dalam ganop.",
+        "Buat isinya satu per satu di dalam satiop.",
     )
 }
 
