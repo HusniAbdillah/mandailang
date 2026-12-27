@@ -1,4 +1,4 @@
-# Angka yang paling sering muncul; pilih yang terkecil jika sama.
+# Angka yang paling sering muncul. Pilih yang terkecil jika sama.
 baen d = angko(sarak(sapai))
 susun(d)
 baen terbaik = 0

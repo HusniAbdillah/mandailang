@@ -1,5 +1,5 @@
 # title: Tebak angka
-# about: Komputer menyimpan angka rahasia; tebak sampai benar.
+# about: Komputer menyimpan angka rahasia. Tebak sampai benar.
 
 baen rahasia = parbaeni(1, 100)
 baen tebakan = 0

@@ -1,6 +1,6 @@
 # title: Panen di saba
 # about: Mengumpulkan hasil panen beberapa petak sawah lalu mencari rata-ratanya.
-# source: Kamus Angkola Mandailing 2016: saba (sawah), hlm. 10; eme (padi), hlm. 99. Angka panennya karangan.
+# source: Kamus Angkola Mandailing 2016: saba (sawah), hlm. 10, dan eme (padi), hlm. 99. Angka panennya karangan.
 
 baen panen = []
 tamba(panen, 420)
