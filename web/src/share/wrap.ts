@@ -21,8 +21,8 @@ export function wrapLine(line: readonly Piece[], columns: number): Piece[][] {
   let used = 0;
   for (const token of line) {
     let rest: Piece = token;
-    while (used + length(rest.text) > columns) {
-      const room = columns - used;
+    while (used + (rest.gap ?? 0) + length(rest.text) > columns) {
+      const room = Math.max(Math.floor(columns - used - (rest.gap ?? 0)), 0);
       const whole = columns - hanging;
       if (length(rest.text) > whole) {
         const characters = [...rest.text];
@@ -31,13 +31,13 @@ export function wrapLine(line: readonly Piece[], columns: number): Piece[][] {
         rows.at(-1)?.push({ ...rest, text: characters.slice(0, end).join("") });
         rest = { ...rest, text: characters.slice(end).join("") };
       }
-      rest = { ...rest, text: rest.text.trimStart() };
+      rest = { ...rest, text: rest.text.trimStart(), gap: 0 };
       rows.push([{ kind: "plain", text: " ".repeat(hanging) }]);
       used = hanging;
     }
     if (rest.text === "") continue;
     rows.at(-1)?.push(rest);
-    used += length(rest.text);
+    used += (rest.gap ?? 0) + length(rest.text);
   }
   return rows;
 }

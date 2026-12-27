@@ -63,8 +63,9 @@ export function drawCode(context: CanvasRenderingContext2D, { rows, rest, size }
   let y = box.y + PADDING + size;
   for (const row of rows) {
     let x = box.x + PADDING;
-    for (const { kind, text, entry } of row) {
+    for (const { kind, text, entry, gap = 0 } of row) {
       context.font = `${entry ? 500 : 400} ${size}px ${MONO}`;
+      x += gap * context.measureText("0").width;
       context.fillStyle = TOKEN_COLORS[kind];
       context.fillText(text, x, y);
       const { width } = context.measureText(text);
