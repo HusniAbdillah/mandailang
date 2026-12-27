@@ -78,13 +78,15 @@ pub extern "C" fn mdl_load(seed: u64) {
 }
 
 /// Runs for up to `budget` loop iterations and calls. The result's `status`
-/// is `done`, `paused`, `needs-input`, or `failed`.
+/// is `done`, `paused`, `needs-input`, or `failed`. `now` is the time in
+/// seconds since 1970, because there is no clock in here.
 #[unsafe(no_mangle)]
-pub extern "C" fn mdl_run(budget: u32) {
+pub extern "C" fn mdl_run(budget: u32, now: f64) {
     respond(|vm, _| {
         let Some(vm) = vm else {
             return progress("done", "", None);
         };
+        vm.world.clock = Some(now);
         let status = vm.run(budget);
         let output = vm.take_output();
         match status {
@@ -120,16 +122,14 @@ pub extern "C" fn mdl_time_out(seconds: u32) {
     });
 }
 
-/// Ends the program because no answer will come.
+/// Tells the `sapai` that paused the program that no answer will come.
 #[unsafe(no_mangle)]
 pub extern "C" fn mdl_end_input() {
     respond(|vm, _| {
-        let error = Error::input_exhausted();
-        let error = match vm {
-            Some(vm) => vm.abort(error),
-            None => error.at(1),
-        };
-        progress("failed", "", Some(&error))
+        if let Some(vm) = vm {
+            vm.end_input();
+        }
+        progress("paused", "", None)
     });
 }
 

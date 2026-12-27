@@ -41,7 +41,7 @@ interface Exports {
   mdl_result(): number;
   mdl_result_len(): number;
   mdl_load(seed: bigint): void;
-  mdl_run(budget: number): void;
+  mdl_run(budget: number, now: number): void;
   mdl_answer(): void;
   mdl_time_out(seconds: number): void;
   mdl_end_input(): void;
@@ -67,7 +67,7 @@ export class Engine {
 
   /** Runs for up to `budget` loop iterations and calls. */
   run(budget: number): Progress {
-    this.#exports.mdl_run(budget);
+    this.#exports.mdl_run(budget, Date.now() / 1000);
     return this.#receive();
   }
 

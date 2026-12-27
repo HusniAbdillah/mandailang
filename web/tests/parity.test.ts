@@ -14,7 +14,7 @@ const wasmPath = join(root, "web/src/engine/mandailang.wasm");
 const module = new WebAssembly.Module(readFileSync(wasmPath));
 const SEED = 7n;
 
-const programs = ["examples", "tests/programs"].flatMap((directory) =>
+const programs = ["examples", "tests/programs", "tests/problems"].flatMap((directory) =>
   readdirSync(join(root, directory))
     .filter((file) => file.endsWith(".mdlg"))
     .map((file) => join(root, directory, file)),
@@ -53,7 +53,7 @@ for (const path of programs) {
   });
 }
 
-test("every program was found", () => assert.ok(programs.length >= 18));
+test("every program was found", () => assert.ok(programs.length >= 70));
 
 test("the download stays under 2 MB", () => assert.ok(statSync(wasmPath).size < 2_000_000));
 
@@ -87,7 +87,15 @@ test("a program cannot use up the device's memory", () => {
 test("deep recursion fails with an error instead of a crash", () => {
   const engine = new Engine(module);
   engine.load("karejo f(n)\n    mulak f(n + 1)\nsidung\ntuliskon f(0)", SEED);
-  assert.equal(engine.run(10_000).error?.code, "MDL007");
+  assert.equal(engine.run(1_000_000).error?.code, "MDL007");
+});
+
+test("a program can tell the time but not touch files", () => {
+  const engine = new Engine(module);
+  engine.load("tuliskon sannari() > 1700000000\nbaca(\"a.txt\")", SEED);
+  const { output, error } = engine.run(1000);
+  assert.equal(output, "botul\n");
+  assert.equal(error?.code, "MDL010");
 });
 
 test("deeply nested source is refused instead of crashing", () => {
@@ -105,7 +113,7 @@ test("tools return text or an error", () => {
 
 test("about describes the language", () => {
   const about = new Engine(module).about();
-  assert.equal(about.glossary.length, 18);
+  assert.equal(about.glossary.length, 70);
   assert.equal(about.poda.length, 5);
   assert.match(about.version, /^\d+\.\d+\.\d+$/);
 });
