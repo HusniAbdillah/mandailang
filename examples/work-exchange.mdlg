@@ -1,0 +1,22 @@
+# title: Marsialapari
+# about: Mencatat hari kerja di sawah yang harus dibalas, memakai dua daftar sejajar.
+# source: Kamus Angkola Mandailing 2016, hlm. 15: marsialap ari (bergotong-royong bergilir). Nama dan jumlah harinya karangan.
+
+baen dongan = ["Gani", "Nia", "Jamal"]
+baen dibantu = [3, 2, 4]
+baen dibalas = [1, 2, 0]
+
+baen utang = 0
+baen i = 0
+salolot i < bahat(dongan)
+    baen sisa = dibantu[i] - dibalas[i]
+    anggo sisa > 0
+        tuliskon dongan[i] + ": balas " + tulisan(sisa) + " ari lagi"
+        utang = utang + sisa
+    anggo inda
+        tuliskon dongan[i] + ": sidung, sudah impas"
+    sidung
+    i = i + 1
+sidung
+
+tuliskon "Semuanya " + tulisan(utang) + " ari kerja di saba."
