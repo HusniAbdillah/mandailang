@@ -19,12 +19,12 @@
   ],
   "wordPattern": { "pattern": "[\\p{L}_][\\p{L}\\p{N}_]*", "flags": "u" },
   "indentationRules": {
-    "increaseIndentPattern": "^\\s*(anggo|salolot|satiop|karejo|cubo)\\b.*$",
-    "decreaseIndentPattern": "^\\s*(sidung\\b|anggo\\s+(inda\\b|sala\\s+[\\p{L}_]))"
+    "increaseIndentPattern": "^\\s*(anggo|ligi|cocok|salolot|ulaki|satiop|karejo|cubo)\\b.*$",
+    "decreaseIndentPattern": "^\\s*(sidung\\b|cocok\\b|anggo\\s+(inda\\b|sala\\s+[\\p{L}_]))"
   },
   "folding": {
     "markers": {
-      "start": "^\\s*(anggo(?!\\s+(inda\\b|sala\\s+[a-zA-Z_]))|salolot|satiop|karejo|cubo)\\b",
+      "start": "^\\s*(anggo(?!\\s+(inda\\b|sala\\s+[a-zA-Z_]))|ligi|salolot|ulaki|satiop|karejo|cubo)\\b",
       "end": "^\\s*sidung\\b"
     }
   }
