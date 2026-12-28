@@ -67,7 +67,7 @@ Type the prefix and pick a snippet from the list.
 | `anggo`, `anggo inda` | if, if not | `if`, `else` |
 | `salolot` | as long as | `while` |
 | `satiop` | every | `for` |
-| `honti`, `torus` | stop, go on | `break`, `continue` |
+| `saima`, `patorus` | that is enough, carry on | `break`, `continue` |
 | `karejo`, `mulak` | work, go home | `function`, `return` |
 | `bontuk` | shape | `struct` |
 | `cubo` | try | `try` |
