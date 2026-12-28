@@ -2,7 +2,7 @@
 
 import type { LanguageError } from "./wasm.ts";
 
-export const TIME_LIMIT_SECONDS = 5;
+export const TIME_LIMIT_SECONDS = 10;
 
 export type ToWorker =
   | { type: "init"; module: WebAssembly.Module }
