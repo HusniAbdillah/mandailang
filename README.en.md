@@ -87,10 +87,13 @@ It says that the name "hutaa" does not exist, and asks whether you meant "huta".
 | Word | Everyday meaning | In a program |
 |---|---|---|
 | `baen` | make | declare a variable |
+| `totop` | fixed | declare a constant |
 | `tuliskon` | write | print a value |
 | `sapai` | ask | read an answer |
 | `anggo`, `anggo inda` | if, if not | if, else |
+| `ligi`, `cocok` | look, fit | switch, case |
 | `salolot` | as long as | while |
+| `ulaki` | do it again | do-while |
 | `satiop` | each | for each |
 | `saima`, `patorus` | that is enough, carry on | break, continue |
 | `karejo` | work | define a function |
@@ -102,7 +105,7 @@ It says that the name "hutaa" does not exist, and asks whether you meant "huta".
 | `dohot`, `sanga` | and, or | and, or |
 | `sidung` | finished | end a block |
 
-There are 56 built-in functions for lists, maps, sets, multisets, heaps, text, numbers, big integers, files, JSON, and dates. Common terms such as `sqrt` and `map` stay in English. The source of every word is in [docs/VOCABULARY.md](docs/VOCABULARY.md).
+There are 59 built-in functions for lists, maps, sets, multisets, heaps, text, numbers, big integers, files, JSON, and dates. Common terms such as `sqrt` and `map` stay in English. The source of every word is in [docs/VOCABULARY.md](docs/VOCABULARY.md).
 
 ## Installing
 

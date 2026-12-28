@@ -90,10 +90,13 @@ Ada 25 program lain di [examples](examples/README.md), dari menyapa sampai Dijks
 | Kata | Arti sehari-hari | Di program | Contoh |
 |---|---|---|---|
 | `baen` | buat | membuat variabel | `baen umur = 12` |
+| `totop` | tetap | membuat nilai yang tidak bisa diganti | `totop PI = 3.14` |
 | `tuliskon` | tuliskan | menampilkan nilai | `tuliskon "Horas"` |
 | `sapai` | tanyakan | meminta jawaban | `sapai "Ise goarmu? "` |
 | `anggo`, `anggo inda` | kalau, kalau tidak | jika, jika tidak | `anggo umur > 17` |
+| `ligi`, `cocok` | lihat, cocok | memilih blok menurut suatu nilai | `cocok 6, 7` |
 | `salolot` | selama | mengulang selama syaratnya benar | `salolot i <= 9` |
+| `ulaki` | ulangi | mengulang, paling sedikit sekali | `sidung salolot i < 9` |
 | `satiop` | setiap | mengulang untuk tiap isi | `satiop i : 1..=9` |
 | `saima`, `patorus` | sudah cukup, teruskan | keluar, lanjut ke putaran berikutnya | `saima` |
 | `karejo` | kerja | membuat fungsi | `karejo dua_kali(n)` |
@@ -105,7 +108,7 @@ Ada 25 program lain di [examples](examples/README.md), dari menyapa sampai Dijks
 | `dohot`, `sanga` | dan, atau | dan, atau | `x > 0 dohot x < 10` |
 | `sidung` | selesai | menutup blok | `sidung` |
 
-Ada 56 fungsi bawaan untuk list, map, lugut (himpunan), multiset, heap, teks, angka, bilangan besar, file, JSON, dan tanggal. Arti dan contohnya ada di [Kamus](https://mandailang.pages.dev/dictionary/), sedangkan sumber tiap kata ada di [docs/VOCABULARY.md](docs/VOCABULARY.md).
+Ada 59 fungsi bawaan untuk list, map, lugut (himpunan), multiset, heap, teks, angka, bilangan besar, file, JSON, dan tanggal. Arti dan contohnya ada di [Kamus](https://mandailang.pages.dev/dictionary/), sedangkan sumber tiap kata ada di [docs/VOCABULARY.md](docs/VOCABULARY.md).
 
 ## Memakai MandaiLang
 
@@ -150,7 +153,7 @@ code --install-extension husniabdillah.mandailang
 
 | Dokumen | Isi |
 |---|---|
-| [Tutorial](docs/TUTORIAL.md) | enam belas pelajaran, dari nol sampai soal lomba |
+| [Tutorial](docs/TUTORIAL.md) | sembilan belas pelajaran, dari nol sampai soal lomba |
 | [Contoh program](examples/README.md) | 25 program beserta konsep yang dipelajari |
 | [Spesifikasi](docs/SPEC.md) | aturan lengkap bahasanya |
 | [Kosakata](docs/VOCABULARY.md) | arti dan sumber tiap kata |
