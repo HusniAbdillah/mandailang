@@ -1,16 +1,20 @@
 import { EXAMPLES } from "../content/examples.ts";
+import { LEAF_SOURCES, withMessage } from "../content/leaf-message.ts";
 import { STORIES, type Story } from "../content/stories.ts";
 import type { About } from "../engine/wasm.ts";
 import { MOTIFS } from "../ornament/bolang.ts";
 import { DYES, MEANINGS, SOURCES } from "../ornament/bolang-meanings.ts";
 import { band, gable } from "../ornament/draw.ts";
+import { toHash } from "../share/link.ts";
 import { withLanguage } from "../site/start.ts";
 import { byId, element, externalLink } from "../ui/dom.ts";
+import { leafGame } from "../ui/leaf-game.ts";
 import { followPointer } from "../ui/pointer-light.ts";
 
 byId("gable", HTMLElement).append(gable());
 renderBolang();
-followPointer(byId("motifs", HTMLElement), byId("story-list", HTMLElement));
+renderLeaves();
+followPointer(byId("motifs", HTMLElement), byId("leaves", HTMLElement), byId("story-list", HTMLElement));
 
 const list = byId("story-list", HTMLElement);
 withLanguage(list, ({ about }) => {
@@ -77,6 +81,14 @@ function renderBolang(): void {
     );
   }
   byId("bolang-sources", HTMLElement).replaceWith(sourceLine(SOURCES));
+}
+
+function renderLeaves(): void {
+  const program = EXAMPLES.find(({ id }) => id === "leaf-language")?.code ?? "";
+  byId("leaf-game", HTMLElement).append(
+    leafGame((message) => `../editor/${toHash(message.length > 0 ? withMessage(program, message) : program)}`),
+  );
+  byId("leaves-sources", HTMLElement).replaceWith(sourceLine(LEAF_SOURCES));
 }
 
 function sourceLine(sources: readonly { label: string; url: string }[]): HTMLElement {
