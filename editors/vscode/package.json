@@ -2,7 +2,7 @@
   "name": "mandailang",
   "displayName": "MandaiLang",
   "description": "Syntax highlighting, snippets, and automatic indentation for MandaiLang, a programming language with Mandailing keywords",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "publisher": "husniabdillah",
   "license": "MIT",
   "icon": "images/icon.png",
