@@ -1,10 +1,12 @@
-// Saved programs and shared links can predate the vocabulary review of
-// December 2026. Their words are brought up to date when they are opened.
+// Saved programs and shared links can hold words that the language has since
+// replaced. They are brought up to date when they are opened.
 
 const KEYWORDS = new Map([
   ["suratkon", "tuliskon"],
   ["tutu", "botul"],
   ["gabus", "sala"],
+  ["honti", "saima"],
+  ["torus", "patorus"],
 ]);
 
 const BUILTINS = new Map([
@@ -14,8 +16,8 @@ const BUILTINS = new Map([
   ["ginjang", "bahat"],
 ]);
 
-/** Words that older programs could still use as names. */
-const NEW_KEYWORDS = new Set([
+/** Words that older programs could still use as names, and no longer can. */
+const RESERVED = new Set([
   ...KEYWORDS.values(),
   "satiop",
   "honti",
@@ -49,9 +51,9 @@ export function upgrade(source: string): string {
 
   return source.replace(TEXT_COMMENT_OR_WORD, (piece, offset: number) => {
     const keyword = KEYWORDS.get(piece);
-    if (keyword !== undefined) return names.has(piece) ? piece : keyword;
+    if (keyword !== undefined && !names.has(piece)) return keyword;
     // A name that has since become a keyword needs another spelling.
-    if (NEW_KEYWORDS.has(piece)) return names.has(piece) ? freeName(piece, names) : piece;
+    if (RESERVED.has(piece)) return names.has(piece) ? freeName(piece, names) : piece;
 
     const builtin = BUILTINS.get(piece);
     if (builtin === undefined || functions.has(piece) || functions.has(builtin)) return piece;

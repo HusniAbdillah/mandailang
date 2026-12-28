@@ -11,6 +11,11 @@ test("replaced words are brought up to date", () => {
   );
 });
 
+test("the loop words of version 1.0.0 are replaced", () => {
+  assert.equal(upgrade("satiop i : 1..=9\n    torus\n    honti\nsidung"), "satiop i : 1..=9\n    patorus\n    saima\nsidung");
+  assert.equal(upgrade("baen honti = 1\nbaen saima = 2\ntuliskon honti + saima"), "baen honti_ = 1\nbaen saima_ = 2\ntuliskon honti_ + saima_");
+});
+
 test("text and comments keep their words", () => {
   assert.equal(
     upgrade('suratkon "tutu \\" surat(1)" # gabus angka(2)\nsuratkon "tutu'),

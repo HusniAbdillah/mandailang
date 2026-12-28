@@ -18,7 +18,7 @@ export interface Lesson {
 }
 
 const BASICS = ["tuliskon", "baen", "sapai", "angko", "anggo", "salolot", "karejo", "satiop", "sala"];
-const WORDS = [...BASICS, "torus", "sarak", "adong", "bontuk", "pili", "cubo", "etong"];
+const WORDS = [...BASICS, "patorus", "sarak", "adong", "bontuk", "pili", "cubo", "etong"];
 const EXERCISE = "# Tulis jawabanmu di sini\n";
 
 export const LESSONS: Lesson[] = parseSections(tutorial).map(({ title, blocks }, index) => {
