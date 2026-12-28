@@ -2,11 +2,8 @@
 
 import type { Plugin } from "vite";
 
-import { PAGES } from "./pages.ts";
-
-export const SITE = "https://mandailang.pages.dev/";
-export const REPOSITORY = "https://github.com/mandailang/mandailang";
-export const MARKETPLACE = "https://marketplace.visualstudio.com/items?itemName=husniabdillah.mandailang";
+import { REPOSITORY, SITE } from "./address.ts";
+import { type Page, PAGES } from "./pages.ts";
 
 /** Proves to Google Search Console who runs the site. It has to stay in place. */
 export const OWNERSHIP =
@@ -21,7 +18,7 @@ export function structuredData(description: string): string {
       name: "MandaiLang",
       description,
       url: SITE,
-      image: `${SITE}social.png`,
+      image: `${SITE}share/home.jpg`,
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Browser, Windows, macOS, Linux",
       inLanguage: ["id", "btm"],
@@ -32,8 +29,24 @@ export function structuredData(description: string): string {
       sameAs: REPOSITORY,
     },
   ];
-  const data = JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
-  return `<script type="application/ld+json">${data.replaceAll("<", "\\u003c")}</script>`;
+  return jsonLd({ "@graph": graph });
+}
+
+/** The place of a page in the site, which results show instead of its address. */
+export function breadcrumbs({ path, menu }: Page): string {
+  const steps = [
+    { name: "MandaiLang", item: SITE },
+    { name: menu, item: SITE + path },
+  ];
+  return jsonLd({
+    "@type": "BreadcrumbList",
+    itemListElement: steps.map((step, index) => ({ "@type": "ListItem", position: index + 1, ...step })),
+  });
+}
+
+function jsonLd(data: object): string {
+  const text = JSON.stringify({ "@context": "https://schema.org", ...data });
+  return `<script type="application/ld+json">${text.replaceAll("<", "\\u003c")}</script>`;
 }
 
 export function sitemap(): string {

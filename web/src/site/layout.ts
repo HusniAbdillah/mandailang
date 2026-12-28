@@ -7,10 +7,11 @@ import type { Plugin } from "vite";
 
 import { MOTIFS, type MotifId } from "../ornament/bolang.ts";
 import { woven } from "../ornament/woven.ts";
+import { MARKETPLACE, REPOSITORY, SITE } from "./address.ts";
 import { type IconName, iconMarkup } from "./icons.ts";
-import { type Page, PAGES } from "./pages.ts";
+import { type Page, PAGES, pictureOf } from "./pages.ts";
 import { plainText } from "./plain-text.ts";
-import { MARKETPLACE, OWNERSHIP, REPOSITORY, SITE, structuredData } from "./search-engines.ts";
+import { breadcrumbs, OWNERSHIP, structuredData } from "./search-engines.ts";
 
 const REPORT = `${REPOSITORY}/issues/new/choose`;
 
@@ -70,6 +71,8 @@ export function layout(): Plugin {
     transformIndexHtml: {
       order: "pre",
       handler(html, { path }) {
+        // Tools for the people who work on the site are not part of it.
+        if (path.startsWith("/scripts/")) return html;
         const page = PAGES.find((candidate) => `/${candidate.path}index.html` === path);
         if (!page) throw new Error(`${path} is missing from src/site/pages.ts`);
         const root = page.path ? "../" : "./";
@@ -108,7 +111,8 @@ const PRERENDER = JSON.stringify({
 });
 
 // Vite rewrites addresses that start with "/" so that they fit the page's folder.
-function head({ path, title, description }: Page): string {
+function head(page: Page): string {
+  const { path, title, description, picture } = page;
   return `
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -121,17 +125,21 @@ function head({ path, title, description }: Page): string {
     <meta property="og:title" content="${title}" />
     <meta property="og:description" content="${description}" />
     <meta property="og:url" content="${SITE}${path}" />
-    <meta property="og:image" content="${SITE}social.png" />
-    <meta property="og:image:alt" content="MandaiLang: ngoding dalam bahasa Mandailing" />
+    <meta property="og:image" content="${SITE}${pictureOf(page)}" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="MandaiLang: ${picture.join(" ")}" />
     <meta property="og:locale" content="id_ID" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0e0a09" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <style>${TRANSITIONS}</style>
     <link rel="stylesheet" href="/src/styles/main.css" />
     <script type="speculationrules">${PRERENDER}</script>
-    ${path === "" ? OWNERSHIP + structuredData(description) : ""}`;
+    ${path === "" ? OWNERSHIP + structuredData(description) : breadcrumbs(page)}`;
 }
 
 function menuLinks(root: string, current?: Page): string {

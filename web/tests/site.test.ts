@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { iconMarkup, type IconName } from "../src/site/icons.ts";
-import { PAGES } from "../src/site/pages.ts";
+import { PAGES, pictureOf } from "../src/site/pages.ts";
 import { plainText } from "../src/site/plain-text.ts";
-import { sitemap, structuredData } from "../src/site/search-engines.ts";
+import { breadcrumbs, sitemap, structuredData } from "../src/site/search-engines.ts";
 import { parseSections } from "../src/ui/markdown.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -25,6 +25,28 @@ test("the install page offers what the release workflow builds", () => {
     // The shell fills in the processor where one command serves two.
     const system = target?.replace(/^[^-]+-/, "");
     assert.match(page, new RegExp(`mandailang-\\{version\\}-(x86_64|\\$\\([^)]*\\))-${system}\\.(zip|tar\\.gz)`), target);
+  }
+});
+
+test("every page has a picture for the apps that show its link", () => {
+  for (const page of PAGES) {
+    const picture = readFileSync(new URL(`../public/${pictureOf(page)}`, import.meta.url));
+    // The start of a baseline frame, then its height and width.
+    const frame = picture.indexOf(Buffer.from([0xff, 0xc0]));
+    assert.deepEqual([picture.readUInt16BE(frame + 7), picture.readUInt16BE(frame + 5)], [1200, 630], page.path);
+    assert.ok(picture.length < 300_000, `${page.path}: WhatsApp leaves out larger pictures`);
+  }
+});
+
+test("every page but the first tells its place in the site", () => {
+  for (const page of PAGES.filter(({ path }) => path)) {
+    const data = JSON.parse(breadcrumbs(page).replace(/<[^>]*>/g, ""));
+    assert.deepEqual(data.itemListElement[1], {
+      "@type": "ListItem",
+      position: 2,
+      name: page.menu,
+      item: `https://mandailang.pages.dev/${page.path}`,
+    });
   }
 });
 
