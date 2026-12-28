@@ -37,29 +37,34 @@ Total: 77000
 
 Kata kunci berikut tidak bisa menjadi nama:
 
-`baen` `tuliskon` `sapai` `anggo` `inda` `salolot` `satiop` `saima` `patorus` `karejo` `mulak` `bontuk` `cubo` `pake` `botul` `sala` `kosong` `dohot` `sanga` `sidung`
+`baen` `totop` `tuliskon` `sapai` `anggo` `inda` `ligi` `cocok` `salolot` `ulaki` `satiop` `saima` `patorus` `karejo` `mulak` `bontuk` `cubo` `pake` `botul` `sala` `kosong` `dohot` `sanga` `sidung`
 
 ## Tata bahasa
 
 ```ebnf
 program    = { pernyataan } ;
-pernyataan = "baen" NAMA { "," NAMA } "=" nilai
+pernyataan = ( "baen" | "totop" ) NAMA { "," NAMA } "=" nilai
            | tujuan { "," tujuan } "=" nilai
            | tujuan OPERATOR "=" ekspresi
-           | "tuliskon" nilai
+           | tujuan ( "++" | "--" )
+           | "tuliskon" nilai [ "," ]
            | "anggo" ekspresi blok { "anggo inda anggo" ekspresi blok }
              [ "anggo inda" blok ] "sidung"
+           | "ligi" ekspresi cocok { cocok } [ "anggo inda" blok ] "sidung"
            | "salolot" ekspresi blok "sidung"
+           | "ulaki" blok "sidung" "salolot" ekspresi
            | "satiop" NAMA { "," NAMA } ":" ( ekspresi | rentang ) blok "sidung"
            | "saima" | "patorus"
            | "cubo" blok "anggo sala" NAMA blok "sidung"
            | "karejo" NAMA parameter blok "sidung"
-           | "bontuk" NAMA parameter
+           | "bontuk" NAMA "(" [ NAMA { "," NAMA } ] ")"
            | "mulak" nilai
            | "pake" TEKS
            | panggilan ;
 blok       = { pernyataan } ;
-parameter  = "(" [ NAMA { "," NAMA } ] ")" ;
+cocok      = "cocok" ( ekspresi | rentang ) { "," ( ekspresi | rentang ) } blok ;
+parameter  = "(" [ satu { "," satu } ] ")" ;
+satu       = NAMA [ "=" ekspresi ] ;
 nilai      = ekspresi { "," ekspresi } ;
 tujuan     = NAMA | akhiran "[" ekspresi "]" | akhiran "." NAMA ;
 rentang    = ekspresi ( ".." | "..=" ) ekspresi ;
@@ -72,12 +77,13 @@ argumen    = "(" [ nilai ] ")" ;
 utama      = ANGKA | TEKS | "botul" | "sala" | "kosong" | NAMA
            | "sapai" [ TEKS ] | "(" ekspresi ")" | "[" [ nilai ] "]"
            | "{" [ nilai ] "}" | "{" isi { "," isi } "}"
-           | "karejo" parameter ":" ekspresi ;
+           | "karejo" parameter ":" ekspresi
+           | "anggo" ekspresi ":" ekspresi "anggo inda" [ "anggo" ekspresi ] ":" ekspresi ;
 isi        = ekspresi ":" ekspresi ;
 panggilan  = akhiran argumen ;
 ```
 
-Tiap pernyataan diakhiri baris baru. Begitu juga syarat `anggo`, syarat `salolot`, dan kepala `satiop` serta `karejo`. Urutan `OPERATOR` ada di bagian [Operator](#operator).
+Tiap pernyataan diakhiri baris baru. Begitu juga syarat `anggo` dan `salolot`, isi `ligi` dan `cocok`, `ulaki`, serta kepala `satiop` dan `karejo`. Urutan `OPERATOR` ada di bagian [Operator](#operator).
 
 `anggo inda` berarti "jika tidak". `inda` tidak punya arti lain. Negasi hanya `!` dan `!=`. `anggo sala` di dalam `cubo` menangani error. Di tempat lain artinya syarat yang selalu salah.
 
@@ -110,11 +116,31 @@ Kunci map serta isi lugut, multiset, dan heap harus angka, big, teks, benar/sala
 - `baen a, b = [1, 2]` membuat beberapa variabel dari isi list. Banyaknya harus sama. `baen a, b = 1, 2` artinya sama.
 - `a, b = b, a` menukar isi. Semua nilai di kanan dihitung lebih dulu.
 - `x += 1` berarti `x = x + 1`. Bentuk ini berlaku untuk semua operator hitung dan bit, juga untuk `d[i]` dan `p.x`.
+- `x++` menambah satu dan `x--` mengurangi satu. Keduanya perintah di baris sendiri, bukan bagian dari hitungan.
 - Memakai atau mengubah variabel yang belum dibuat adalah MDL002.
 - Blok di dalam boleh membaca dan mengubah variabel di luarnya. `baen` dengan nama yang sama di blok dalam membuat variabel baru yang menutupi variabel luar sampai blok selesai.
 - `baen` kedua dengan nama yang sama di blok yang sama mengganti nilainya.
 
 Bagian-bagian sebuah perintah selalu dihitung dari kiri ke kanan.
+
+### Nilai tetap
+
+`totop` membuat nama yang nilainya tidak bisa diganti. Mencoba menggantinya, atau membuat nama yang sama lagi di blok itu, adalah MDL001 dan ditemukan sebelum program berjalan.
+
+```mandailang
+totop PI = 3.14
+totop SENIN, SELASA, RABU = 0, 1, 2
+totop warna = ["merah", "hitam"]
+
+tamba(warna, "putih")
+tuliskon PI * 2, RABU, warna
+```
+
+```hasil
+6.28 2 ["merah", "hitam", "putih"]
+```
+
+Yang tetap adalah namanya. Isi list, map, atau bontuk di dalamnya masih bisa diubah. Fungsi dan blok di dalam boleh membuat variabel sendiri dengan nama yang sama.
 
 ## Operator
 
@@ -144,18 +170,52 @@ Dari yang paling lemah sampai paling kuat:
 
 - `tuliskon x` menampilkan `x` lalu pindah baris. `tuliskon a, b` memberi satu spasi di antaranya. Teks di dalam list tampil berkutip.
 - `sapai "..."` menampilkan pertanyaan tanpa pindah baris, lalu menunggu satu baris jawaban. `sapai` tanpa teks langsung menunggu. Hasilnya selalu teks.
+- `tuliskon x,` dengan koma di akhir tidak pindah baris, dan tidak menambah spasi.
 - `anggo` dan `salolot` memerlukan syarat bernilai benar/salah.
 - `satiop x : d` mengulang untuk tiap isi list, huruf teks, kunci map, atau isi lugut, multiset, dan heap. `satiop k, v : m` mengambil kunci dan nilai map sekaligus, dan memecah isi list berupa list.
 - `satiop i : a..b` menghitung dari `a` sampai sebelum `b`, dan `a..=b` sampai `b`. Rentang yang terbalik tidak diulang sama sekali.
 - `saima` keluar dari perulangan terdalam, dan `patorus` langsung ke putaran berikutnya. Kata di versi 1.0.0, `honti` dan `torus`, masih diterima.
 
+- `ulaki` menjalankan bloknya sekali, lalu mengulangnya selama syarat di `sidung salolot` bernilai `botul`. Variabel yang dibuat di dalam bloknya tidak bisa dipakai di syarat itu.
+
 Isi yang ditambahkan ke list selama `satiop` berjalan ikut dikunjungi. Untuk map, lugut, multiset, dan heap, yang dikunjungi adalah isinya saat perulangan dimulai.
+
+### Memilih menurut nilai
+
+`ligi` menghitung nilainya sekali, lalu menjalankan `cocok` pertama yang sama dengannya. Isi `cocok` boleh beberapa nilai atau rentang, dan dihitung hanya kalau `cocok` sebelumnya tidak sesuai. `anggo inda` di akhir berjalan kalau tidak ada yang sesuai.
+
+```mandailang
+karejo jenis_hari(hari)
+    ligi hari
+    cocok "sabtu", "minggu"
+        mulak "libur"
+    cocok "senin"
+        mulak "mulai lagi"
+    anggo inda
+        mulak "biasa"
+    sidung
+sidung
+
+tuliskon jenis_hari("minggu"), jenis_hari("senin"), jenis_hari("rabu")
+baen suhu = 31
+tuliskon anggo suhu < 20: "ngali" anggo inda anggo suhu < 30: "sejuk" anggo inda: "milas"
+```
+
+```hasil
+libur mulai lagi biasa
+milas
+```
+
+- Hanya satu `cocok` yang berjalan. Tidak perlu `saima` di akhirnya, dan `saima` di dalam `ligi` keluar dari perulangan di luarnya.
+- Nilai dibandingkan seperti `==`, jadi teks dan list juga bisa. Rentang dibandingkan dengan `>=` dan `<`, jadi pecahan di dalamnya ikut sesuai, dan jenisnya harus sama dengan nilai yang dilihat.
+- `anggo syarat: nilai anggo inda: nilai_lain` adalah pilihan sebagai nilai. Hanya nilai yang terpilih yang dihitung, dan `anggo inda` selalu wajib.
 
 ## Fungsi
 
 - `karejo nama(...)` hanya boleh di luar blok dan bisa dipanggil sebelum baris definisinya. Nama fungsi tidak boleh dibuat dua kali.
 - Fungsi bisa membaca dan mengubah variabel global, tetapi tidak variabel milik pemanggilnya.
 - `mulak nilai` menghentikan fungsi dan mengembalikan nilai. `mulak a, b` mengembalikan list. `mulak` tanpa nilai adalah MDL001.
+- Parameter boleh punya nilai bawaan, misalnya `karejo sapa(nama, salam = "Horas")`. Nilainya dihitung di setiap panggilan yang tidak mengisinya, dan boleh memakai parameter sebelumnya. Yang punya nilai bawaan ditulis paling akhir.
 - Fungsi yang selesai tanpa `mulak` hanya bisa dipanggil sebagai perintah. Memakai hasilnya adalah MDL003.
 - Fungsi buatan sendiri boleh memakai nama fungsi bawaan dan menggantikannya.
 - Nama fungsi tanpa kurung adalah nilai, jadi `susun(d, bahat)` mengurutkan menurut panjangnya.
@@ -354,7 +414,7 @@ botul botul 30
 | `abs(x)`, `sqrt(x)`, `exp(x)`, `log(x)` | nilai mutlak, akar, pangkat dari *e*, logaritma natural |
 | `hibul(x)`, `floor(x)`, `ceil(x)` | dibulatkan ke yang terdekat, ke bawah, ke atas |
 | `gcd(a, b, ...)`, `lcm(a, b, ...)` | FPB dan KPK bilangan bulat, atau isi satu list. Hasilnya tidak pernah negatif, dan `gcd(0, 0)` adalah 0 |
-| `sin(x)`, `cos(x)`, `atan2(y, x)` | dalam radian |
+| `sin(x)`, `cos(x)`, `tan(x)`, `asin(x)`, `acos(x)`, `atan2(y, x)` | dalam radian. `asin` dan `acos` memerlukan angka dari -1 sampai 1 |
 | `parbaeni(a, b)` | bilangan bulat acak dari `a` sampai `b`, keduanya ikut |
 
 ### Waktu, data, dan file
@@ -447,6 +507,40 @@ MDL001 ditemukan sebelum program berjalan. Error lain muncul saat barisnya dijal
 `mandailang` adalah nama lain untuk `mdl`. Kode keluar: 0 berhasil, 1 error program atau contoh yang tidak cocok, 2 salah pemakaian (termasuk file tidak ada atau bukan UTF-8). Output program masuk ke stdout, error ke stderr. Variabel lingkungan `MANDAILANG_SEED` membuat hasil `parbaeni` sama di setiap jalan.
 
 Di mode interaktif, ekspresi tanpa perintah langsung ditampilkan nilainya. Blok yang belum ditutup menunggu baris berikutnya. Dua baris kosong berturut-turut membatalkannya.
+
+## Dari C++ ke MandaiLang
+
+| C++ | MandaiLang |
+|---|---|
+| `int umur = 12;` | `baen umur = 12` |
+| `const double PI = 3.14;` | `totop PI = 3.14` |
+| `enum Hari { SENIN, SELASA };` | `totop SENIN, SELASA = 0, 1` |
+| `cout << x << "\n";` | `tuliskon x` |
+| `cout << x;` | `tuliskon x,` |
+| `cin >> n;` | `baen n = angko(sapai)` |
+| `// komentar` | `# komentar` |
+| `a && b`, `a \|\| b`, `!a` | `a dohot b`, `a sanga b`, `!a` |
+| `x++;`, `x += 5;` | `x++`, `x += 5` |
+| `a / b` untuk bilangan bulat | `a // b` |
+| `pow(a, b)` | `a ** b` |
+| `x > 0 ? "ya" : "tidak"` | `anggo x > 0: "ya" anggo inda: "tidak"` |
+| `if`, `else if`, `else` | `anggo`, `anggo inda anggo`, `anggo inda` |
+| `switch`, `case`, `default` | `ligi`, `cocok`, `anggo inda` |
+| `while (i < 9) { }` | `salolot i < 9` |
+| `do { } while (i < 9);` | `ulaki`, ditutup `sidung salolot i < 9` |
+| `for (int i = 0; i < n; i++)` | `satiop i : 0..n` |
+| `for (auto x : d)` | `satiop x : d` |
+| `break`, `continue` | `saima`, `patorus` |
+| `int luas(int p, int l = 1) { return p * l; }` | `karejo luas(p, l = 1)`, `mulak p * l`, `sidung` |
+| `[](int x) { return x * 2; }` | `karejo(x): x * 2` |
+| `struct Titik { int x, y; };` | `bontuk Titik(x, y)` |
+| `vector`, `map`, `set`, `multiset` | `[1, 2]`, `{"a": 1}`, `{1, 2}`, `multiset(d)` |
+| `stack`, `queue`, `deque` | list dengan `tamba` dan `buat` |
+| `priority_queue` | `heap(d)`, yang terkecil keluar lebih dulu |
+| `try`, `catch`, `throw` | `cubo`, `anggo sala e`, `tolak(pesan)` |
+| `#include "alat.h"` | `pake "alat.mdlg"` |
+
+Pointer, reference, template, dan tipe variabel tidak ada, karena memori diurus sendiri dan satu variabel boleh berisi jenis apa pun. Pengganti class dibahas di bagian [Bontuk](#bontuk).
 
 ## Ekspor ke C++
 
