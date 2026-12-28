@@ -1,6 +1,6 @@
 # Belajar MandaiLang
 
-Sembilan langkah pendek dari nol, lalu tujuh pelajaran lanjutan. Setiap contoh bisa langsung dijalankan di playground, atau disimpan sebagai file `.mdlg` lalu dijalankan dengan `mdl nama-file.mdlg`.
+Sembilan langkah pendek dari nol, lalu sepuluh pelajaran lanjutan. Setiap contoh bisa langsung dijalankan di playground, atau disimpan sebagai file `.mdlg` lalu dijalankan dengan `mdl nama-file.mdlg`.
 
 ## 1. Menampilkan tulisan
 
@@ -335,6 +335,84 @@ Urut: 1 4 7 9
 ```
 
 Di komputer, `mdl uji soal.mdlg` mencocokkan program dengan contoh soal di `soal1.in` dan `soal1.out`. Kalau situs lombanya hanya menerima C++, `mdl cpp soal.mdlg` mengubah programmu menjadi satu file C++. Periksa dulu apakah lombanya mengizinkan.
+
+## 17. Memilih dari banyak kemungkinan
+
+`ligi` berarti "lihat". Perintah ini melihat satu nilai, lalu menjalankan `cocok` pertama yang isinya sama. Satu `cocok` boleh berisi beberapa nilai atau rentang, dan `anggo inda` jalan kalau tidak ada yang cocok.
+
+```mandailang
+satiop nilai : [95, 70, 40]
+    ligi nilai
+    cocok 90..=100
+        tuliskon nilai, "bagus sekali"
+    cocok 60..90
+        tuliskon nilai, "bagus"
+    anggo inda
+        tuliskon nilai, "coba lagi"
+    sidung
+sidung
+
+baen umur = 12
+tuliskon anggo umur < 17: "anak-anak" anggo inda: "dewasa"
+```
+
+```hasil
+95 bagus sekali
+70 bagus
+40 coba lagi
+anak-anak
+```
+
+Bentuk `anggo syarat: nilai anggo inda: nilai_lain` di baris terakhir memilih satu dari dua nilai tanpa membuka blok.
+
+## 18. Mengulang paling sedikit sekali
+
+`ulaki` berarti "ulangi". Bloknya jalan dulu, baru syaratnya diperiksa di `sidung salolot`. Ini berguna untuk pertanyaan yang diulang sampai jawabannya benar.
+
+```mandailang jawaban=9
+baen tebakan = 0
+baen kali = 0
+ulaki
+    tebakan = angko(sapai "Gordang Sambilan ada berapa gendang? ")
+    kali++
+sidung salolot tebakan != 9
+tuliskon "Benar di tebakan ke-\(kali)"
+
+satiop i : 1..=kali
+    tuliskon "*",
+sidung
+tuliskon ""
+```
+
+```hasil
+Gordang Sambilan ada berapa gendang? 9
+Benar di tebakan ke-1
+*
+```
+
+`kali++` menambah satu, dan `kali--` mengurangi satu. Koma di akhir `tuliskon` membuat tampilan berikutnya tetap di baris yang sama. Variabel yang dipakai di syarat harus dibuat sebelum `ulaki`.
+
+## 19. Nilai tetap dan nilai bawaan
+
+`totop` berarti "tetap". Pakai ini untuk nilai yang tidak boleh berubah, dan MandaiLang akan menolak program yang mencoba menggantinya. Parameter fungsi juga boleh punya nilai bawaan, yang dipakai kalau pemanggilnya tidak mengisinya.
+
+```mandailang
+totop PI = 3.14159
+
+karejo luas_lingkaran(jari, digit = 2)
+    mulak tulisan(PI * jari ** 2, digit)
+sidung
+
+tuliskon luas_lingkaran(10)
+tuliskon luas_lingkaran(10, 0)
+```
+
+```hasil
+314.16
+314
+```
+
+Parameter dengan nilai bawaan ditulis paling akhir. Nama nilai tetap biasanya ditulis dengan huruf besar supaya mudah dikenali.
 
 ## Latihan
 

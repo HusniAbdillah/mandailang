@@ -54,7 +54,7 @@ fn check_examples(file: &str) -> usize {
 
 #[test]
 fn every_lesson_shows_its_real_output() {
-    assert_eq!(check_examples("docs/TUTORIAL.md"), 16);
+    assert_eq!(check_examples("docs/TUTORIAL.md"), 19);
 }
 
 #[test]
