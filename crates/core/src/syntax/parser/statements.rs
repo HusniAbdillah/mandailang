@@ -15,11 +15,15 @@ impl Parser {
         let kind = match self.kind().clone() {
             TokenKind::Keyword(Keyword::Let) => {
                 self.advance();
-                self.let_stmt(line)?
+                self.let_stmt("baen", line)?
+            }
+            TokenKind::Keyword(Keyword::Constant) => {
+                self.advance();
+                StmtKind::Constant(Box::new(self.let_stmt("totop", line)?))
             }
             TokenKind::Keyword(Keyword::Print) => {
                 self.advance();
-                StmtKind::Print(self.printed()?)
+                self.print_stmt()?
             }
             TokenKind::Keyword(Keyword::Return) => {
                 if !self.in_function {
@@ -45,13 +49,23 @@ impl Parser {
                 let cond = self.expr()?;
                 self.expect_line_end()?;
                 let body = self.loop_body(Opener::While, line)?;
-                StmtKind::While { cond, body }
+                self.expect_end();
+                StmtKind::While {
+                    cond,
+                    body,
+                    runs_first: false,
+                }
             }
+            TokenKind::Keyword(Keyword::Repeat) => self.repeat_stmt(line)?,
+            TokenKind::Keyword(Keyword::Match) => self.match_stmt(line)?,
             TokenKind::Keyword(Keyword::For) => self.for_stmt(line)?,
             TokenKind::Keyword(word @ (Keyword::Break | Keyword::Continue)) => {
                 if self.loops == 0 {
                     return Err(Error::syntax(
-                        format!("{} hanya boleh di dalam satiop atau salolot", word.word()),
+                        format!(
+                            "{} hanya boleh di dalam satiop, salolot, atau ulaki",
+                            word.word()
+                        ),
                         "Pindahkan ke dalam perulangan. Di dalam karejo, pakai mulak.",
                     )
                     .at(line));
@@ -72,6 +86,9 @@ impl Parser {
                     format!("baris tidak bisa diawali {}", self.describe()),
                     match self.symbol() {
                         Some("//") => "Komentar diawali dengan #.",
+                        Some("+" | "-") => {
+                            "Untuk menambah atau mengurangi satu, tulis x++ atau x--."
+                        }
                         _ => "Awali dengan perintah seperti baen, tuliskon, anggo, atau satiop.",
                     },
                 )
@@ -93,19 +110,40 @@ impl Parser {
         self.loops += 1;
         let body = self.nested_block(opener, line)?;
         self.loops -= 1;
-        self.expect_end();
         Ok(body)
     }
 
-    /// `baen` has been read already.
-    fn let_stmt(&mut self, line: u32) -> Result<StmtKind> {
-        let name = self.name("baen nama = nilai")?;
+    /// `ulaki`, a block, and `sidung salolot cond`.
+    fn repeat_stmt(&mut self, line: u32) -> Result<StmtKind> {
+        self.advance();
+        let body = self.loop_body(Opener::Repeat, line)?;
+        let end_line = self.line();
+        self.expect_end();
+        if *self.kind() != TokenKind::Keyword(Keyword::While) {
+            return Err(Error::syntax(
+                "ulaki harus ditutup dengan syaratnya",
+                "Tulis sidung salolot, lalu syarat untuk mengulang lagi.",
+            )
+            .at(end_line));
+        }
+        self.advance();
+        let cond = self.expr()?;
+        Ok(StmtKind::While {
+            cond,
+            body,
+            runs_first: true,
+        })
+    }
+
+    /// `word`, which is `baen` or `totop`, has been read already.
+    fn let_stmt(&mut self, word: &str, line: u32) -> Result<StmtKind> {
+        let name = self.name(&format!("{word} nama = nilai"))?;
         if self.symbol() != Some(",") {
-            self.expect_assign(&name)?;
+            self.expect_assign(word, &name)?;
             return Ok(StmtKind::Let(name, self.expr()?));
         }
-        let names = self.more_names(name, "baen a, b = list", line)?;
-        self.expect_assign(&names.join(", "))?;
+        let names = self.more_names(name, &format!("{word} a, b = list"), line)?;
+        self.expect_assign(word, &names.join(", "))?;
         Ok(StmtKind::LetMany(names, self.values()?))
     }
 
@@ -143,24 +181,34 @@ impl Parser {
         })
     }
 
-    /// What `tuliskon` shows. Several values are separated by spaces.
-    fn printed(&mut self) -> Result<Expr> {
+    /// What follows `tuliskon`. Several values are separated by spaces. After a
+    /// comma at the end, the next `tuliskon` goes on in the same line.
+    fn print_stmt(&mut self) -> Result<StmtKind> {
         let first = self.expr()?;
-        if self.symbol() != Some(",") {
-            return Ok(first);
-        }
         let line = first.line;
         let mut parts = vec![first];
+        let mut goes_on = false;
         while self.eat_symbol(",") {
+            if self.at_line_end() {
+                goes_on = true;
+                break;
+            }
             parts.push(Expr {
                 line,
                 kind: ExprKind::Literal(Value::text(" ")),
             });
             parts.push(self.expr()?);
         }
-        Ok(Expr {
-            line,
-            kind: ExprKind::Template(parts),
+        let shown = if parts.len() == 1 {
+            parts.remove(0)
+        } else {
+            let kind = ExprKind::Template(parts);
+            Expr { line, kind }
+        };
+        Ok(if goes_on {
+            StmtKind::Write(shown)
+        } else {
+            StmtKind::Print(shown)
         })
     }
 
@@ -186,6 +234,7 @@ impl Parser {
             }),
         };
         let body = self.loop_body(Opener::For, line)?;
+        self.expect_end();
         Ok(StmtKind::For {
             names,
             sequence,
@@ -268,7 +317,7 @@ impl Parser {
     fn name_stmt(&mut self, name: &str) -> Result<StmtKind> {
         let line = self.line();
         let continues = match self.ahead(1) {
-            TokenKind::Symbol("=" | "[" | "(" | "." | ",") => true,
+            TokenKind::Symbol("=" | "[" | "(" | "." | "," | "++" | "--") => true,
             TokenKind::Symbol(s) => assignment(s).is_some(),
             _ => false,
         };
@@ -288,6 +337,18 @@ impl Parser {
         let target = self.postfix()?;
         if self.symbol() == Some(",") {
             return self.assign_many(target, line);
+        }
+        if let Some(symbol @ ("++" | "--")) = self.symbol() {
+            self.advance();
+            let one = Expr {
+                line,
+                kind: ExprKind::Literal(Value::Int(1)),
+            };
+            let op = match symbol {
+                "++" => BinaryOp::Add,
+                _ => BinaryOp::Sub,
+            };
+            return assign(target, Some(op), one).map_err(|e| e.at(line));
         }
         if let Some(op) = self.symbol().and_then(assignment) {
             self.advance();

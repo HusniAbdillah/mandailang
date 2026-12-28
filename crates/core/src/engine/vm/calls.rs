@@ -13,15 +13,19 @@ impl Vm {
         let slot = &self.image.functions[function as usize];
         match &slot.definition {
             Some(Definition::Code(entry)) => {
-                if entry.params as usize != args {
-                    return Err(Error::arity(&slot.name, entry.params as usize, args));
+                let (fewest, most) = (entry.required as usize, entry.params as usize);
+                if args < fewest || args > most {
+                    return Err(Error::arity(&slot.name, fewest, most, args));
                 }
                 if self.frames.len() >= self.max_depth {
                     return Err(Error::call_depth(&slot.name));
                 }
+                // The function gives these their values itself.
+                let missing = std::iter::repeat_n(Value::Nothing, most - args);
+                self.stack.extend(missing);
                 Ok(Called::Enter {
                     address: entry.address as usize,
-                    locals: args,
+                    locals: most,
                 })
             }
             Some(Definition::Shape(shape)) => {

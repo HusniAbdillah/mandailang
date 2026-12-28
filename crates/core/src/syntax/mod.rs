@@ -1,6 +1,7 @@
 //! From source text to syntax tree.
 
 mod ast;
+mod constants;
 mod lexer;
 mod link;
 mod parser;

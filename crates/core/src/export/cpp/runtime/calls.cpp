@@ -10,14 +10,12 @@ struct Frame {
     ~Frame() { calls--; }
 };
 V call(const Builtin& f, V* args, int count, int at) {
-    if (count < f.fewest || count > f.most) {
-        Str fewest = std::to_string(f.fewest);
-        arity(at, f.name, f.most == INT32_MAX ? "paling sedikit " + fewest : f.fewest < f.most ? fewest + " atau " + std::to_string(f.most) : fewest, count);
-    }
+    if (count < f.fewest || count > f.most) arity(at, f.name, f.fewest, f.most, count);
     return f.run(args, count, at);
 }
 V construct(const Shape& shape, V* args, int count, int at) {
-    if (count != int(shape.fields.size())) arity(at, shape.name, std::to_string(shape.fields.size()), count);
+    int wanted = shape.fields.size();
+    if (count != wanted) arity(at, shape.name, wanted, wanted, count);
     return record(shape, std::vector<V>(std::make_move_iterator(args), std::make_move_iterator(args + count)));
 }
 V call(const V& callee, V* args, int count, int at) {
@@ -28,8 +26,12 @@ V call(const V& callee, V* args, int count, int at) {
     const Function& known = function_of(f);
     if (known.builtin) return call(*known.builtin, args, count, at);
     if (known.shape) return construct(*known.shape, args, count, at);
-    if (count != known.params) arity(at, known.name, std::to_string(known.params), count);
-    return known.code(args, known.taken.data(), at);
+    if (count < known.required || count > known.params) arity(at, known.name, known.required, known.params, count);
+    if (count == known.params) return known.code(args, known.taken.data(), at);
+    // The function gives the missing ones their values itself.
+    std::vector<V> all(args, args + count);
+    all.resize(known.params);
+    return known.code(all.data(), known.taken.data(), at);
 }
 // A variable that holds a function goes before a function of that name.
 template <int N> struct Named {

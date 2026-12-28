@@ -57,7 +57,10 @@ impl Declarations {
         for name in &self.values {
             let c = ident(name);
             let value = match names.function(name) {
-                Some(f) => format!("function(\"{name}\", f_{c}, {})", f.params.len()),
+                Some(f) => {
+                    let (required, params) = (f.required, f.params.len());
+                    format!("function(\"{name}\", f_{c}, {required}, {params})")
+                }
                 None if names.is_shape(name) => format!("function(s_{c})"),
                 None => format!("function(b_{c})"),
             };

@@ -75,13 +75,17 @@ const fn common(
 }
 
 #[rustfmt::skip]
-pub const GLOSSARY: [Entry; 76] = [
+pub const GLOSSARY: [Entry; 83] = [
     keyword("baen", "buat", "buat", "Membuat variabel.", "baen umur = 12", "Kamus BRIN, hlm. 57"),
-    keyword("tuliskon", "tampilkan", "tuliskan", "Menampilkan nilai di layar.", "tuliskon \"Horas\"", "Wikipedia bahasa Mandailing"),
+    keyword("totop", "tetap", "tetap", "Membuat nilai yang tidak bisa diganti.", "totop PI = 3.14", "Kamus BRIN, hlm. 202"),
+    keyword("tuliskon", "tampilkan", "tuliskan", "Menampilkan nilai di layar. Koma di akhir membuat tampilan berikutnya tetap di baris yang sama.", "tuliskon \"Horas\"", "Wikipedia bahasa Mandailing"),
     keyword("sapai", "tanyakan", "tanyakan", "Meminta jawaban dari pengguna.", "baen nama = sapai \"Ise goarmu? \"", "Kamus Angkola Mandailing 2016, hlm. 234"),
     keyword("anggo", "jika", "kalau", "Menjalankan blok jika syaratnya benar.", "anggo umur > 17", "Kamus Angkola Mandailing 2016, hlm. 30"),
     keyword("anggo inda", "jika tidak", "kalau tidak", "Menjalankan blok jika syarat anggo salah.", "anggo inda", "Kamus BRIN, hlm. 130 dan 279"),
+    keyword("ligi", "lihat", "lihat", "Memilih blok menurut suatu nilai.", "ligi hari", "Kamus Angkola Mandailing 2016, hlm. 151"),
+    keyword("cocok", "cocok", "cocok", "Blok yang dijalankan ligi jika nilainya sama atau ada di rentangnya.", "cocok 6, 7", "Kamus BRIN, hlm. 70"),
     keyword("salolot", "selama", "selama", "Mengulang blok selama syaratnya benar.", "salolot i <= 9", "Kamus Angkola Mandailing 2016, hlm. 152"),
+    keyword("ulaki", "ulangi", "ulangi", "Menjalankan blok sekali, lalu mengulangnya selama syarat di akhirnya benar.", "ulaki", "Kamus BRIN, hlm. 290"),
     keyword("satiop", "setiap", "setiap", "Mengulang blok untuk tiap isi list, huruf, atau angka dalam rentang.", "satiop i : 1..=9", "Kamus BRIN, hlm. 258"),
     keyword("saima", "berhenti", "sudah cukup", "Keluar dari perulangan.", "saima", "Kamus BRIN, hlm. 71"),
     keyword("patorus", "lanjut", "teruskan", "Langsung ke putaran berikutnya.", "patorus", "Kamus Angkola Mandailing 2016, hlm. 52"),
@@ -142,6 +146,9 @@ pub const GLOSSARY: [Entry; 76] = [
     common("ceil", "bulatkan ke atas", "langit-langit", "Membulatkan ke atas.", "ceil(2.1)"),
     common("sin", "sinus", "sinus", "Sinus sudut dalam radian.", "sin(0)"),
     common("cos", "kosinus", "kosinus", "Kosinus sudut dalam radian.", "cos(0)"),
+    common("tan", "tangen", "tangen", "Tangen sudut dalam radian.", "tan(0)"),
+    common("asin", "arkus sinus", "arkus sinus", "Sudut dalam radian dengan sinus tertentu.", "asin(1)"),
+    common("acos", "arkus kosinus", "arkus kosinus", "Sudut dalam radian dengan kosinus tertentu.", "acos(1)"),
     common("atan2", "sudut", "arkus tangen", "Sudut titik (x, y) dalam radian, ditulis y lebih dulu.", "atan2(1, 1)"),
     common("log", "logaritma", "logaritma", "Logaritma natural.", "log(10)"),
     common("exp", "eksponensial", "eksponensial", "Bilangan e dipangkatkan.", "exp(1)"),

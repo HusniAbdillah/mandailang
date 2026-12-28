@@ -23,10 +23,7 @@ pub fn compile(program: &[Stmt], image: &mut Image) -> u32 {
         match &stmt.kind {
             StmtKind::Function(f) => {
                 let slot = image.function(&f.name) as usize;
-                image.functions[slot].definition = Some(Definition::Code(Entry {
-                    address: 0,
-                    params: f.params.len() as u32,
-                }));
+                image.functions[slot].definition = Some(Definition::Code(Entry::new(0, f)));
                 functions.push((slot, f));
             }
             StmtKind::Shape(shape) => {
@@ -112,6 +109,7 @@ impl<'a> Compiler<'a> {
             | Op::NextInRange(_, t)
             | Op::NextItem(_, t)
             | Op::NextPair(_, t)
+            | Op::JumpIfGiven(_, t)
             | Op::Try(t) => *t = here,
             op => unreachable!("cannot patch {op:?}"),
         }

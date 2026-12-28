@@ -16,7 +16,7 @@ use crate::diagnostics::{Error, Result};
 use arguments::{decimal, items, list, text};
 use collections::{count, extreme, find, has, length, map, push, remove, sort, sort_by, take};
 use divisors::{gcd, lcm};
-use numbers::{fixed, math, outside, random, rounded, sum, to_big, to_number};
+use numbers::{arc, fixed, math, outside, random, rounded, sum, to_big, to_number};
 use permutations::{next_permutation, permutations};
 use texts::{char_of, code_of, join, replace, split};
 
@@ -68,6 +68,9 @@ pub enum Builtin {
     Ceiling,
     Sine,
     Cosine,
+    Tangent,
+    ArcSine,
+    ArcCosine,
     ArcTangent,
     Logarithm,
     Exponential,
@@ -87,7 +90,7 @@ const ANY: usize = usize::MAX;
 
 /// Name, function, and the fewest and most arguments it takes. In the order
 /// of the variants.
-pub const BUILTINS: [(&str, Builtin, usize, usize); 56] = [
+pub const BUILTINS: [(&str, Builtin, usize, usize); 59] = [
     ("tulisan", Builtin::Text, 1, 2),
     ("angko", Builtin::Number, 1, 1),
     ("big", Builtin::Big, 1, 1),
@@ -134,6 +137,9 @@ pub const BUILTINS: [(&str, Builtin, usize, usize); 56] = [
     ("ceil", Builtin::Ceiling, 1, 1),
     ("sin", Builtin::Sine, 1, 1),
     ("cos", Builtin::Cosine, 1, 1),
+    ("tan", Builtin::Tangent, 1, 1),
+    ("asin", Builtin::ArcSine, 1, 1),
+    ("acos", Builtin::ArcCosine, 1, 1),
     ("atan2", Builtin::ArcTangent, 2, 2),
     ("log", Builtin::Logarithm, 1, 1),
     ("exp", Builtin::Exponential, 1, 1),
@@ -193,13 +199,7 @@ impl Builtin {
     pub fn call(self, args: &[Value], world: &mut World) -> Result<Value> {
         let (name, fewest, most) = self.signature();
         if args.len() < fewest || args.len() > most {
-            return Err(match most {
-                ANY => Error::arity(name, format!("paling sedikit {fewest}"), args.len()),
-                _ if fewest < most => {
-                    Error::arity(name, format!("{fewest} atau {most}"), args.len())
-                }
-                _ => Error::arity(name, fewest, args.len()),
-            });
+            return Err(Error::arity(name, fewest, most, args.len()));
         }
         match self {
             Builtin::Text => match (args, &args[0]) {
@@ -311,6 +311,9 @@ impl Builtin {
             Builtin::Ceiling => rounded(name, &args[0], f64::ceil),
             Builtin::Sine => math(decimal(name, &args[0])?.sin()),
             Builtin::Cosine => math(decimal(name, &args[0])?.cos()),
+            Builtin::Tangent => math(decimal(name, &args[0])?.tan()),
+            Builtin::ArcSine => arc(name, &args[0], f64::asin),
+            Builtin::ArcCosine => arc(name, &args[0], f64::acos),
             Builtin::ArcTangent => math(decimal(name, &args[0])?.atan2(decimal(name, &args[1])?)),
             Builtin::Logarithm => {
                 let n = decimal(name, &args[0])?;

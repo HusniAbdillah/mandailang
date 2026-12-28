@@ -6,7 +6,9 @@ use std::rc::Rc;
 use super::Parser;
 use crate::diagnostics::{Error, Result};
 use crate::runtime::Value;
-use crate::syntax::ast::{BinaryOp, Expr, ExprKind, Function, LogicalOp, Range, Stmt, StmtKind};
+use crate::syntax::ast::{
+    BinaryOp, Choice, Expr, ExprKind, Function, LogicalOp, Range, Stmt, StmtKind,
+};
 use crate::syntax::lexer::{Keyword, TokenKind};
 
 impl Parser {
@@ -48,7 +50,7 @@ impl Parser {
         }
     }
 
-    fn count_operator(&mut self) -> Result<()> {
+    pub(super) fn count_operator(&mut self) -> Result<()> {
         self.operators += 1;
         if self.operators > MAX_OPERATORS {
             return Err(Error::syntax(
@@ -173,6 +175,7 @@ impl Parser {
         if self.symbol() != Some("(") {
             return Err(Error::syntax("di sini perlu fungsi tanpa nama", SHAPE).at(line));
         }
+        self.mentioned.push(BTreeSet::new());
         let params = self.params(line)?;
         if !self.eat_symbol(":") {
             return Err(Error::syntax(
@@ -181,25 +184,59 @@ impl Parser {
             )
             .at(self.line()));
         }
-        self.mentioned.push(BTreeSet::new());
         let value = self.expr()?;
         let mentioned = self.mentioned.pop().expect("pushed above");
         let outer: Vec<_> = mentioned
             .into_iter()
-            .filter(|n| !params.contains(n))
+            .filter(|n| !params.names.contains(n))
             .collect();
         for name in &outer {
             self.mention(name);
         }
+        let body = vec![Stmt {
+            line: value.line,
+            kind: StmtKind::Yield(value),
+        }];
         Ok(Function {
-            name: Keyword::Function.word().into(),
-            params,
-            body: vec![Stmt {
-                line: value.line,
-                kind: StmtKind::Yield(value),
-            }],
-            line,
             outer,
+            ..params.function(Keyword::Function.word().into(), body, line)
+        })
+    }
+
+    /// `anggo cond: value anggo inda: other`, of which the first word has been
+    /// read. More conditions may follow with `anggo inda anggo`.
+    fn choice(&mut self) -> Result<Choice> {
+        const SHAPE: &str = "Bentuknya: anggo syarat: nilai anggo inda: nilai_lain.";
+        let missing = |parser: &Self, what: &str| Err(Error::syntax(what, SHAPE).at(parser.line()));
+        let cond = self.expr()?;
+        if !self.eat_symbol(":") {
+            return missing(self, "setelah syarat harus ada tanda \":\" dan nilainya");
+        }
+        let value = self.expr()?;
+        if !self.at_else() {
+            return missing(self, "pilihan nilai ini belum punya anggo inda");
+        }
+        self.advance();
+        self.advance();
+        let otherwise = if *self.kind() == TokenKind::Keyword(Keyword::If) {
+            self.enter()?;
+            let line = self.line();
+            self.advance();
+            let kind = ExprKind::Choice(Box::new(self.choice()?));
+            self.depth -= 1;
+            Expr { line, kind }
+        } else if self.eat_symbol(":") {
+            self.expr()?
+        } else {
+            return missing(
+                self,
+                "setelah anggo inda harus ada tanda \":\" dan nilainya",
+            );
+        };
+        Ok(Choice {
+            cond,
+            value,
+            otherwise,
         })
     }
 
@@ -327,6 +364,10 @@ impl Parser {
             TokenKind::Keyword(Keyword::Function) => {
                 self.advance();
                 ExprKind::Lambda(Rc::new(self.lambda(line)?))
+            }
+            TokenKind::Keyword(Keyword::If) => {
+                self.advance();
+                ExprKind::Choice(Box::new(self.choice()?))
             }
             TokenKind::Keyword(Keyword::Ask) => {
                 self.advance();

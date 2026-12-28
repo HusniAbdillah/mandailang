@@ -2,6 +2,7 @@
 
 mod definitions;
 mod expressions;
+mod matching;
 mod statements;
 
 use std::collections::{BTreeSet, HashSet};
@@ -70,7 +71,9 @@ enum Opener {
     Program,
     If,
     Else,
+    Case,
     While,
+    Repeat,
     For,
     Function,
     Try,
@@ -83,7 +86,9 @@ impl Opener {
             Opener::Program => "",
             Opener::If => "anggo",
             Opener::Else => "anggo inda",
+            Opener::Case => "cocok",
             Opener::While => "salolot",
+            Opener::Repeat => "ulaki",
             Opener::For => "satiop",
             Opener::Function => "karejo",
             Opener::Try => "cubo",
@@ -247,7 +252,7 @@ impl Parser {
                 return Ok(items);
             }
             if self.at_else() {
-                if opener == Opener::If {
+                if matches!(opener, Opener::If | Opener::Case) {
                     return Ok(items);
                 }
                 let reason = if opener == Opener::Else {
@@ -260,6 +265,12 @@ impl Parser {
                     "Tulis anggo inda di antara anggo dan sidung-nya.",
                 )
                 .at(line));
+            }
+            if *self.kind() == TokenKind::Keyword(Keyword::Case) {
+                if opener == Opener::Case {
+                    return Ok(items);
+                }
+                return Err(self.stray_case(opener));
             }
             if self.at_rescue() {
                 if opener == Opener::Try {
@@ -289,6 +300,9 @@ impl Parser {
             }
             TokenKind::Symbol("{" | "}") => {
                 "Blok tidak memakai kurung kurawal. Tutup dengan sidung.".to_string()
+            }
+            TokenKind::Symbol(s @ ("++" | "--")) => {
+                format!("Tulis {s} di baris sendiri, misalnya x{s}, bukan di dalam hitungan.")
             }
             TokenKind::Symbol(":") => {
                 "Hapus \":\"; isi blok cukup ditulis di baris berikutnya.".to_string()
@@ -344,13 +358,14 @@ impl Parser {
         Err(error.at(self.line()))
     }
 
-    fn expect_assign(&mut self, name: &str) -> Result<()> {
+    /// `word` is the keyword that began the statement.
+    fn expect_assign(&mut self, word: &str, name: &str) -> Result<()> {
         if self.eat_symbol("=") {
             return Ok(());
         }
         Err(Error::syntax(
             format!("setelah {name} harus ada tanda ="),
-            format!("Tulis baen {name} = nilai."),
+            format!("Tulis {word} {name} = nilai."),
         )
         .at(self.line()))
     }

@@ -143,10 +143,7 @@ impl<'a> Compiler<'a> {
         let function = self.image.functions.len() as u32;
         self.image.functions.push(FunctionSlot {
             name: f.name.clone(),
-            definition: Some(Definition::Code(Entry {
-                address,
-                params: f.params.len() as u32,
-            })),
+            definition: Some(Definition::Code(Entry::new(address, f))),
         });
         for name in &captured {
             let slot = self.local(name).expect("only locals are captured");
@@ -220,6 +217,14 @@ impl<'a> Compiler<'a> {
                 let name = expr.callee().expect("this is a call");
                 let c = self.constant(Value::text(name));
                 self.emit(Op::RequireValue(c), line);
+            }
+            ExprKind::Choice(choice) => {
+                let skip = self.condition(&choice.cond);
+                self.expr(&choice.value);
+                let done = self.emit(Op::Jump(0), line);
+                self.patch(skip);
+                self.expr(&choice.otherwise);
+                self.patch(done);
             }
             ExprKind::Ask(prompt) => {
                 self.expr(prompt);

@@ -240,6 +240,10 @@ impl<'h> Interpreter<'h> {
                 let v = self.expr(value)?;
                 self.host.write(&format!("{v}\n"));
             }
+            StmtKind::Write(value) => {
+                let v = self.expr(value)?;
+                self.host.write(&v.to_string());
+            }
             StmtKind::If {
                 branches,
                 otherwise,
@@ -251,8 +255,13 @@ impl<'h> Interpreter<'h> {
                 }
                 return self.block(otherwise);
             }
-            StmtKind::While { cond, body } => {
-                while self.condition(cond)? {
+            StmtKind::While {
+                cond,
+                body,
+                runs_first,
+            } => {
+                let mut runs_first = *runs_first;
+                while std::mem::take(&mut runs_first) || self.condition(cond)? {
                     match self.block(body)? {
                         Flow::Next | Flow::Continue => {}
                         Flow::Break => break,
@@ -277,8 +286,16 @@ impl<'h> Interpreter<'h> {
                     self.block_with(Scope::from([(error.clone(), e)]), rescue)
                 });
             }
+            StmtKind::Default(name, value) => {
+                if matches!(self.lookup(name), Some(Value::Nothing)) {
+                    let v = self.expr(value)?;
+                    *self.lookup(name).expect("it is a parameter") = v;
+                }
+            }
             StmtKind::Function(_) | StmtKind::Shape(_) => {}
-            StmtKind::Use(_) => unreachable!("the linker replaces these"),
+            StmtKind::Use(_) | StmtKind::Constant(_) => {
+                unreachable!("the linker replaces these")
+            }
             StmtKind::Yield(value) => return Ok(Flow::Return(self.expr_or_call(value)?)),
             StmtKind::Return(value) => return Ok(Flow::Return(self.expr(value)?)),
             StmtKind::Call(call) => {
@@ -422,12 +439,15 @@ impl<'h> Interpreter<'h> {
         }
     }
 
-    fn call_code(&mut self, code: u32, args: Vec<Value>, captured: &[Value]) -> Result<Value> {
+    fn call_code(&mut self, code: u32, mut args: Vec<Value>, captured: &[Value]) -> Result<Value> {
         let code = &self.table[code as usize];
         let f = code.function.clone();
-        if f.params.len() != args.len() {
-            return Err(Error::arity(&f.name, f.params.len(), args.len()));
+        if args.len() < f.required || args.len() > f.params.len() {
+            let (fewest, most) = (f.required, f.params.len());
+            return Err(Error::arity(&f.name, fewest, most, args.len()));
         }
+        // The function gives these their values itself.
+        args.resize(f.params.len(), Value::Nothing);
         if self.depth >= self.max_depth {
             return Err(Error::call_depth(&f.name));
         }
@@ -514,6 +534,14 @@ impl<'h> Interpreter<'h> {
                 }
                 v => v,
             },
+            ExprKind::Choice(choice) => {
+                let picked = if self.condition(&choice.cond)? {
+                    &choice.value
+                } else {
+                    &choice.otherwise
+                };
+                self.expr(picked)?
+            }
             ExprKind::Ask(prompt) => {
                 let prompt = self.expr(prompt)?;
                 self.host.write(&prompt.to_string());

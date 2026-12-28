@@ -113,7 +113,7 @@ test("tools return text or an error", () => {
 
 test("about describes the language", () => {
   const about = new Engine(module).about();
-  assert.equal(about.glossary.length, 76);
+  assert.equal(about.glossary.length, 83);
   assert.equal(about.poda.length, 5);
   assert.match(about.version, /^\d+\.\d+\.\d+$/);
 });

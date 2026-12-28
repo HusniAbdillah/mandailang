@@ -443,6 +443,11 @@ impl Vm {
                         pause!(Status::Paused);
                     }
                 }
+                Op::JumpIfGiven(slot, target) => {
+                    if !matches!(self.stack[base + slot as usize], Value::Nothing) {
+                        jump!(target);
+                    }
+                }
                 Op::JumpIfFalse(target) => {
                     let holds = match top!() {
                         Value::Bool(b) => b.get(),
@@ -583,10 +588,13 @@ impl Vm {
                     self.output.push_str(&prompt);
                     pause!(Status::NeedsInput);
                 }
-                Op::Print | Op::Show => {
+                Op::Print | Op::Write | Op::Show => {
                     let value = pop!();
-                    let skip = matches!((op, &value), (Op::Show, Value::Nothing));
-                    if !skip && self.print(&value) {
+                    if matches!((op, &value), (Op::Show, Value::Nothing)) {
+                        continue;
+                    }
+                    let end = if matches!(op, Op::Write) { "" } else { "\n" };
+                    if self.print(&value, end) {
                         pause!(Status::Paused);
                     }
                 }
@@ -605,9 +613,9 @@ impl Vm {
     }
 
     /// Returns true when the host should collect the output.
-    fn print(&mut self, value: &Value) -> bool {
+    fn print(&mut self, value: &Value, end: &str) -> bool {
         use std::fmt::Write;
-        writeln!(self.output, "{value}").expect("writing to a String cannot fail");
+        write!(self.output, "{value}{end}").expect("writing to a String cannot fail");
         self.output.len() >= OUTPUT_CHUNK
     }
 }

@@ -1,10 +1,12 @@
 //! Joins the files of a program and remembers which line came from where.
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::{fs, io};
 
 use super::ast::{Program, StmtKind};
+use super::constants;
 use super::parser::{parse_expression, parse_file};
 use crate::diagnostics::{Error, Result};
 
@@ -18,6 +20,8 @@ pub struct Sources {
     /// The main program, which is not read again if another file uses it.
     pub main: Option<PathBuf>,
     files: Vec<File>,
+    /// What earlier input to a REPL created with `totop`.
+    constants: HashSet<Rc<str>>,
 }
 
 #[derive(Debug)]
@@ -36,13 +40,13 @@ impl Sources {
             .map_or(FIRST_LINE, |f| f.first_line + f.lines)
     }
 
-    /// Names the file an error is in and counts its line from the start of
-    /// that file.
     /// The first line and the name of every used file, in the order of lines.
     pub(crate) fn starts(&self) -> impl Iterator<Item = (u32, &str)> {
         self.files.iter().map(|f| (f.first_line, &*f.name))
     }
 
+    /// Names the file an error is in and counts its line from the start of
+    /// that file.
     pub fn place(&self, mut error: Error) -> Error {
         if error.file.is_none()
             && let Some(file) = self.files.iter().rfind(|f| f.first_line <= error.line)
@@ -75,7 +79,8 @@ pub fn parse_with(
     let mut program = Program::new();
     let result = parse_file(source, 1).and_then(|statements| {
         append(statements, directory, sources, &mut program)?;
-        check_definitions(&program, sources)
+        check_definitions(&program, sources)?;
+        constants::settle(&mut program, &mut sources.constants)
     });
     result.map(|()| program).map_err(|e| {
         let error = sources.place(e);

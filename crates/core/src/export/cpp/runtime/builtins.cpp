@@ -415,6 +415,14 @@ V run_floor(V* a, int, int at) { return a[0].kind == INT || a[0].kind == BIG ? a
 V run_ceil(V* a, int, int at) { return a[0].kind == INT || a[0].kind == BIG ? a[0] : finite(std::ceil(need_real("ceil", a[0], at)), at); }
 V run_sin(V* a, int, int at) { return finite(std::sin(need_real("sin", a[0], at)), at); }
 V run_cos(V* a, int, int at) { return finite(std::cos(need_real("cos", a[0], at)), at); }
+V run_tan(V* a, int, int at) { return finite(std::tan(need_real("tan", a[0], at)), at); }
+V arc(const char* name, double (*angle)(double), const V& v, int at) {
+    double n = need_real(name, v, at);
+    if (std::fabs(n) > 1) outside(name, v, "-1 sampai 1", at);
+    return finite(angle(n), at);
+}
+V run_asin(V* a, int, int at) { return arc("asin", std::asin, a[0], at); }
+V run_acos(V* a, int, int at) { return arc("acos", std::acos, a[0], at); }
 V run_atan2(V* a, int, int at) {
     double y = need_real("atan2", a[0], at);
     return finite(std::atan2(y, need_real("atan2", a[1], at)), at);

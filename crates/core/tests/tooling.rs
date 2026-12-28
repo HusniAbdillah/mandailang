@@ -39,6 +39,21 @@ anggo sala e
         patorus
     sidung
 sidung
+
+ligi bahat(m)
+cocok 1, 2
+    ulaki
+        m.b = [
+            anggo botul: 1
+            anggo inda: 2,
+            karejo(x, y = 2): x
+        ]
+    sidung salolot sala
+cocok 3
+    tuliskon 3,
+anggo inda
+    totop A = 1
+sidung
 ";
     let flat: Vec<_> = neat.lines().map(str::trim).collect();
     assert_eq!(format(&flat.join("\n")).unwrap(), neat);

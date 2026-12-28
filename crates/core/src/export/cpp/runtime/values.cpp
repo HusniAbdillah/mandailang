@@ -149,7 +149,7 @@ struct Record : Object {
 };
 struct Function : Object {
     const char* name;
-    int params;
+    int required, params;
     Code code;
     const Builtin* builtin;
     const Shape* shape;
@@ -215,19 +215,19 @@ V record(const Shape& shape, std::vector<V> fields) {
     r->fields = std::move(fields);
     return V(RECORD, r);
 }
-V function(const char* name, Code code, int params, std::vector<V> taken = {}) {
+V function(const char* name, Code code, int required, int params, std::vector<V> taken = {}) {
     Function* f = new Function;
-    f->name = name, f->code = code, f->params = params, f->builtin = nullptr, f->shape = nullptr;
+    f->name = name, f->code = code, f->required = required, f->params = params, f->builtin = nullptr, f->shape = nullptr;
     f->taken = std::move(taken);
     return V(FUNCTION, f);
 }
 V function(const Builtin& builtin) {
-    V f = function(builtin.name, nullptr, 0);
+    V f = function(builtin.name, nullptr, 0, 0);
     function_of(f).builtin = &builtin;
     return f;
 }
 V function(const Shape& shape) {
-    V f = function(shape.name, nullptr, 0);
+    V f = function(shape.name, nullptr, 0, 0);
     function_of(f).shape = &shape;
     return f;
 }

@@ -6,11 +6,14 @@ void flush() {
     fflush(stdout);
     output.clear();
 }
-void print(const V& v) {
+void write(const V& v) {
     if (v.kind == INT) output += std::to_string(v.i);
     else output += show(v);
-    output += '\n';
     if (output.size() > 1 << 16) flush();
+}
+void print(const V& v) {
+    write(v);
+    output += '\n';
 }
 V ask(const V& prompt, int at) {
     output += show(prompt);

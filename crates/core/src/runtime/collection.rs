@@ -121,7 +121,8 @@ fn too_deep() -> Error {
 /// `Titik(3, 4)`
 pub fn construct(shape: &Rc<Shape>, fields: Vec<Value>) -> Result<Value> {
     if fields.len() != shape.fields.len() {
-        return Err(Error::arity(&shape.name, shape.fields.len(), fields.len()));
+        let wanted = shape.fields.len();
+        return Err(Error::arity(&shape.name, wanted, wanted, fields.len()));
     }
     Ok(Value::record(shape.clone(), fields))
 }

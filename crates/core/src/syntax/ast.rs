@@ -111,6 +111,8 @@ pub enum ExprKind {
     CallValue(Box<Expr>, Vec<Expr>),
     /// `karejo(x): x * 2`
     Lambda(Rc<Function>),
+    /// `anggo cond: value anggo inda: other`
+    Choice(Box<Choice>),
     /// The prompt is a text or a template.
     Ask(Box<Expr>),
     Neg(Box<Expr>),
@@ -119,6 +121,14 @@ pub enum ExprKind {
     Invert(Box<Expr>),
     Binary(BinaryOp, Box<Expr>, Box<Expr>),
     Logical(LogicalOp, Box<Expr>, Box<Expr>),
+}
+
+/// Only the value that the condition picks is computed.
+#[derive(Debug, Clone)]
+pub struct Choice {
+    pub cond: Expr,
+    pub value: Expr,
+    pub otherwise: Expr,
 }
 
 impl Expr {
@@ -151,6 +161,9 @@ impl Expr {
             }
             ExprKind::Slice(target, range) => {
                 has(target) || has(&range.start) || range.end.as_ref().is_some_and(has)
+            }
+            ExprKind::Choice(choice) => {
+                has(&choice.cond) || has(&choice.value) || has(&choice.otherwise)
             }
             ExprKind::Field(e, _)
             | ExprKind::Ask(e)
@@ -189,6 +202,9 @@ pub enum StmtKind {
     Let(Rc<str>, Expr),
     /// `baen a, b = list`
     LetMany(Vec<Rc<str>>, Expr),
+    /// `totop`, around a [`StmtKind::Let`] or [`StmtKind::LetMany`]. Only the
+    /// check of constants sees these.
+    Constant(Box<StmtKind>),
     Assign(Rc<str>, Expr),
     /// `name += value`. The value is computed before the name is read.
     Update(Rc<str>, BinaryOp, Expr),
@@ -207,9 +223,12 @@ pub enum StmtKind {
         value: Expr,
     },
     /// Statements with a scope of their own, without a word for it. Written
-    /// as `a, b = b, a`.
+    /// as `a, b = b, a` or `ligi x`. Names in it that begin with a space are
+    /// out of reach for programs.
     Block(Vec<Stmt>),
     Print(Expr),
+    /// `tuliskon x,`: the line goes on.
+    Write(Expr),
     If {
         /// Tried in order; the first one that holds runs.
         branches: Vec<(Expr, Vec<Stmt>)>,
@@ -218,6 +237,8 @@ pub enum StmtKind {
     While {
         cond: Expr,
         body: Vec<Stmt>,
+        /// `ulaki`: the first round runs whatever the condition is.
+        runs_first: bool,
     },
     For {
         /// Several names take each item apart, like [`StmtKind::LetMany`].
@@ -233,6 +254,9 @@ pub enum StmtKind {
         error: Rc<str>,
         rescue: Vec<Stmt>,
     },
+    /// Gives a parameter its value if the call left it out. These come first
+    /// in the body of a function.
+    Default(Rc<str>, Expr),
     Function(Rc<Function>),
     /// `bontuk Name(field, field)`
     Shape(Rc<Shape>),
@@ -250,6 +274,8 @@ pub enum StmtKind {
 pub struct Function {
     pub name: Rc<str>,
     pub params: Vec<Rc<str>>,
+    /// How many of the parameters have no value of their own.
+    pub required: usize,
     pub body: Vec<Stmt>,
     pub line: u32,
     /// Outer variables that an unnamed function may use. Always empty for
@@ -263,8 +289,12 @@ pub type Program = Vec<Stmt>;
 pub fn declared_names(program: &[Stmt], out: &mut Vec<Rc<str>>) {
     for p in program {
         match &p.kind {
+            StmtKind::Let(name, _) if name.starts_with(' ') => {}
             StmtKind::Let(name, _) => out.push(name.clone()),
-            StmtKind::LetMany(names, _) => out.extend(names.iter().cloned()),
+            StmtKind::LetMany(names, _) => {
+                let visible = names.iter().filter(|n| !n.starts_with(' '));
+                out.extend(visible.cloned());
+            }
             StmtKind::If {
                 branches,
                 otherwise,
@@ -291,7 +321,7 @@ pub fn declared_names(program: &[Stmt], out: &mut Vec<Rc<str>>) {
                 out.push(shape.name.clone());
                 out.extend(shape.fields.iter().cloned());
             }
-            StmtKind::While { body, .. } => declared_names(body, out),
+            StmtKind::While { body, .. } | StmtKind::Block(body) => declared_names(body, out),
             StmtKind::Function(f) => {
                 out.push(f.name.clone());
                 out.extend(f.params.iter().cloned());

@@ -16,6 +16,15 @@ pub(super) fn rounded(name: &str, value: &Value, round: fn(f64) -> f64) -> Resul
     }
 }
 
+/// The angle whose sine or cosine is this number.
+pub(super) fn arc(name: &str, value: &Value, angle: fn(f64) -> f64) -> Result<Value> {
+    let n = decimal(name, value)?;
+    if n.abs() > 1.0 {
+        return Err(outside(name, value, "-1 sampai 1"));
+    }
+    math(angle(n))
+}
+
 pub(super) fn outside(name: &str, value: &Value, wanted: &str) -> Error {
     Error::type_mismatch(
         format!("{name}(...) tidak ada untuk angka {value}"),

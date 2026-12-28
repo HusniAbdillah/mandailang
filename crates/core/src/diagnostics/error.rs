@@ -98,7 +98,14 @@ impl Error {
         )
     }
 
-    pub fn arity(name: &str, expected: impl fmt::Display, given: usize) -> Self {
+    /// `most` is `usize::MAX` if there is no limit.
+    pub fn arity(name: &str, fewest: usize, most: usize, given: usize) -> Self {
+        let expected = match most {
+            usize::MAX => format!("paling sedikit {fewest}"),
+            _ if fewest == most => fewest.to_string(),
+            _ if fewest + 1 == most => format!("{fewest} atau {most}"),
+            _ => format!("{fewest} sampai {most}"),
+        };
         Self::new(
             ErrorCode::Arity,
             "inda sarupo etongan ni isi na",

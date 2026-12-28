@@ -127,6 +127,12 @@ impl Writer {
                     builtin.is_some()
                 ))
             }
+            ExprKind::Choice(choice) => {
+                let cond = self.condition(&choice.cond, choice.cond.line)?;
+                let picked = self.expr(&choice.value)?.text;
+                let otherwise = self.expr(&choice.otherwise)?.text;
+                value(format!("({cond} ? V({picked}) : V({otherwise}))"))
+            }
             ExprKind::Ask(prompt) => value(format!("ask({}, {line})", self.expr(prompt)?.text)),
             ExprKind::Neg(e) => value(format!("negate({}, {line})", self.expr(e)?.text)),
             ExprKind::Invert(e) => value(format!("invert({}, {line})", self.expr(e)?.text)),
@@ -185,8 +191,9 @@ impl Writer {
         let code = self.function(&name, f, &taken)?;
         self.declarations.lambdas += &code;
         Ok(format!(
-            "function({}, {name}, {}, {{{}}})",
+            "function({}, {name}, {}, {}, {{{}}})",
             quoted(&f.name),
+            f.required,
             f.params.len(),
             codes.join(", ")
         ))
@@ -206,7 +213,7 @@ impl Writer {
             }
             _ => unreachable!("the parser only builds call statements from calls"),
         };
-        let codes = self.operands(&args.iter().collect::<Vec<_>>())?;
+        let mut codes = self.operands(&args.iter().collect::<Vec<_>>())?;
         let hint = self.names.undefined_hint(name);
         if let Place::Local(v) | Place::Global(v, _) = self.place(name) {
             // A variable that holds a function goes before a function of that
@@ -214,23 +221,26 @@ impl Writer {
             let other = self.other_function(name).unwrap_or("V()".into());
             return Ok(named(&v, &codes, &other, name, &hint, line));
         }
-        let (c, array) = (ident(name), array(&codes));
+        let (c, given) = (ident(name), array(&codes));
         if let Some(builtin) = self.names.builtin(name) {
             self.use_builtin(builtin, line)?;
-            return Ok(format!("call(b_{c}, {array}, {line})"));
+            return Ok(format!("call(b_{c}, {given}, {line})"));
         }
         if self.names.is_shape(name) {
-            return Ok(format!("construct(s_{c}, {array}, {line})"));
+            return Ok(format!("construct(s_{c}, {given}, {line})"));
         }
         Ok(match self.names.function(name) {
-            Some(f) if f.params.len() == codes.len() => {
-                let args = array.rsplit_once(", ").map_or("", |(args, _)| args);
+            Some(f) if (f.required..=f.params.len()).contains(&codes.len()) => {
+                // The function gives the missing ones their values itself.
+                codes.resize(f.params.len(), "V()".into());
+                let padded = array(&codes);
+                let args = padded.rsplit_once(", ").map_or("", |(args, _)| args);
                 format!("f_{c}({args}, nullptr, {line})")
             }
             Some(_) => {
                 // The wrong number of arguments, which the runtime reports.
                 self.declarations.values.insert(name.clone());
-                format!("call(fn_{c}, {array}, {line})")
+                format!("call(fn_{c}, {given}, {line})")
             }
             None => named("V()", &codes, "V()", name, &hint, line),
         })

@@ -5,7 +5,7 @@ use std::rc::Rc;
 use super::{Opener, Parser};
 use crate::diagnostics::{Error, Result};
 use crate::runtime::Shape;
-use crate::syntax::ast::{Function, StmtKind};
+use crate::syntax::ast::{Function, Stmt, StmtKind};
 use crate::syntax::lexer::TokenKind;
 
 impl Parser {
@@ -39,11 +39,13 @@ impl Parser {
         Ok(name)
     }
 
-    /// Names in brackets, of which the opening one has not been read yet.
-    pub(super) fn params(&mut self, line: u32) -> Result<Vec<Rc<str>>> {
+    /// Names in brackets, of which the opening one has not been read yet. Those
+    /// at the end may have a value for calls that leave them out.
+    pub(super) fn params(&mut self, line: u32) -> Result<Params> {
         let open_line = self.line();
         self.advance();
-        let mut params = Vec::new();
+        let mut params: Vec<Rc<str>> = Vec::new();
+        let mut defaults = Vec::new();
         if self.symbol() != Some(")") {
             loop {
                 let p = self.name("karejo nama(a, b)")?;
@@ -54,6 +56,18 @@ impl Parser {
                     )
                     .at(line));
                 }
+                let value_line = self.line();
+                if self.eat_symbol("=") {
+                    let kind = StmtKind::Default(p.clone(), self.expr()?);
+                    let line = value_line;
+                    defaults.push(Stmt { line, kind });
+                } else if !defaults.is_empty() {
+                    return Err(Error::syntax(
+                        format!("parameter {p} harus punya nilai bawaan juga"),
+                        "Parameter dengan nilai bawaan ditulis paling akhir.",
+                    )
+                    .at(value_line));
+                }
                 params.push(p);
                 if !self.eat_symbol(",") {
                     break;
@@ -61,7 +75,10 @@ impl Parser {
             }
         }
         self.close(")", open_line)?;
-        Ok(params)
+        Ok(Params {
+            names: params,
+            defaults,
+        })
     }
 
     pub(super) fn function(&mut self, line: u32) -> Result<StmtKind> {
@@ -72,18 +89,22 @@ impl Parser {
         let body = self.nested_block(Opener::Function, line)?;
         self.in_function = false;
         self.expect_end();
-        Ok(StmtKind::Function(Rc::new(Function {
-            name,
-            params,
-            body,
-            line,
-            outer: Vec::new(),
-        })))
+        Ok(StmtKind::Function(Rc::new(
+            params.function(name, body, line),
+        )))
     }
 
     pub(super) fn shape(&mut self, line: u32) -> Result<StmtKind> {
         let name = self.definition("bontuk", "bontuk Nama(isi, isi)", line)?;
-        let fields = self.params(line)?;
+        let params = self.params(line)?;
+        if let Some(default) = params.defaults.first() {
+            return Err(Error::syntax(
+                "isi bontuk tidak bisa punya nilai bawaan",
+                "Buat karejo yang mengisinya, misalnya karejo titik(x, y = 0).",
+            )
+            .at(default.line));
+        }
+        let fields = params.names;
         Ok(StmtKind::Shape(Rc::new(Shape { name, fields })))
     }
 
@@ -106,5 +127,25 @@ impl Parser {
         let path = path.as_str().into();
         self.advance();
         Ok(StmtKind::Use(path))
+    }
+}
+
+/// The parameters of a function.
+pub(super) struct Params {
+    pub names: Vec<Rc<str>>,
+    /// A [`StmtKind::Default`] for each of the last ones.
+    defaults: Vec<Stmt>,
+}
+
+impl Params {
+    pub fn function(self, name: Rc<str>, body: Vec<Stmt>, line: u32) -> Function {
+        Function {
+            name,
+            required: self.names.len() - self.defaults.len(),
+            params: self.names,
+            body: [self.defaults, body].concat(),
+            line,
+            outer: Vec::new(),
+        }
     }
 }

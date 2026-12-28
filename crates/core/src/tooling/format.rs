@@ -26,8 +26,11 @@ pub fn format(source: &str) -> Result<String> {
         let mut first = true;
 
         while let Some(t) = tokens.next_if(|t| t.line == number) {
+            // Inside brackets, words like `anggo` belong to a value.
+            let first = std::mem::take(&mut first);
+            let starts = first && brackets.is_empty();
             match &t.kind {
-                TokenKind::Keyword(Keyword::If) if first => {
+                TokenKind::Keyword(Keyword::If) if starts => {
                     let mut ahead = tokens.clone().map(|t| &t.kind);
                     let continues = match ahead.next() {
                         Some(TokenKind::Keyword(Keyword::Inda)) => true,
@@ -40,10 +43,16 @@ pub fn format(source: &str) -> Result<String> {
                     dedent = continues;
                     opens = !continues;
                 }
+                TokenKind::Keyword(Keyword::Case) if starts => dedent = true,
                 TokenKind::Keyword(
-                    Keyword::While | Keyword::For | Keyword::Function | Keyword::Try,
-                ) if first => opens = true,
-                TokenKind::Keyword(Keyword::End) if first => blocks -= 1,
+                    Keyword::Match
+                    | Keyword::While
+                    | Keyword::Repeat
+                    | Keyword::For
+                    | Keyword::Function
+                    | Keyword::Try,
+                ) if starts => opens = true,
+                TokenKind::Keyword(Keyword::End) if starts => blocks -= 1,
                 TokenKind::Symbol("(" | "[" | "{") => brackets.push(number),
                 TokenKind::Symbol(")" | "]" | "}") => {
                     let began = brackets.pop();
@@ -58,7 +67,6 @@ pub fn format(source: &str) -> Result<String> {
                 }
                 _ => {}
             }
-            first = false;
         }
 
         let text = line.trim();

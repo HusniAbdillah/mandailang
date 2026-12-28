@@ -101,6 +101,10 @@ impl<'a> Compiler<'a> {
                 self.expr(value);
                 self.emit(Op::Print, line);
             }
+            StmtKind::Write(value) => {
+                self.expr(value);
+                self.emit(Op::Write, line);
+            }
             StmtKind::If {
                 branches,
                 otherwise,
@@ -119,9 +123,17 @@ impl<'a> Compiler<'a> {
                     self.patch(jump);
                 }
             }
-            StmtKind::While { cond, body } => {
+            StmtKind::While {
+                cond,
+                body,
+                runs_first,
+            } => {
+                let first = runs_first.then(|| self.emit(Op::Jump(0), line));
                 let start = self.begin_loop();
                 let exit = self.condition(cond);
+                if let Some(first) = first {
+                    self.patch(first);
+                }
                 let inside = self.here();
                 self.block(body, line);
                 match self.image.code[exit] {
@@ -165,7 +177,16 @@ impl<'a> Compiler<'a> {
             }
             // Compiled up front by `compile`.
             StmtKind::Function(_) | StmtKind::Shape(_) => {}
-            StmtKind::Use(_) => unreachable!("the linker replaces these"),
+            StmtKind::Use(_) | StmtKind::Constant(_) => {
+                unreachable!("the linker replaces these")
+            }
+            StmtKind::Default(name, value) => {
+                let slot = self.local(name).expect("it is a parameter");
+                let given = self.emit(Op::JumpIfGiven(slot, 0), line);
+                self.expr(value);
+                self.emit(Op::StoreLocal(slot), line);
+                self.patch(given);
+            }
             StmtKind::Return(value) => {
                 let operand = self.operand(value, line);
                 if operand.is_none() {
@@ -205,7 +226,7 @@ impl<'a> Compiler<'a> {
     }
 
     /// Emits a condition and the jump taken when it fails; returns the jump.
-    fn condition(&mut self, cond: &Expr) -> usize {
+    pub(super) fn condition(&mut self, cond: &Expr) -> usize {
         let line = cond.line;
         if let ExprKind::Binary(op, left, right) = &cond.kind
             && op.is_comparison()

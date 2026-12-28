@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use crate::runtime::{Builtin, Shape, Value};
-use crate::syntax::BinaryOp;
+use crate::syntax::{BinaryOp, Function};
 
 /// A local, a global, or a constant that an instruction reads by itself, packed
 /// so that two of them and a jump target fit into one instruction.
@@ -149,6 +149,9 @@ pub enum Op {
     /// itself. The target is what follows that.
     LoopRange(u32, u32),
     JumpIfFalse(u32),
+    /// Jumps if the local with this slot has a value, which a parameter lacks
+    /// if the call left it out.
+    JumpIfGiven(u32, u32),
     /// If the top is `sala`, keep it and jump; otherwise drop it.
     AndThen(u32),
     /// If the top is `botul`, keep it and jump; otherwise drop it.
@@ -193,6 +196,8 @@ pub enum Op {
     /// Takes the question from the stack.
     Ask,
     Print,
+    /// [`Op::Print`] that does not end the line.
+    Write,
     /// REPL only: print the top value unless it is nothing.
     Show,
     Pop(u32),
@@ -213,6 +218,18 @@ pub enum SliceEnd {
 pub struct Entry {
     pub address: u32,
     pub params: u32,
+    /// How many of the parameters a call may not leave out.
+    pub required: u32,
+}
+
+impl Entry {
+    pub fn new(address: u32, function: &Function) -> Self {
+        Entry {
+            address,
+            params: function.params.len() as u32,
+            required: function.required as u32,
+        }
+    }
 }
 
 #[derive(Debug)]

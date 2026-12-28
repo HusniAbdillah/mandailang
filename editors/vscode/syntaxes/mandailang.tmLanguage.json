@@ -37,11 +37,11 @@
     },
     {
       "name": "keyword.control.mandailang",
-      "match": "(?<![\\p{L}\\p{N}_])(anggo\\s+inda|anggo\\s+sala(?=\\s+[\\p{L}_])|anggo|inda|salolot|satiop|saima|patorus|honti|torus|mulak|cubo|pake|sidung)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(anggo\\s+inda|anggo\\s+sala(?=\\s+[\\p{L}_])|anggo|inda|ligi|cocok|salolot|ulaki|satiop|saima|patorus|honti|torus|mulak|cubo|pake|sidung)(?![\\p{L}\\p{N}_])"
     },
     {
       "name": "storage.type.mandailang",
-      "match": "(?<![\\p{L}\\p{N}_])(baen|karejo|bontuk)(?![\\p{L}\\p{N}_])"
+      "match": "(?<![\\p{L}\\p{N}_])(baen|totop|karejo|bontuk)(?![\\p{L}\\p{N}_])"
     },
     {
       "name": "support.function.mandailang",
@@ -57,7 +57,7 @@
     },
     {
       "name": "support.function.builtin.mandailang",
-      "match": "(?<![\\p{L}\\p{N}_])(tulisan|angko|big|jenis|bahat|tamba|buat|apus|adong|isi|jalaki|susun|gonti|pili|menek|godang|itoru|iginjang|etong|sarak|padomu|parbaeni|tolak|baca|simpan|sannari|ari|list|map|lugut|multiset|heap|tiru|balik|upper|lower|trim|ord|chr|abs|sqrt|hibul|floor|ceil|sin|cos|atan2|log|exp|gcd|lcm|next_permutation|permutations|json|parse_json|args)(?=\\s*\\()"
+      "match": "(?<![\\p{L}\\p{N}_])(tulisan|angko|big|jenis|bahat|tamba|buat|apus|adong|isi|jalaki|susun|gonti|pili|menek|godang|itoru|iginjang|etong|sarak|padomu|parbaeni|tolak|baca|simpan|sannari|ari|list|map|lugut|multiset|heap|tiru|balik|upper|lower|trim|ord|chr|abs|sqrt|hibul|floor|ceil|sin|cos|tan|asin|acos|atan2|log|exp|gcd|lcm|next_permutation|permutations|json|parse_json|args)(?=\\s*\\()"
     },
     {
       "name": "entity.name.function.call.mandailang",
@@ -67,7 +67,7 @@
       "name": "constant.numeric.mandailang",
       "match": "(?<![\\p{L}\\p{N}_])\\d+(\\.\\d+)?(?![\\p{L}\\p{N}_])"
     },
-    { "name": "keyword.operator.mandailang", "match": "\\*\\*=?|//=?|<<=?|>>=?|\\.\\.=?|[-+*/%=<>!&|^]=?|~|:" }
+    { "name": "keyword.operator.mandailang", "match": "\\+\\+|--|\\*\\*=?|//=?|<<=?|>>=?|\\.\\.=?|[-+*/%=<>!&|^]=?|~|:" }
   ],
   "repository": {
     "parentheses": {

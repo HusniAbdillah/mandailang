@@ -30,7 +30,10 @@ struct Error {
 [[noreturn]] void undefined(const char* name, const char* hint, int at) {
     fail(at, NAME, Str("inda adong goar \"") + name + "\"", Str("nama \"") + name + "\" belum dibuat", hint);
 }
-[[noreturn]] void arity(int at, Str name, Str wanted, Int given) {
+[[noreturn]] void arity(int at, Str name, int fewest, int most, int given) {
+    Str wanted = std::to_string(fewest);
+    if (most == INT32_MAX) wanted = "paling sedikit " + wanted;
+    else if (fewest < most) wanted += (fewest + 1 == most ? " atau " : " sampai ") + std::to_string(most);
     fail(at, ARITY, "inda sarupo etongan ni isi na",
          name + " memerlukan " + wanted + " argumen, tetapi diberi " + std::to_string(given),
          "Isi tanda kurung " + name + "(...) dengan " + wanted + " nilai.");

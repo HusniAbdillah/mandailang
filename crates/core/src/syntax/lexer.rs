@@ -6,11 +6,15 @@ use crate::runtime::{Value, number};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Keyword {
     Let,
+    Constant,
     Print,
     Ask,
     If,
     Inda,
+    Match,
+    Case,
     While,
+    Repeat,
     For,
     Break,
     Continue,
@@ -28,13 +32,17 @@ pub enum Keyword {
 }
 
 /// Every keyword. The web editor and the VS Code grammar are tested against this list.
-pub const KEYWORDS: [(&str, Keyword); 20] = [
+pub const KEYWORDS: [(&str, Keyword); 24] = [
     ("baen", Keyword::Let),
+    ("totop", Keyword::Constant),
     ("tuliskon", Keyword::Print),
     ("sapai", Keyword::Ask),
     ("anggo", Keyword::If),
     ("inda", Keyword::Inda),
+    ("ligi", Keyword::Match),
+    ("cocok", Keyword::Case),
     ("salolot", Keyword::While),
+    ("ulaki", Keyword::Repeat),
     ("satiop", Keyword::For),
     ("saima", Keyword::Break),
     ("patorus", Keyword::Continue),
@@ -96,7 +104,8 @@ pub struct Token {
     pub end: usize,
 }
 
-/// A symbol comes before any other symbol that it starts with.
+/// A symbol comes before any other symbol that it starts with. `++` and `--`
+/// are not here because they only count at the end of a line.
 const SYMBOLS: [&str; 44] = [
     "**=", "//=", "<<=", ">>=", "..=", "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "%=", "&=",
     "|=", "^=", "**", "//", "<<", ">>", "..", "+", "-", "*", "/", "%", "&", "|", "^", "~", "=",
@@ -250,23 +259,25 @@ fn symbol(rest: &str, first: char) -> Result<&'static str> {
     let foreign = [
         ("&&", "Untuk \"dan\", tulis dohot."),
         ("||", "Untuk \"atau\", tulis sanga."),
-        ("++", "Untuk menambah satu, tulis x += 1."),
-        ("--", "Untuk mengurangi satu, tulis x -= 1."),
         (";", "Hapus \";\" dan tulis satu perintah per baris."),
     ];
     for (symbol, hint) in foreign {
-        // `a --b` is a valid, if odd, way to write `a + b`.
-        let ends_line = || {
-            let after = rest[symbol.len()..].trim_start_matches([' ', '\t', '\r']);
-            after.is_empty() || after.starts_with(['\n', '#'])
-        };
-        let counts = matches!(symbol, "++" | "--");
-        if rest.starts_with(symbol) && (!counts || ends_line()) {
+        if rest.starts_with(symbol) {
             return Err(Error::syntax(
                 format!("tanda \"{symbol}\" tidak dipakai di MandaiLang"),
                 hint,
             ));
         }
+    }
+    // `a --b` is a valid, if odd, way to write `a + b`.
+    let ends_line = |symbol: &&str| {
+        let after = rest
+            .strip_prefix(*symbol)
+            .map(|r| r.trim_start_matches([' ', '\t', '\r']));
+        after.is_some_and(|after| after.is_empty() || after.starts_with(['\n', '#']))
+    };
+    if let Some(counting) = ["++", "--"].into_iter().find(ends_line) {
+        return Ok(counting);
     }
     let known = SYMBOLS.iter().find(|s| rest.starts_with(**s)).copied();
     known.ok_or_else(|| unknown_char(first))
@@ -276,6 +287,9 @@ fn unknown_char(c: char) -> Error {
     let hint = match c {
         '\u{201c}' | '\u{201d}' | '\'' | '\u{2018}' | '\u{2019}' => {
             "Untuk teks, pakai kutip ganda lurus: \"horas\"."
+        }
+        '?' => {
+            "Untuk memilih satu dari dua nilai, tulis anggo syarat: nilai anggo inda: nilai_lain."
         }
         _ => "Hapus tanda itu, atau taruh di dalam kutip ganda jika bagian dari teks.",
     };

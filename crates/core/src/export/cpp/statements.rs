@@ -114,6 +114,10 @@ impl Writer {
                 let value = self.expr(value)?.text;
                 self.line(&format!("print({value});"));
             }
+            StmtKind::Write(value) => {
+                let value = self.expr(value)?.text;
+                self.line(&format!("write({value});"));
+            }
             StmtKind::If {
                 branches,
                 otherwise,
@@ -130,11 +134,20 @@ impl Writer {
                 }
                 self.line("}");
             }
-            StmtKind::While { cond, body } => {
+            StmtKind::While {
+                cond,
+                body,
+                runs_first,
+            } => {
                 let cond = self.condition(cond, cond.line)?;
-                self.line(&format!("while ({cond}) {{"));
+                let (start, end) = if *runs_first {
+                    ("do {".into(), format!("}} while ({cond});"))
+                } else {
+                    (format!("while ({cond}) {{"), "}".into())
+                };
+                self.line(&start);
                 self.block(&[], body)?;
-                self.line("}");
+                self.line(&end);
             }
             StmtKind::For {
                 names,
@@ -156,7 +169,14 @@ impl Writer {
                 self.line("}");
             }
             StmtKind::Function(_) | StmtKind::Shape(_) => {}
-            StmtKind::Use(_) => unreachable!("the linker replaces these"),
+            StmtKind::Use(_) | StmtKind::Constant(_) => {
+                unreachable!("the linker replaces these")
+            }
+            StmtKind::Default(name, value) => {
+                let value = self.expr(value)?.text;
+                let (param, _) = self.target(name, line);
+                self.line(&format!("if ({param}.kind == UNSET) {param} = {value};"));
+            }
             StmtKind::Return(value) => {
                 let value = self.expr(value)?.text;
                 self.line(&format!("return {value};"));
