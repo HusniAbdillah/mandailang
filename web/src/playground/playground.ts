@@ -31,7 +31,7 @@ export class Playground {
   readonly #code = element("div", "code");
   readonly #script = element("pre", "script");
   readonly #run = runButton("play", "Jalankan", "dalankon", "run");
-  readonly #stop = runButton("stop", "Hentikan", "so", "run stop");
+  readonly #stop = runButton("stop", "Hentikan", "antak", "run stop");
 
   constructor({ parent, language, source, tools = [], resultTools = [], onChange, onFinish }: Options) {
     this.#language = language;
