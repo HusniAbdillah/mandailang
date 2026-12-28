@@ -143,7 +143,7 @@ impl Generator {
         let e = self.expr(2);
         let name = self.name();
         if self.loops > 0 && self.pick(6) == 0 {
-            let word = ["honti", "torus"][self.pick(2) as usize];
+            let word = ["saima", "patorus"][self.pick(2) as usize];
             // Half the time under a condition, so that code after it runs.
             let line = match self.pick(2) {
                 0 => word.into(),

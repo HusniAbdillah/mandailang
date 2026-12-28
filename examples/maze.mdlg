@@ -18,10 +18,10 @@ salolot bahat(antrean) > 0
     baen baris, kolom = buat(antrean, 0)
     satiop b, k : [[baris - 1, kolom], [baris + 1, kolom], [baris, kolom - 1], [baris, kolom + 1]]
         anggo b < 0 sanga b >= tinggi sanga k < 0 sanga k >= lebar
-            torus
+            patorus
         sidung
         anggo peta[b][k] == "#" sanga adong(langkah, [b, k])
-            torus
+            patorus
         sidung
         langkah[[b, k]] = langkah[[baris, kolom]] + 1
         tamba(antrean, [b, k])

@@ -67,7 +67,7 @@ fn mdl001_syntax() {
     check("satiop x [1]\nsidung", Syntax, 1, "satiop x : list");
     check("satiop : [1]\nsidung", Syntax, 1, "satiop x : list");
     check("satiop i : 1..\nsidung", Syntax, 1, "Lengkapi");
-    check("honti", Syntax, 1, "perulangan");
+    check("saima", Syntax, 1, "perulangan");
     check("satiop x : [1]\nsidung\ntorus", Syntax, 3, "perulangan");
     check("baen a, a = [1, 2]", Syntax, 1, "berbeda");
     check("baen d = 1..3", Syntax, 1, "satiop");
@@ -171,7 +171,7 @@ fn mdl001_suggests_the_mandailing_word() {
     check("suratkn 1", Syntax, 1, "tuliskon");
     check("untuk i : 0..3", Syntax, 1, "satiop");
     check("ganop i : 0..3", Syntax, 1, "satiop");
-    check("break", Syntax, 1, "honti");
+    check("break", Syntax, 1, "saima");
     check("tuliskon botul manang sala", Syntax, 1, "sanga");
 }
 

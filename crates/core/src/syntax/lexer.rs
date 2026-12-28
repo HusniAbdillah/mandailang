@@ -36,8 +36,8 @@ pub const KEYWORDS: [(&str, Keyword); 20] = [
     ("inda", Keyword::Inda),
     ("salolot", Keyword::While),
     ("satiop", Keyword::For),
-    ("honti", Keyword::Break),
-    ("torus", Keyword::Continue),
+    ("saima", Keyword::Break),
+    ("patorus", Keyword::Continue),
     ("karejo", Keyword::Function),
     ("mulak", Keyword::Return),
     ("botul", Keyword::True),
@@ -51,9 +51,17 @@ pub const KEYWORDS: [(&str, Keyword); 20] = [
     ("sidung", Keyword::End),
 ];
 
+/// Words of version 1.0.0. They still work, so that older programs keep
+/// running, but nothing teaches or suggests them.
+const OLDER_WORDS: [(&str, Keyword); 2] = [("honti", Keyword::Break), ("torus", Keyword::Continue)];
+
 impl Keyword {
     pub fn from_word(word: &str) -> Option<Keyword> {
-        KEYWORDS.iter().find(|(k, _)| *k == word).map(|(_, v)| *v)
+        KEYWORDS
+            .iter()
+            .chain(&OLDER_WORDS)
+            .find(|(k, _)| *k == word)
+            .map(|(_, v)| *v)
     }
 
     pub fn word(self) -> &'static str {

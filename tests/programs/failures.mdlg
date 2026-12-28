@@ -27,16 +27,16 @@ satiop i : 0..9
     cubo
         baen sisa = i
         anggo i == 1
-            torus
+            patorus
         sidung
         anggo i == 4
-            honti
+            saima
         sidung
         tuliskon i, ["a"][i]
     anggo sala e
         tuliskon i, e.kode
         anggo i == 2
-            torus
+            patorus
         sidung
         tuliskon "setelah", i
     sidung

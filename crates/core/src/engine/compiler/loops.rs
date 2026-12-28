@@ -82,7 +82,7 @@ impl<'a> Compiler<'a> {
     pub(super) fn current_loop(&mut self) -> &mut Loop {
         self.loops
             .last_mut()
-            .expect("the parser rejects honti and torus outside loops")
+            .expect("the parser rejects saima and patorus outside loops")
     }
 
     /// Drops what this round created. The compiler still counts those locals,

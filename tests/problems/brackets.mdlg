@@ -4,7 +4,7 @@ karejo berpasangan(t)
     satiop c : t
         anggo c == "(" sanga c == "["
             tamba(tumpukan, c)
-            torus
+            patorus
         sidung
         baen akhir = bahat(tumpukan) - 1
         anggo akhir < 0

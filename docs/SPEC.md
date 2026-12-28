@@ -37,7 +37,7 @@ Total: 77000
 
 Kata kunci berikut tidak bisa menjadi nama:
 
-`baen` `tuliskon` `sapai` `anggo` `inda` `salolot` `satiop` `honti` `torus` `karejo` `mulak` `bontuk` `cubo` `pake` `botul` `sala` `kosong` `dohot` `sanga` `sidung`
+`baen` `tuliskon` `sapai` `anggo` `inda` `salolot` `satiop` `saima` `patorus` `karejo` `mulak` `bontuk` `cubo` `pake` `botul` `sala` `kosong` `dohot` `sanga` `sidung`
 
 ## Tata bahasa
 
@@ -51,7 +51,7 @@ pernyataan = "baen" NAMA { "," NAMA } "=" nilai
              [ "anggo inda" blok ] "sidung"
            | "salolot" ekspresi blok "sidung"
            | "satiop" NAMA { "," NAMA } ":" ( ekspresi | rentang ) blok "sidung"
-           | "honti" | "torus"
+           | "saima" | "patorus"
            | "cubo" blok "anggo sala" NAMA blok "sidung"
            | "karejo" NAMA parameter blok "sidung"
            | "bontuk" NAMA parameter
@@ -147,7 +147,7 @@ Dari yang paling lemah sampai paling kuat:
 - `anggo` dan `salolot` memerlukan syarat bernilai benar/salah.
 - `satiop x : d` mengulang untuk tiap isi list, huruf teks, kunci map, atau isi lugut, multiset, dan heap. `satiop k, v : m` mengambil kunci dan nilai map sekaligus, dan memecah isi list berupa list.
 - `satiop i : a..b` menghitung dari `a` sampai sebelum `b`, dan `a..=b` sampai `b`. Rentang yang terbalik tidak diulang sama sekali.
-- `honti` keluar dari perulangan terdalam, dan `torus` langsung ke putaran berikutnya.
+- `saima` keluar dari perulangan terdalam, dan `patorus` langsung ke putaran berikutnya. Kata di versi 1.0.0, `honti` dan `torus`, masih diterima.
 
 Isi yang ditambahkan ke list selama `satiop` berjalan ikut dikunjungi. Untuk map, lugut, multiset, dan heap, yang dikunjungi adalah isinya saat perulangan dimulai.
 

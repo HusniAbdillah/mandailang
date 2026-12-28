@@ -179,15 +179,15 @@ Sala [MDL002] baris 2: inda adong goar "nma"
 
 ## 10. Menghitung dengan rentang
 
-`1..=9` berarti dari 1 sampai 9, dan `0..9` berhenti sebelum 9. Di dalam perulangan, `torus` ("terus") langsung ke putaran berikutnya, sedangkan `honti` ("berhenti") keluar.
+`1..=9` berarti dari 1 sampai 9, dan `0..9` berhenti sebelum 9. Di dalam perulangan, `patorus` ("teruskan") langsung ke putaran berikutnya, sedangkan `saima` ("sudah cukup") keluar.
 
 ```mandailang
 satiop i : 1..=9
     anggo i % 2 == 0
-        torus
+        patorus
     sidung
     anggo i > 6
-        honti
+        saima
     sidung
     tuliskon i
 sidung

@@ -4,7 +4,7 @@ baen prima = [botul] * (n + 1)
 baen banyak = 0
 satiop i : 2..=n
     anggo !prima[i]
-        torus
+        patorus
     sidung
     banyak += 1
     baen j = i * i

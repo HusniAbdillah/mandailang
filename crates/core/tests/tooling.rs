@@ -2,7 +2,7 @@
 
 use mandailang_core::content::GLOSSARY;
 use mandailang_core::runtime::BUILTINS;
-use mandailang_core::syntax::KEYWORDS;
+use mandailang_core::syntax::{KEYWORDS, tokenize};
 use mandailang_core::tooling::{format, to_batak_script};
 
 #[test]
@@ -36,7 +36,7 @@ cubo
 anggo sala e
     susun(m.a, karejo(x): -x)
     satiop k, v : m
-        torus
+        patorus
     sidung
 sidung
 ";
@@ -86,4 +86,13 @@ fn glossary_covers_the_whole_language() {
         assert!(words.contains(&builtin), "{builtin}");
     }
     assert_eq!(words.len(), KEYWORDS.len() + BUILTINS.len());
+}
+
+#[test]
+fn words_of_version_1_0_still_work() {
+    let kinds = |source: &str| -> Vec<_> {
+        let tokens = tokenize(source).unwrap();
+        tokens.into_iter().map(|token| token.kind).collect()
+    };
+    assert_eq!(kinds("honti\ntorus"), kinds("saima\npatorus"));
 }

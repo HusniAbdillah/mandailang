@@ -36,7 +36,7 @@ karejo faktor(n)
     satiop i : 2..n
         baen sisa = n % i
         anggo sisa != 0
-            torus
+            patorus
         sidung
         baen hasil = [i, n // i]
         mulak hasil
@@ -53,12 +53,12 @@ karejo cari(tabel, nilai)
             baen dua = isi * 2
             kunjungan += 1
             anggo dua == nilai * 2
-                honti
+                saima
             sidung
             n += 1
         sidung
         anggo n < bahat(baris)
-            honti
+            saima
         sidung
     sidung
     mulak kunjungan
@@ -70,9 +70,9 @@ salolot botul
     i += 1
     baen sementara = i
     anggo i % 2 == 0
-        torus
+        patorus
     anggo inda anggo i > 7
-        honti
+        saima
     sidung
     tuliskon sementara
 sidung

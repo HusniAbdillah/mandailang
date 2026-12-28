@@ -27,7 +27,7 @@ karejo rute_termurah(awal)
     salolot bahat(antrean) > 0
         baen total, kampung = buat(antrean)
         anggo total > terbaik[kampung]
-            torus
+            patorus
         sidung
         satiop tujuan, ongkos : tetangga[kampung]
             baen baru = total + ongkos
