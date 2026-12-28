@@ -83,7 +83,7 @@ Sala [MDL002] baris 2: inda adong goar "hutaa"
   Saran: Mungkin maksudnya huta?
 ```
 
-Ada 24 program lain di [examples](examples/README.md), dari menyapa sampai Dijkstra dan segment tree.
+Ada 25 program lain di [examples](examples/README.md), dari menyapa sampai Dijkstra dan segment tree.
 
 ## Kata kunci
 
@@ -151,7 +151,7 @@ code --install-extension husniabdillah.mandailang
 | Dokumen | Isi |
 |---|---|
 | [Tutorial](docs/TUTORIAL.md) | enam belas pelajaran, dari nol sampai soal lomba |
-| [Contoh program](examples/README.md) | 24 program beserta konsep yang dipelajari |
+| [Contoh program](examples/README.md) | 25 program beserta konsep yang dipelajari |
 | [Spesifikasi](docs/SPEC.md) | aturan lengkap bahasanya |
 | [Kosakata](docs/VOCABULARY.md) | arti dan sumber tiap kata |
 | [Arsitektur](docs/ARCHITECTURE.md) | cara kerja kode dan isi tiap folder |

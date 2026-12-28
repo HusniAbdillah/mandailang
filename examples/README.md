@@ -1,6 +1,6 @@
 # Contoh program
 
-Ada 24 program, dikelompokkan seperti di [halaman Contoh](https://mandailang.pages.dev/examples/). Klik judulnya untuk membukanya di browser, atau jalankan dari folder utama repo:
+Ada 25 program, dikelompokkan seperti di [halaman Contoh](https://mandailang.pages.dev/examples/). Klik judulnya untuk membukanya di browser, atau jalankan dari folder utama repo:
 
 ```sh
 mdl examples/hello.mdlg
@@ -33,6 +33,7 @@ mdl examples/hello.mdlg
 |---|---|---|---|
 | [Sapaan keluarga](https://mandailang.pages.dev/editor/#contoh=family-terms) | kamus kecil sebutan anggota keluarga | mencari di list | [family-terms.mdlg](family-terms.mdlg) |
 | [Dalihan Na Tolu](https://mandailang.pages.dev/editor/#contoh=dalihan-na-tolu) | tiga unsur kekerabatan Mandailing | `anggo`, `anggo inda` | [dalihan-na-tolu.mdlg](dalihan-na-tolu.mdlg) |
+| [Hata bulung-bulung](https://mandailang.pages.dev/editor/#contoh=leaf-language) | membaca pesan rahasia yang disusun dari daun | map, `satiop` | [leaf-language.mdlg](leaf-language.mdlg) |
 | [Tebak arti kata](https://mandailang.pages.dev/editor/#contoh=vocabulary-quiz) | kuis kosakata dengan nilai | perulangan yang bertanya | [vocabulary-quiz.mdlg](vocabulary-quiz.mdlg) |
 | [Tebak angka](https://mandailang.pages.dev/editor/#contoh=guess-number) | menebak angka rahasia | `parbaeni`, `salolot` tanpa jumlah pasti | [guess-number.mdlg](guess-number.mdlg) |
 
