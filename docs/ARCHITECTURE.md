@@ -42,6 +42,7 @@ Pohon dikerjakan dari bawah, jadi `3 * 4` dihitung sebelum ditambah 2.
 | Dipecah | `syntax/lexer.rs` | `tuliskon`, `2`, `+`, `3`, `*`, `4` |
 | Disusun | `syntax/parser` | pohon di atas, dan blok tanpa `sidung` ditolak di sini |
 | Digabung | `syntax/link.rs` | file dari `pake` masuk ke pohon yang sama |
+| Diperiksa | `syntax/constants.rs` | nilai `totop` yang diganti ditolak di sini |
 | Diubah menjadi bytecode | `engine/compiler` | kalikan, tambahkan, tampilkan |
 | Dijalankan | `engine/vm` | 12, lalu 14, lalu `14` tampil di layar |
 

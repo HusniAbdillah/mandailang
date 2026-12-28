@@ -34,6 +34,11 @@ Catatan keputusan penting beserta alasannya. PRD adalah rancangan awal yang ditu
 - **Nilai dihitung dari kiri ke kanan.** Ini ditetapkan karena `sapai`, `buat`, dan `tamba` di satu baris memberi hasil yang bergantung pada urutannya.
 - **Istilah umum tidak diterjemahkan.** `sqrt`, `map`, dan `json` sama di hampir semua bahasa, jadi pengetahuannya terbawa. Kata Mandailing dipakai kalau kamus mencatat padanan yang pas, seperti `lugut` untuk himpunan dan `balik` untuk membalik urutan. Nama bahasa Inggrisnya tetap dikenali pesan error, yang lalu menyarankan kata Mandailingnya.
 - **Tanpa class dan inheritance.** `bontuk`, fungsi, dan `x.f(a)` sudah cukup untuk program sampai ukuran sedang, dan aturannya jauh lebih sedikit.
+- **`x++` hanya perintah.** Di dalam hitungan, urutan membaca dan menambahnya sering membingungkan. `x++` di baris sendiri cukup untuk hampir semua pemakaiannya, dan `5 --2` tetap berarti 5 dikurangi -2.
+- **`ligi` tidak jatuh ke `cocok` berikutnya.** Lupa menulis `break` adalah kesalahan lama di C++. Di sini satu `cocok` boleh berisi beberapa nilai atau rentang, dan `saima` di dalamnya tetap keluar dari perulangan.
+- **`totop` diperiksa sebelum program berjalan.** Mengganti nilainya selalu salah, jadi tidak perlu menunggu barisnya dijalankan. Kumpulan pilihan (*enum*) ditulis `totop MERAH, KUNING, HIJAU = 0, 1, 2`, tanpa kata kunci tambahan.
+- **Tidak ada fungsi bernama sama dengan parameter berbeda.** Nilai bawaan parameter dan `jenis(x)` sudah mencakup pemakaiannya.
+- **Memilih nilai memakai kata yang sama dengan memilih blok.** `anggo x > 0: "ya" anggo inda: "tidak"` lebih mudah ditebak daripada tanda `? :`, dan tanda titik duanya sama dengan di `karejo(x): x * 2`.
 - **Fungsi tanpa nama hanya satu ekspresi.** Yang lebih panjang lebih mudah dibaca kalau punya nama.
 - **`pake` menyatukan nama.** Tidak ada ruang nama terpisah. Dua fungsi dengan nama sama ditolak dengan menyebut kedua tempatnya.
 - **File hanya bisa dipakai di `mdl`.** Situs menjalankan program orang lain dari link, jadi program di sana tidak boleh menyentuh apa pun di luar layarnya.
