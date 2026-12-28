@@ -116,7 +116,9 @@ fn mdl001_syntax() {
     check("f() = 1", Syntax, 1, "baen");
     check("(1).x", Syntax, 1, "");
     check("baen t = 1\nt.x", Syntax, 2, "tuliskon");
-    check("baen x = 1\nx++", Syntax, 2, "x += 1");
+    check("baen x = 1\nbaen y = x++", Syntax, 2, "baris sendiri");
+    check("baen x = 1\n++x", Syntax, 2, "x++");
+    check("baen y = botul ? 1 : 2", Syntax, 1, "anggo inda");
     check("tuliskon botul && sala", Syntax, 1, "dohot");
     check("tuliskon botul || sala", Syntax, 1, "sanga");
     // Functions
@@ -332,6 +334,89 @@ fn mdl004_division_by_zero() {
 }
 
 #[test]
+fn constants_keep_their_value() {
+    use ErrorCode::Syntax;
+    check("totop A = 1\nA = 2", Syntax, 2, "baen A");
+    check("totop A = 1\nA += 2", Syntax, 2, "baen A");
+    check(
+        "totop A, B = 1, 2\nbaen c = 0\nc, B = 1, 2",
+        Syntax,
+        3,
+        "baen B",
+    );
+    check("karejo f()\nA++\nsidung\ntotop A = 1", Syntax, 2, "baen A");
+    check(
+        "satiop i : 0..2\ntotop B = i\nB = 3\nsidung",
+        Syntax,
+        3,
+        "baen B",
+    );
+    check("totop A = 1\nbaen A = 2", Syntax, 2, "nama lain");
+    check("baen A = 1\ntotop A = 2", Syntax, 2, "nama lain");
+    check("totop A", Syntax, 1, "totop A = nilai");
+    // Inner blocks and functions may have variables of the same name.
+    for program in [
+        "totop A = 1\nanggo botul\nbaen A = 2\nA = 3\nsidung",
+        "totop A = 1\nkarejo f(A)\nA = 2\nsidung",
+        "totop A = 1\nsatiop A : 0..2\nA = 2\nsidung",
+        "totop A = 1\ncubo\ntolak(1)\nanggo sala A\nA = 2\nsidung",
+        "satiop i : 0..2\ntotop A = i\nsidung\nbaen A = 1\nA = 2",
+    ] {
+        assert!(common::run(program, "").error.is_none(), "{program}");
+    }
+}
+
+#[test]
+fn repl_remembers_constants() {
+    let mut sources = Sources::default();
+    let mut enter = |source: &str| parse_repl(source, None, &mut sources).map(|_| ());
+    enter("totop A = 1").unwrap();
+    assert!(enter("A = 2").is_err());
+    assert!(enter("karejo f()\nA = 2\nsidung").is_err());
+    // A new line may create it again.
+    enter("baen A = 2").unwrap();
+    enter("A = 3").unwrap();
+    enter("totop A = 4").unwrap();
+    assert!(enter("A = 5").is_err());
+}
+
+#[test]
+fn unfinished_choices_and_loops() {
+    use ErrorCode::Syntax;
+    check("ulaki\ntuliskon 1\nsidung", Syntax, 3, "sidung salolot");
+    check("ulaki 3\nsidung salolot sala", Syntax, 1, "");
+    check("ligi 3\ntuliskon 1\nsidung", Syntax, 1, "cocok");
+    check("cocok 1", Syntax, 1, "ligi");
+    check(
+        "ligi 3\ncocok 1\nanggo inda\ncocok 2\nsidung",
+        Syntax,
+        4,
+        "ligi",
+    );
+    check("ligi 3\ncocok 1:\nsidung", Syntax, 2, "Hapus \":\"");
+    check("ligi 3\ncocok 1", Syntax, 2, "sidung");
+    check("ligi 3\ncocok 1\nsaima\nsidung", Syntax, 3, "perulangan");
+    check("ligi 3\ncocok [1]..2\nsidung", ErrorCode::Type, 2, "");
+    check("karejo f(a = 1, b)\nsidung", Syntax, 1, "paling akhir");
+    check("bontuk T(a = 1)", Syntax, 1, "karejo");
+    check("tuliskon anggo botul: 1", Syntax, 1, "anggo inda");
+    check("tuliskon anggo botul 1", Syntax, 1, "anggo inda");
+    check(
+        "tuliskon anggo botul: 1 anggo inda 2",
+        Syntax,
+        1,
+        "anggo inda",
+    );
+    check(
+        "tuliskon anggo 1: 2 anggo inda: 3",
+        ErrorCode::Type,
+        1,
+        "x > 0",
+    );
+    check("tuliskon asin(2)", ErrorCode::Type, 1, "-1 sampai 1");
+}
+
+#[test]
 fn mdl005_arity() {
     use ErrorCode::Arity;
     check("karejo f(a)\nsidung\nf()", Arity, 3, "1 nilai");
@@ -343,6 +428,14 @@ fn mdl005_arity() {
     check("baen a = 1\na, a = 1, 2, 3", Arity, 2, "banyaknya nama");
     check("satiop a, b : [[1]]\nsidung", Arity, 1, "banyaknya nama");
     check("bontuk T(x)\ntuliskon T()", Arity, 2, "1 nilai");
+    check("karejo f(a, b = 1)\nsidung\nf()", Arity, 3, "1 atau 2");
+    check(
+        "karejo f(a = 1, b = 2, c = 3)\nsidung\nf(1, 2, 3, 4)",
+        Arity,
+        3,
+        "0 sampai 3",
+    );
+    check("tuliskon (karejo(a, b = a): b)()", Arity, 1, "1 atau 2");
     check("tuliskon (karejo(a): a)()", Arity, 1, "1 nilai");
     check("tuliskon pili([1])", Arity, 1, "2 nilai");
     check("tuliskon gonti([1])", Arity, 1, "2 atau 3 nilai");
@@ -518,6 +611,10 @@ fn repl_recognises_unfinished_input() {
         "cubo\ntuliskon 1",
         "cubo\nanggo sala e",
         "baen m = {1: 2,",
+        "ulaki\ntuliskon 1",
+        "ligi 3\ncocok 1",
+        "ligi 3\ncocok 1\nanggo inda",
+        "ligi 3",
     ] {
         assert!(
             parse_repl(source, None, &mut Sources::default())
