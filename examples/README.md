@@ -1,6 +1,6 @@
 # Contoh program
 
-Ada 23 program, dikelompokkan seperti di [halaman Contoh](https://mandailang.pages.dev/examples/). Klik judulnya untuk membukanya di browser, atau jalankan dari folder utama repo:
+Ada 24 program, dikelompokkan seperti di [halaman Contoh](https://mandailang.pages.dev/examples/). Klik judulnya untuk membukanya di browser, atau jalankan dari folder utama repo:
 
 ```sh
 mdl examples/hello.mdlg
@@ -40,6 +40,7 @@ mdl examples/hello.mdlg
 
 | Program | Isi | Yang dipelajari | Kode |
 |---|---|---|---|
+| [Buku tabungan](https://mandailang.pages.dev/editor/#contoh=savings) | menyimpan dan menarik uang | `bontuk` bergaya OOP, merangkai panggilan | [savings.mdlg](savings.mdlg) |
 | [Hitung kata](https://mandailang.pages.dev/editor/#contoh=word-count) | menghitung kemunculan tiap kata | map, `susun` dengan aturan sendiri | [word-count.mdlg](word-count.mdlg) |
 | [Jalan keluar tersingkat](https://mandailang.pages.dev/editor/#contoh=maze) | langkah paling sedikit di peta kotak | antrean, BFS | [maze.mdlg](maze.mdlg) |
 | [Rute termurah](https://mandailang.pages.dev/editor/#contoh=shortest-path) | ongkos terkecil antarkampung | heap, Dijkstra | [shortest-path.mdlg](shortest-path.mdlg) |

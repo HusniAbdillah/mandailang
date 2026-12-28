@@ -23,7 +23,7 @@ const GROUPS = [
     files: ["market", "rice-field", "work-exchange", "river-harvest", "village-map", "house-stairs", "sort-prices"],
   },
   { title: "Keluarga dan permainan", files: ["family-terms", "dalihan-na-tolu", "vocabulary-quiz", "guess-number"] },
-  { title: "Struktur data dan algoritma", files: ["word-count", "maze", "shortest-path", "groups", "segment-tree", "photo-order", "seedlings", "big-factorial"] },
+  { title: "Struktur data dan algoritma", files: ["savings", "word-count", "maze", "shortest-path", "groups", "segment-tree", "photo-order", "seedlings", "big-factorial"] },
 ];
 
 const files = import.meta.glob<string>("../../../examples/*.mdlg", {

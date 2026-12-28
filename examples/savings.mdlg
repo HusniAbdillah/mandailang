@@ -1,0 +1,30 @@
+# title: Buku tabungan
+# about: Data dan fungsinya jadi satu dengan bontuk, seperti object di bahasa lain.
+# source: Nama dan jumlah uangnya karangan.
+
+bontuk Tabungan(nama, saldo)
+
+karejo simpan(t, jumlah)
+    t.saldo += jumlah
+    mulak t
+sidung
+
+karejo tarik(t, jumlah)
+    anggo jumlah > t.saldo
+        tuliskon "Saldo \(t.nama) kurang \(jumlah - t.saldo)"
+    anggo inda
+        t.saldo -= jumlah
+    sidung
+    mulak t
+sidung
+
+baen nia = Tabungan("Nia", 0)
+baen gani = Tabungan("Gani", 20000)
+
+# Tanda titik memanggil fungsinya, dan hasilnya bisa dirangkai.
+nia.simpan(50000).tarik(15000)
+gani.tarik(35000)
+
+satiop t : [nia, gani]
+    tuliskon t.nama, t.saldo
+sidung
