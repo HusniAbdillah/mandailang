@@ -64,7 +64,7 @@ Urutan di segitiga atap mengikuti catatan Hasibuan dan Misgiya tentang tutup ari
 Aturan pemakaian:
 
 - Artinya hanya dijelaskan di halaman Budaya. Di halaman lain motif tampil sebagai pita: satu motif di tengah, diapit Bindu (`web/src/ornament/woven.ts`).
-- Contoh memakai Sipatomu-tomu, Kamus memakai Jagar-jagar, Dokumentasi dan kaki halaman memakai Sancang Duri, dan beranda memakai Burangir.
+- Contoh memakai Sipatomu-tomu, Kamus memakai Jagar-jagar, Dokumentasi dan kaki halaman memakai Sancang Duri, Pasang memakai Bona Bulu, dan beranda memakai Burangir.
 - Layar pertama beranda tidak memakai motif. Atap bercahayanya memakai bilah anyaman polos.
 - Pita tidak dipasang di Belajar dan Editor, karena layarnya dipakai penuh untuk menulis program.
 - Urutan motif di segitiga atap tidak diacak.
@@ -87,7 +87,7 @@ Logo terdiri dari tiga unsur:
 | `app-icon.svg`, `app-icon-square.svg` | ikon aplikasi |
 | `favicon.svg` | ukuran di bawah 32 px, tanpa aksara |
 | `banner.webp` | kepala README dan profil organisasi |
-| `badges/` | label tech stack, lisensi, dan situs di README |
+| `badges/` | label tech stack, lisensi, situs, dan Marketplace di README |
 
 Jangan mengubah warna, memiringkan, atau memberi bayangan pada logo. Beri ruang kosong di sekelilingnya paling sedikit selebar huruf I.
 

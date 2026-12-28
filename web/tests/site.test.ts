@@ -18,6 +18,16 @@ test("every page has a file that takes the shared head, header, and footer", () 
   }
 });
 
+test("the install page offers what the release workflow builds", () => {
+  const workflow = read("../../.github/workflows/release.yml");
+  const page = read("../install/index.html");
+  for (const [, target] of workflow.matchAll(/target: ([\w-]+-(?:windows|apple|linux)-?[\w-]*)/g)) {
+    // The shell fills in the processor where one command serves two.
+    const system = target?.replace(/^[^-]+-/, "");
+    assert.match(page, new RegExp(`mandailang-\\{version\\}-(x86_64|\\$\\([^)]*\\))-${system}\\.(zip|tar\\.gz)`), target);
+  }
+});
+
 test("every icon named in a page exists", () => {
   for (const { path } of PAGES) {
     for (const [, name] of read(`../${path}index.html`).matchAll(/\{icon (\w+)\}/g)) {

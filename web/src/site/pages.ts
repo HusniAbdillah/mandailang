@@ -54,6 +54,12 @@ export const PAGES: readonly Page[] = [
     menu: "Dokumentasi",
   },
   {
+    path: "install/",
+    title: "Pasang MandaiLang di Windows, macOS, dan Linux",
+    description: "Cara memasang MandaiLang di komputer dan VS Code, daftar perintah mdl, dan jawaban pertanyaan yang sering muncul.",
+    menu: "Pasang",
+  },
+  {
     path: "culture/",
     title: "Budaya Mandailing: motif bolang, warna, dan ceritanya",
     description: "Cerita di balik contoh program, serta arti warna dan motif bolang.",
