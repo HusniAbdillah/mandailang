@@ -117,7 +117,7 @@ Or install from source with [Rust](https://rustup.rs) 1.88 or newer:
 cargo install --git https://github.com/mandailang/mandailang mandailang-cli
 ```
 
-`mdl` alone opens an interactive session, `mdl fmt file.mdlg` tidies the indentation, `mdl uji file.mdlg` checks a program against sample inputs and outputs, and `mdl cpp file.mdlg` turns it into a single C++ file. The VS Code extension is in [editors/vscode](editors/vscode/README.md).
+`mdl` alone opens an interactive session, `mdl fmt file.mdlg` tidies the indentation, `mdl uji file.mdlg` checks a program against sample inputs and outputs, and `mdl cpp file.mdlg` turns it into a single C++ file. The VS Code extension is on the [Marketplace](https://marketplace.visualstudio.com/items?itemName=husniabdillah.mandailang).
 
 ## Built with
 
