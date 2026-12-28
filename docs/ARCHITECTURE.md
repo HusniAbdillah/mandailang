@@ -184,7 +184,7 @@ Pesannya didefinisikan di `web/src/engine/protocol.ts`. Dua sisi penghubung mesi
 
 - Modul WebAssembly tidak mengimpor satu fungsi pun. Jadi program tidak punya jalan ke jaringan, file, atau halaman. Waktu dan angka acak awal pun diberikan oleh worker.
 - `baca` dan `simpan` ditolak dengan MDL010, karena `World.files` hanya dinyalakan oleh `mdl`.
-- Program berhenti setelah 5 detik menghitung, tidak termasuk waktu menunggu jawaban. Worker yang tidak menjawab tombol Hentikan dalam 1 detik diganti baru.
+- Program berhenti setelah 10 detik menghitung, tidak termasuk waktu menunggu jawaban. Worker yang tidak menjawab tombol Hentikan dalam 1 detik diganti baru.
 - Angka acaknya memakai SplitMix64, yang tidak cocok untuk kata sandi atau keperluan keamanan.
 - Program dan hasilnya ditampilkan sebagai teks, bukan HTML.
 - `web/public/_headers` melarang situs ditampilkan di dalam situs lain dan melarang browser menebak jenis file.

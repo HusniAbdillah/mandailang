@@ -427,7 +427,7 @@ MDL001 ditemukan sebelum program berjalan. Error lain muncul saat barisnya dijal
 | panjang `big` | sekitar 100.000 angka | MDL007 |
 | isi list, map, lugut, multiset, atau heap | 10.000.000 nilai | MDL007 |
 | list yang disalin, dibandingkan, atau dijadikan JSON | 200 tingkat | MDL007 |
-| waktu jalan di web, di luar waktu menunggu jawaban | 5 detik | MDL007 |
+| waktu jalan di web, di luar waktu menunggu jawaban | 10 detik | MDL007 |
 | kurung atau blok bertingkat | 100 tingkat | MDL001 |
 | operator dalam satu perintah | 500 | MDL001 |
 | argumen satu panggilan | 255 | MDL001 |

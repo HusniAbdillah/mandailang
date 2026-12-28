@@ -26,6 +26,6 @@ Kami berusaha membalas dalam tujuh hari. Celahnya diumumkan setelah perbaikannya
 
 Di `mdl`, program memang bisa membaca dan menulis file lewat `baca` dan `simpan`, dengan izin akun yang menjalankannya. Jadi periksa dulu program dari orang yang tidak kamu kenal, atau jalankan di situs.
 
-Perulangan tanpa akhir di `mdl` bukan celah. Hentikan dengan Ctrl+C. Di situs, program berhenti sendiri setelah lima detik.
+Perulangan tanpa akhir di `mdl` bukan celah. Hentikan dengan Ctrl+C. Di situs, program berhenti sendiri setelah sepuluh detik.
 
 *In English: please report vulnerabilities through the private form linked above, not in a public issue. We aim to answer within seven days.*
