@@ -81,6 +81,29 @@ export const STORIES: Story[] = [
     ],
   },
   {
+    title: "Tulila dan markusip",
+    paragraphs: [
+      "Tulila adalah alat musik tiup dari bambu, ramping dan berlubang empat. Pemuda meniupnya pelan dari balik dinding rumah pada tengah malam, supaya gadis yang ditujunya terbangun.",
+      "Setelah itu keduanya markusip, mengobrol sambil berbisik supaya tidak ketahuan orang. Obrolannya dihiasi ende-ende, pantun yang dilagukan. Sekarang pemain dan pembuat tulila hampir tidak ada lagi.",
+    ],
+    sources: [
+      { label: "Edi Nasution (2014)", url: "https://edi-nasution.blogspot.com/2014/09/nasal-sound-on-mandailing-people-when.html" },
+      { label: "Lawrence Ross, Asian Music 45(1)", url: "https://arecabooks.com/2014/04/30/reviews-tulila-muzik-bujukan-mandailing/" },
+      { label: "New Straits Times (2008)", url: "https://edi-nasution.blogspot.com/2014/06/young-courting-in-mandailing.html" },
+    ],
+  },
+  {
+    title: "Pakkat",
+    paragraphs: [
+      "Pucuk rotan muda yang dibakar, lalu diambil bagian dalamnya. Rasanya pahit dan sepat. Di Mandailing Natal ia disajikan bersama arsik ikan mas atau ikan jurung bersantan.",
+      "Pakkat paling dicari di bulan puasa karena dipercaya membangkitkan selera makan. Rotannya dicari di tepi hutan, dan warga berharap hutan itu tidak berubah menjadi kebun sawit.",
+    ],
+    sources: [
+      { label: "Mongabay (2020)", url: "https://mongabay.co.id/2020/05/19/pakkat-makanan-dari-rotan-muda-khas-mandailing/" },
+      { label: "Mongabay (2021)", url: "https://mongabay.co.id/2021/12/29/menjaga-pakkat-merawat-tradisi-pangan-khas-mandailing/" },
+    ],
+  },
+  {
     title: "Surat tulak-tulak",
     paragraphs: [
       "Aksara Mandailing, salah satu bentuk surat Batak. Tiap huruf dasar berbunyi a, lalu tanda kecil mengubah vokalnya atau mematikannya.",
