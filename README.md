@@ -137,7 +137,11 @@ cargo install --git https://github.com/mandailang/mandailang mandailang-cli
 
 ### Di VS Code
 
-Ekstensinya memberi syntax highlighting, snippet, dan indentasi otomatis. Cara memasangnya ada di [editors/vscode](editors/vscode/README.md).
+Pasang [MandaiLang dari Marketplace](https://marketplace.visualstudio.com/items?itemName=husniabdillah.mandailang), atau cari "MandaiLang" di panel Extensions. Ekstensinya memberi syntax highlighting, snippet, dan indentasi otomatis.
+
+```sh
+code --install-extension husniabdillah.mandailang
+```
 
 ## Dokumentasi
 
