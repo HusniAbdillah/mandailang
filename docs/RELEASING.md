@@ -14,6 +14,7 @@ Untuk pengelola proyek. Situs diterbitkan otomatis setiap ada perubahan di `main
 3. Gabungkan ke `main` dan tunggu CI lulus.
 4. Buka workflow [Release](https://github.com/mandailang/mandailang/actions/workflows/release.yml), tekan **Run workflow**, dan pilih `main`. Workflow memeriksa versinya, menjalankan tes, lalu membuat draf rilis.
 5. Buka drafnya di [halaman rilis](https://github.com/mandailang/mandailang/releases). Download, coba di tiap sistem yang kamu punya, lalu tekan **Publish release**. Tag `v1.1.0` dibuat saat itu juga. Lakukan segera, karena tombol download di situs sudah mengarah ke versi baru sejak langkah 3.
+6. Tunggu workflow [Packages](https://github.com/mandailang/mandailang/actions/workflows/packages.yml), yang berjalan sendiri setelah rilis terbit. Workflow ini men-download tiap paket dan menjalankan semua contoh di Windows, macOS (Apple Silicon dan Intel), dan Linux (Intel dan ARM).
 
 Centang **Uji coba** kalau hanya ingin memeriksa paketnya. Hasilnya disimpan di halaman workflow, tidak menjadi rilis.
 
