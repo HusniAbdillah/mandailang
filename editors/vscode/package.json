@@ -1,8 +1,8 @@
 {
   "name": "mandailang",
   "displayName": "MandaiLang",
-  "description": "Syntax highlighting dan snippet untuk MandaiLang, bahasa pemrograman berkata kunci Mandailing",
-  "version": "1.0.0",
+  "description": "Syntax highlighting, snippets, and automatic indentation for MandaiLang, a programming language with Mandailing keywords",
+  "version": "1.0.1",
   "publisher": "husniabdillah",
   "license": "MIT",
   "icon": "images/icon.png",
@@ -11,6 +11,11 @@
     "url": "https://github.com/mandailang/mandailang.git",
     "directory": "editors/vscode"
   },
+  "homepage": "https://mandailang.pages.dev",
+  "bugs": { "url": "https://github.com/mandailang/mandailang/issues" },
+  "qna": "https://github.com/mandailang/mandailang/issues",
+  "galleryBanner": { "color": "#17110f", "theme": "dark" },
+  "keywords": ["mandailang", "mandailing", "mdlg", "programming language", "indonesia", "education"],
   "engines": { "vscode": "^1.75.0" },
   "categories": ["Programming Languages", "Snippets"],
   "contributes": {
@@ -19,7 +24,8 @@
         "id": "mandailang",
         "aliases": ["MandaiLang", "mandailang"],
         "extensions": [".mdlg"],
-        "configuration": "./language-configuration.json"
+        "configuration": "./language-configuration.json",
+        "icon": { "light": "./images/icon.png", "dark": "./images/icon.png" }
       }
     ],
     "grammars": [
