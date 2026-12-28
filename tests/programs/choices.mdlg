@@ -1,0 +1,112 @@
+# ligi, ulaki, and anggo as a value.
+karejo hari(n)
+    ligi n
+    cocok 1
+        mulak "Senin"
+    cocok 2, 3
+        anggo n == 2
+            mulak "Selasa"
+        sidung
+        mulak "Rabu"
+    cocok 6..=7
+        mulak "akhir pekan"
+    anggo inda
+        mulak "hari lain"
+    sidung
+sidung
+satiop n : 1..=8
+    tuliskon n, hari(n)
+sidung
+
+karejo angka_ke(teks)
+    baen hasil = -1
+
+    ligi teks
+
+        # Comments and empty lines may stand here.
+    cocok "sada"
+        hasil = 1
+    cocok "dua", "duo"
+        baen isi = 2
+        hasil = isi
+    cocok kosong
+    sidung
+    mulak hasil
+sidung
+tuliskon angka_ke("sada"), angka_ke("duo"), angka_ke("onom"), angka_ke(kosong)
+
+baen hitung = 0
+karejo naik()
+    hitung++
+    mulak hitung
+sidung
+ligi naik()
+cocok 5, 6
+    tuliskon "salah"
+cocok 1
+    ligi naik()
+    cocok 1
+        tuliskon "salah"
+    cocok 2
+        tuliskon "bertingkat"
+    sidung
+sidung
+tuliskon hitung
+
+satiop i : 0..6
+    ligi i
+    cocok 1
+        patorus
+    cocok 4
+        saima
+    anggo inda
+        tuliskon "i", i
+    sidung
+sidung
+
+baen n = 10
+ulaki
+    baen dalam = n
+    n += 1
+    tuliskon dalam
+sidung salolot n < 3
+ulaki
+    n -= 3
+    anggo n % 2 == 0
+        patorus
+    sidung
+    anggo n < 0
+        saima
+    sidung
+    tuliskon "n", n
+sidung salolot n > -5
+tuliskon n
+
+karejo pertama(d)
+    baen i = -1
+    ulaki
+        i++
+        baen isi = d[i]
+        anggo isi > 10
+            mulak isi
+        sidung
+    sidung salolot i + 1 < bahat(d)
+    mulak kosong
+sidung
+tuliskon pertama([3, 12, 40]), pertama([1])
+
+baen nilai = -4
+tuliskon anggo nilai < 0: "negatif" anggo inda: "positif"
+tuliskon anggo nilai > 0: 1 anggo inda anggo nilai == 0: 0 anggo inda: -1
+baen mutlak = (anggo nilai < 0: -nilai anggo inda: nilai) + 1
+tuliskon mutlak, "(\(anggo mutlak > 3: [1] anggo inda: {2}))"
+# Only the chosen side is computed.
+tuliskon anggo botul: 1 anggo inda: 1 / 0
+baen besar = karejo(a, b): anggo a > b: a anggo inda: b
+tuliskon besar(3, 8), gonti([1, 2, 3], karejo(x): anggo x % 2 == 0: "genap" anggo inda: "ganjil")
+tuliskon [
+    anggo botul: 1 anggo inda: 2,
+    anggo sala: 1
+    anggo inda: 2
+]
+tuliskon tan(0), hibul(tan(1) * 1000), hibul(asin(1) * 1000), hibul(acos(-1) * 1000)

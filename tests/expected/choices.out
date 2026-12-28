@@ -1,0 +1,25 @@
+1 Senin
+2 Selasa
+3 Rabu
+4 hari lain
+5 hari lain
+6 akhir pekan
+7 akhir pekan
+8 hari lain
+1 2 -1 -1
+bertingkat
+2
+i 0
+i 2
+i 3
+10
+n 5
+-1
+12 kosong
+negatif
+-1
+5 ([1])
+1
+8 ["ganjil", "genap", "ganjil"]
+[1, 2]
+0 1557 1571 3142
