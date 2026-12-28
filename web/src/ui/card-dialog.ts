@@ -3,10 +3,13 @@
 import { drawCard } from "../share/card/card.ts";
 import type { CardContent } from "../share/card/fit.ts";
 import type { Shape } from "../share/card/layout.ts";
+import { SITE } from "../site/address.ts";
 import { byId } from "./dom.ts";
 import { toast } from "./toast.ts";
 
 const FILE_NAME = "mandailang.png";
+/** Goes along with the image. The link is part of it because apps drop a separate one. */
+const CAPTION = `Program dalam bahasa Mandailing, ditulis di MandaiLang.\n\nCoba juga: ${SITE}`;
 
 export function setUpCardDialog(): (content: CardContent) => Promise<void> {
   const dialog = byId("card-dialog", HTMLDialogElement);
@@ -34,7 +37,7 @@ export function setUpCardDialog(): (content: CardContent) => Promise<void> {
   });
   share.addEventListener("click", async () => {
     try {
-      await navigator.share({ files: [await toFile(canvas)] });
+      await navigator.share({ files: [await toFile(canvas)], text: CAPTION });
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       toast("Gambarnya tidak bisa dibagikan dari sini. Download dulu, lalu bagikan filenya.");
