@@ -95,7 +95,7 @@ Jangan mengubah warna, memiringkan, atau memberi bayangan pada logo. Beri ruang 
 
 `web/src/ornament/roof-light.ts` menggambar dua papan bersilang dan bilah bambu di baliknya dengan WebGL. Cahayanya bergerak pelan dan condong ke arah kursor. Ini satu-satunya hiasan besar di situs:
 
-- dipakai di beranda dan di gambar yang dibagikan
+- dipakai di beranda, di gambar program yang dibagikan, dan di gambar link tiap halaman (`web/public/share/`, digambar oleh `web/scripts/share-pictures.html`)
 - halaman lain hanya mendapat sisa cahayanya di sudut atas
 - berhenti saat tidak terlihat, dan diam bila perangkat meminta gerak dikurangi
 - di perangkat tanpa kartu grafis, CSS menggantinya dengan segitiga polos.
