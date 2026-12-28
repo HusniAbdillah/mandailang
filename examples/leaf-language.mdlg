@@ -1,0 +1,35 @@
+# title: Hata bulung-bulung
+# about: Membaca pesan rahasia yang disusun dari daun, memakai map.
+# source: Edi Nasution (2014), Kamus Angkola Mandailing 2016, hlm. 109, 131, 170, 210, dan 235.
+
+# Tiap daun mewakili kata yang bunyinya mirip dengan namanya.
+baen hata = {
+    "hadungdung": "dung",
+    "sitata": "hita",
+    "sitarak": "marsarak",
+    "sitanggis": "tangis",
+    "podom-podom": "modom",
+    "pau": "di au"
+}
+baen arti = {
+    "dung": "setelah",
+    "hita": "kita",
+    "marsarak": "berpisah",
+    "tangis": "menangis",
+    "modom": "tidur",
+    "di au": "padaku"
+}
+
+baen pesan = ["hadungdung", "sitata", "sitarak", "sitanggis", "podom-podom"]
+
+baen bacaan = []
+baen artinya = []
+satiop daun : pesan
+    baen k = hata[daun]
+    tuliskon daun, "->", k
+    tamba(bacaan, k)
+    tamba(artinya, arti[k])
+sidung
+
+tuliskon "Dibaca:", padomu(bacaan, " ")
+tuliskon "Artinya:", padomu(artinya, " ")

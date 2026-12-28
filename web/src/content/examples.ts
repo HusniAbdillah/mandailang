@@ -22,7 +22,7 @@ const GROUPS = [
     title: "Kehidupan di huta",
     files: ["market", "rice-field", "work-exchange", "river-harvest", "village-map", "house-stairs", "sort-prices"],
   },
-  { title: "Keluarga dan permainan", files: ["family-terms", "dalihan-na-tolu", "vocabulary-quiz", "guess-number"] },
+  { title: "Keluarga dan permainan", files: ["family-terms", "dalihan-na-tolu", "leaf-language", "vocabulary-quiz", "guess-number"] },
   { title: "Struktur data dan algoritma", files: ["savings", "word-count", "maze", "shortest-path", "groups", "segment-tree", "photo-order", "seedlings", "big-factorial"] },
 ];
 
