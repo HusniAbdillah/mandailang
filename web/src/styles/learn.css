@@ -105,13 +105,15 @@
   padding-left: 1.4rem;
 }
 
+/* Short code stays in one piece, and only a long one wraps. */
 #lesson code,
 .prose :not(pre) > code {
+  display: inline-block;
+  max-width: 100%;
   padding: 0.1em 0.35em;
   border-radius: var(--chip-radius);
   background: rgb(255 250 243 / 9%);
   color: var(--omas-bright);
-  white-space: nowrap;
   font: 0.92em var(--mono);
 }
 
