@@ -34,7 +34,7 @@ Kalau job macOS batal karena GitHub kehabisan mesin, tekan **Re-run failed jobs*
 ## Memilih nomor versi
 
 - `1.0.1`: hanya perbaikan bug.
-- `1.1.0`: fitur baru, dan program lama tetap jalan.
+- `1.1.0`: fitur baru, dan program lama tetap jalan. Kata kunci baru juga masuk di sini. Sebutkan di catatan rilis, karena kata itu tidak bisa lagi menjadi nama.
 - `2.0.0`: ada kata kunci atau aturan bahasa yang berubah, sehingga program lama perlu disesuaikan.
 
 ## Yang diterbitkan dengan akun sendiri
