@@ -7,16 +7,13 @@ tuliskon "2. Sopo Godang"
 tuliskon "3. Sopo Eme"
 baen pilihan = angko(sapai "Bangunan nomor berapa? ")
 
-anggo pilihan == 1
+ligi pilihan
+cocok 1
     tuliskon "Bagas Godang: rumah besar tempat tinggal raja."
+cocok 2
+    tuliskon "Sopo Godang: balai tempat musyawarah adat."
+cocok 3
+    tuliskon "Sopo Eme: tempat menyimpan padi hasil panen."
 anggo inda
-    anggo pilihan == 2
-        tuliskon "Sopo Godang: balai tempat musyawarah adat."
-    anggo inda
-        anggo pilihan == 3
-            tuliskon "Sopo Eme: tempat menyimpan padi hasil panen."
-        anggo inda
-            tuliskon "Nomor itu tidak ada di peta."
-        sidung
-    sidung
+    tuliskon "Nomor itu tidak ada di peta."
 sidung
