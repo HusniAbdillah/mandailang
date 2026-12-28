@@ -5,6 +5,17 @@ Perubahan penting di tiap versi MandaiLang. Formatnya mengikuti [Keep a Changelo
 ## Belum dirilis
 
 - Keluar dari perulangan kini ditulis `saima`, dan langsung ke putaran berikutnya ditulis `patorus`. `honti` dan `torus` dari versi 1.0.0 masih diterima.
+- Nilai yang tidak bisa diganti dengan `totop`. Menggantinya ditolak sebelum program berjalan.
+- Memilih blok menurut suatu nilai dengan `ligi` dan `cocok`, termasuk beberapa nilai dan rentang sekaligus.
+- Mengulang paling sedikit sekali dengan `ulaki`, yang ditutup `sidung salolot syarat`.
+- Memilih satu dari dua nilai dalam satu baris: `anggo syarat: nilai anggo inda: nilai_lain`.
+- Nilai bawaan untuk parameter fungsi: `karejo sapa(nama, salam = "Horas")`.
+- `x++` dan `x--` untuk menambah atau mengurangi satu.
+- Koma di akhir `tuliskon` membuat tampilan berikutnya tetap di baris yang sama.
+- Fungsi bawaan `tan`, `asin`, dan `acos`.
+- `totop`, `ligi`, `cocok`, dan `ulaki` tidak bisa lagi menjadi nama. Program lama yang memakainya sebagai nama variabel perlu mengganti namanya. Di situs, penggantiannya otomatis.
+- Tiga pelajaran baru, dan tabel dari C++ ke MandaiLang di dokumentasi.
+- Di editor situs, Enter setelah baris yang membuka blok langsung menjorok.
 - Contoh baru: hata bulung-bulung, membaca pesan yang disusun dari daun.
 
 ## 1.0.0 (2026-12-28)
