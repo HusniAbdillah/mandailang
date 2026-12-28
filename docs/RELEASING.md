@@ -13,7 +13,7 @@ Untuk pengelola proyek. Situs diterbitkan otomatis setiap ada perubahan di `main
 
 3. Gabungkan ke `main` dan tunggu CI lulus.
 4. Buka workflow [Release](https://github.com/mandailang/mandailang/actions/workflows/release.yml), tekan **Run workflow**, dan pilih `main`. Workflow memeriksa versinya, menjalankan tes, lalu membuat draf rilis.
-5. Buka drafnya di [halaman rilis](https://github.com/mandailang/mandailang/releases). Download, coba di tiap sistem yang kamu punya, lalu tekan **Publish release**. Tag `v1.1.0` dibuat saat itu juga.
+5. Buka drafnya di [halaman rilis](https://github.com/mandailang/mandailang/releases). Download, coba di tiap sistem yang kamu punya, lalu tekan **Publish release**. Tag `v1.1.0` dibuat saat itu juga. Lakukan segera, karena tombol download di situs sudah mengarah ke versi baru sejak langkah 3.
 
 Centang **Uji coba** kalau hanya ingin memeriksa paketnya. Hasilnya disimpan di halaman workflow, tidak menjadi rilis.
 
@@ -38,7 +38,11 @@ Kalau job macOS batal karena GitHub kehabisan mesin, tekan **Re-run failed jobs*
 
 ## Yang diterbitkan dengan akun sendiri
 
-- **Ekstensi VS Code**: unggah file `.vsix` di [Visual Studio Marketplace](https://marketplace.visualstudio.com/manage) dan [Open VSX](https://open-vsx.org). Nama penerbitnya `husniabdillah`.
+- **Ekstensi VS Code**: sudah ada di [Marketplace](https://marketplace.visualstudio.com/items?itemName=husniabdillah.mandailang). Untuk memperbaruinya:
+
+  1. Naikkan `version` di `editors/vscode/package.json` dan tulis perubahannya di `CHANGELOG.md` di folder yang sama. Nomor ini terpisah dari versi bahasanya, karena halaman Marketplace hanya berubah kalau ada versi baru.
+  2. Buat paketnya dengan `npx @vscode/vsce package --out mandailang-vscode.vsix` di folder itu.
+  3. Buka [halaman pengelola](https://marketplace.visualstudio.com/manage/publishers/husniabdillah), pilih **Update** di menu MandaiLang, lalu unggah paketnya.
 - **crates.io**: opsional, dengan `cargo publish` untuk `mandailang-core`, lalu `mandailang-cli`.
 
 ## Tanda tangan paket
