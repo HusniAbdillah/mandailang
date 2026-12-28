@@ -44,6 +44,10 @@ Kata di tabel ini dipilih dari sumber tertulis dan **menunggu keputusan pemilik 
 | ulangi untuk tiap isi | **`satiop`** | setiap | TPP, BRIN 258 (`Mdl satiop`: "Satiop saat ita mangan" = setiap saat kita makan), KAM 14 *satiop dot ari rayo* "setiap menyambut lebaran". Menggantikan *ganop*, yang di KAM 105 berarti "tiap; setiap" tetapi juga "genap" | tinggi |
 | keluar dari perulangan | **`saima`** | sudah cukup | Pilihan pemilik proyek, 28 Desember 2026. BRIN 71 (`Mdl cukup, saima`) "Saima ulang bainbe" = sudah cukup, jangan lakukan lagi. Menggantikan *honti* (BRIN 111) dari versi 1.0.0, yang masih diterima | tinggi |
 | ke putaran berikutnya | **`patorus`** | teruskan | Pilihan pemilik proyek, 28 Desember 2026. KAM 52 "hita patorus pambangunan" = kita lanjutkan pembangunan. Menggantikan *torus* (BRIN 279) dari versi 1.0.0, yang masih diterima | tinggi |
+| nilai yang tidak bisa diganti | `totop` | tetap | BRIN 202 (`Mdl totop`) "Totop tonang ulang panik" = tetap tenang, jangan panik. Menunggu keputusan | tinggi |
+| memilih menurut nilai | `ligi` | lihat | KAM 151 *ligi* "lihat". *Pili* "pilih" sudah menjadi fungsi bawaan. Menunggu keputusan | tinggi |
+| kemungkinan di dalam `ligi` | `cocok` | cocok | BRIN 70 (`Mdl cocok`). Menunggu keputusan | tinggi |
+| ulangi, paling sedikit sekali | `ulaki` | ulangi | BRIN 290 (`Mdl ulaki`) "Ulaki ulang sude karejomu" = lakukan ulang seluruh pekerjaanmu. Menunggu keputusan | tinggi |
 | jenis nilai buatan sendiri | `bontuk` | bentuk | KAM 69, BRIN 46 | tinggi |
 | menangani error | `cubo` | coba | KAM 84 *cubo* "coba" | tinggi |
 | memakai file lain | `pake` | pakai | KAM 175 *pake* "pakai" | tinggi |
@@ -109,7 +113,7 @@ Dipilih pemilik proyek pada 27 Desember 2026: hanya kata yang artinya sama di ka
 | bulatkan | round | **`hibul`** | bulat | TPP, KAM 118 *pahibulkon* "membulatkan" | tinggi |
 | tanggal dan jam | date | **`ari`** | hari, tanggal | TPP, KAM 37 | tinggi |
 
-Istilah yang dipakai programmer di mana pun tidak diterjemahkan, supaya pengetahuannya terbawa ke bahasa lain: `list`, `map`, `multiset`, `heap`, `big`, `gcd`, `lcm`, `next_permutation`, `permutations`, `upper`, `lower`, `trim`, `ord`, `chr`, `abs`, `sqrt`, `floor`, `ceil`, `sin`, `cos`, `atan2`, `log`, `exp`, `json`, `parse_json`, dan `args`.
+Istilah yang dipakai programmer di mana pun tidak diterjemahkan, supaya pengetahuannya terbawa ke bahasa lain: `list`, `map`, `multiset`, `heap`, `big`, `gcd`, `lcm`, `next_permutation`, `permutations`, `upper`, `lower`, `trim`, `ord`, `chr`, `abs`, `sqrt`, `floor`, `ceil`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan2`, `log`, `exp`, `json`, `parse_json`, dan `args`.
 
 Semua nama lama (`manang`, `suratkon`, `tutu`, `gabus`, `teks`, `surat`, `angka`, `acak`, `panjang`, `ginjang`, `tambah`) tetap dikenali pesan error, yang lalu menyarankan kata barunya. Link program yang dibagikan sebelum kosakata berubah jadi mudah diperbaiki.
 
