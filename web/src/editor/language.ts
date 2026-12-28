@@ -1,35 +1,10 @@
-// Indentation and completion.
+// Completion, and what else the editor knows about the language.
 
 import { autocompletion, type CompletionContext, type CompletionResult } from "@codemirror/autocomplete";
-import { indentOnInput, indentService, indentUnit } from "@codemirror/language";
-import { EditorState, type Extension } from "@codemirror/state";
+import type { Extension } from "@codemirror/state";
 
 import type { GlossaryEntry } from "../engine/wasm.ts";
-
-const UNIT = "    ";
-const OPENS_BLOCK = /^\s*(anggo|salolot|satiop|karejo|cubo)(?![\p{L}\p{N}_])/u;
-/** The name after `anggo sala` must not be the beginning of `dohot` or `sanga`. */
-const CLOSES_BLOCK =
-  /^\s*(sidung|anggo\s+inda|anggo\s+sala\s+(?!(?:do?h?o?t?|sa?n?g?a?)(?![\p{L}\p{N}_]))[\p{L}_][\p{L}\p{N}_]*)\s*(#.*)?$/u;
-const OPENS_BRACKET = /[([{]\s*(#.*)?$/;
-const CLOSES_BRACKET = /^\s*[)\]}]/;
-
-const indentation = indentService.of((context, position) => {
-  const line = context.state.doc.lineAt(position);
-  let above = line.number - 1;
-  while (above > 0 && !context.state.doc.line(above).text.trim()) above--;
-  if (above === 0) return 0;
-
-  const previous = context.state.doc.line(above).text;
-  const level = context.lineIndent(context.state.doc.line(above).from);
-  const text = context.textAfterPos(position);
-  const deeper = OPENS_BLOCK.test(previous) || OPENS_BRACKET.test(previous) ? UNIT.length : 0;
-  const shallower = CLOSES_BLOCK.test(text) || CLOSES_BRACKET.test(text) ? UNIT.length : 0;
-  return Math.max(0, level + deeper - shallower);
-});
-
-/** Re-indents as soon as the word that closes a block is complete. */
-const reindent = EditorState.languageData.of(() => [{ indentOnInput: CLOSES_BLOCK }]);
+import { indentation } from "./indentation.ts";
 
 function completions(glossary: readonly GlossaryEntry[]) {
   const options = glossary.map((entry) => ({
@@ -51,11 +26,5 @@ function completions(glossary: readonly GlossaryEntry[]) {
 }
 
 export function language(glossary: readonly GlossaryEntry[]): Extension {
-  return [
-    indentUnit.of(UNIT),
-    indentation,
-    reindent,
-    indentOnInput(),
-    autocompletion({ override: [completions(glossary)], icons: false }),
-  ];
+  return [indentation(), autocompletion({ override: [completions(glossary)], icons: false })];
 }
