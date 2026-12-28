@@ -4,6 +4,14 @@
 
 Ketik `anggo`, `satiop`, `salolot`, `karejo`, `bontuk`, `cubo`, `sapai`, atau `baen`, lalu pilih snippet untuk mengisi kerangkanya.
 
+## Memasang
+
+Cari "MandaiLang" di panel Extensions, atau jalankan:
+
+```sh
+code --install-extension husniabdillah.mandailang
+```
+
 ## Memasang dari source code
 
 ```
