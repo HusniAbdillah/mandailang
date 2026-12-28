@@ -48,11 +48,14 @@ Type the prefix and pick a snippet from the list.
 | Prefix | Inserts |
 |---|---|
 | `baen` | a variable |
+| `totop` | a constant |
 | `sapai` | a question to the user |
 | `anggo` | a condition |
 | `anggo inda` | a condition with an alternative |
+| `ligi` | a choice between several values |
 | `satiop` | a loop over numbers or a list, or over the pairs of a map |
 | `salolot` | a loop that runs while a condition holds |
+| `ulaki` | a loop that runs at least once |
 | `karejo` | a function, with or without a name |
 | `bontuk` | a type with named fields |
 | `cubo` | a block that handles errors |
@@ -62,10 +65,13 @@ Type the prefix and pick a snippet from the list.
 | MandaiLang | Everyday meaning | In other languages |
 |---|---|---|
 | `baen` | make | `let` |
+| `totop` | fixed | `const` |
 | `tuliskon` | write | `print` |
 | `sapai` | ask | `input` |
 | `anggo`, `anggo inda` | if, if not | `if`, `else` |
+| `ligi`, `cocok` | look, fit | `switch`, `case` |
 | `salolot` | as long as | `while` |
+| `ulaki` | do it again | `do` |
 | `satiop` | every | `for` |
 | `saima`, `patorus` | that is enough, carry on | `break`, `continue` |
 | `karejo`, `mulak` | work, go home | `function`, `return` |
