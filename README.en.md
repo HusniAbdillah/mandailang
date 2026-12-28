@@ -7,6 +7,7 @@
 [![CI](https://github.com/mandailang/mandailang/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mandailang/mandailang/actions/workflows/ci.yml)
 [![MIT license](brand/badges/license.svg)](LICENSE)
 [![Website: mandailang.pages.dev](brand/badges/website.svg)](https://mandailang.pages.dev)
+[![Extension on the VS Code Marketplace](brand/badges/marketplace.svg)](https://marketplace.visualstudio.com/items?itemName=husniabdillah.mandailang)
 
 [![Rust](brand/badges/rust.svg)](crates)
 [![WebAssembly](brand/badges/webassembly.svg)](crates/wasm)
@@ -19,7 +20,7 @@
 
 MandaiLang is a programming language whose keywords are in Mandailing, a language of North Sumatra, Indonesia. It teaches programming and the language together: the meaning of each word appears under the code, and errors come in Mandailing with an Indonesian translation.
 
-**[Try it in the browser](https://mandailang.pages.dev/editor/)** | [Download](https://github.com/mandailang/mandailang/releases/latest) | [Examples](examples/README.md) | [Contributing](CONTRIBUTING.md#in-english)
+**[Try it in the browser](https://mandailang.pages.dev/editor/)** | [Download](https://github.com/mandailang/mandailang/releases/latest) | [VS Code extension](https://marketplace.visualstudio.com/items?itemName=husniabdillah.mandailang) | [Examples](examples/README.md) | [Contributing](CONTRIBUTING.md#in-english)
 
 [![The MandaiLang editor, with the meaning under each keyword and the output next to it](docs/images/editor.webp)](https://mandailang.pages.dev/editor/)
 

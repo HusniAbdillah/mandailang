@@ -7,6 +7,7 @@
 [![CI](https://github.com/mandailang/mandailang/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mandailang/mandailang/actions/workflows/ci.yml)
 [![Lisensi MIT](brand/badges/license.svg)](LICENSE)
 [![Situs: mandailang.pages.dev](brand/badges/website.svg)](https://mandailang.pages.dev)
+[![Ekstensi di VS Code Marketplace](brand/badges/marketplace.svg)](https://marketplace.visualstudio.com/items?itemName=husniabdillah.mandailang)
 
 [![Rust](brand/badges/rust.svg)](crates)
 [![WebAssembly](brand/badges/webassembly.svg)](crates/wasm)
@@ -19,7 +20,7 @@
 
 MandaiLang adalah bahasa pemrograman dengan kata kunci bahasa Mandailing. Kamu belajar ngoding sambil mengenal bahasanya: arti tiap kata tampil di bawah kode, dan pesan error ditulis dalam bahasa Mandailing dengan terjemahan Indonesia.
 
-**[Coba di browser](https://mandailang.pages.dev/editor/)** | [Belajar dari nol](https://mandailang.pages.dev/learn/) | [Download](https://github.com/mandailang/mandailang/releases/latest) | [Contoh program](examples/README.md) | [Dokumentasi](#dokumentasi) | [Berkontribusi](CONTRIBUTING.md)
+**[Coba di browser](https://mandailang.pages.dev/editor/)** | [Belajar dari nol](https://mandailang.pages.dev/learn/) | [Pasang di komputer](https://mandailang.pages.dev/install/) | [Ekstensi VS Code](https://marketplace.visualstudio.com/items?itemName=husniabdillah.mandailang) | [Contoh program](examples/README.md) | [Dokumentasi](#dokumentasi) | [Berkontribusi](CONTRIBUTING.md)
 
 [![Editor MandaiLang: arti tampil di bawah tiap kata kunci, dan hasil program di sebelahnya](docs/images/editor.webp)](https://mandailang.pages.dev/editor/)
 
@@ -82,7 +83,7 @@ Sala [MDL002] baris 2: inda adong goar "hutaa"
   Saran: Mungkin maksudnya huta?
 ```
 
-Ada 23 program lain di [examples](examples/README.md), dari menyapa sampai Dijkstra dan segment tree.
+Ada 24 program lain di [examples](examples/README.md), dari menyapa sampai Dijkstra dan segment tree.
 
 ## Kata kunci
 
@@ -114,7 +115,7 @@ Buka [mandailang.pages.dev/editor](https://mandailang.pages.dev/editor/). Tidak 
 
 ### Di komputer
 
-Download paket untuk Windows, macOS, atau Linux di [halaman rilis](https://github.com/mandailang/mandailang/releases/latest). Ekstrak, buka terminal di folder `mandailang`, lalu jalankan contoh pertama:
+Ikuti [langkah untuk sistemmu](https://mandailang.pages.dev/install/), atau download paketnya di [halaman rilis](https://github.com/mandailang/mandailang/releases/latest). Ekstrak, buka terminal di folder `mandailang`, lalu jalankan contoh pertama:
 
 ```sh
 ./mdl examples/hello.mdlg
@@ -143,12 +144,14 @@ Pasang [MandaiLang dari Marketplace](https://marketplace.visualstudio.com/items?
 code --install-extension husniabdillah.mandailang
 ```
 
+[![Program MandaiLang di VS Code, dengan kata kunci berwarna](docs/images/vscode.png)](https://marketplace.visualstudio.com/items?itemName=husniabdillah.mandailang)
+
 ## Dokumentasi
 
 | Dokumen | Isi |
 |---|---|
 | [Tutorial](docs/TUTORIAL.md) | enam belas pelajaran, dari nol sampai soal lomba |
-| [Contoh program](examples/README.md) | 23 program beserta konsep yang dipelajari |
+| [Contoh program](examples/README.md) | 24 program beserta konsep yang dipelajari |
 | [Spesifikasi](docs/SPEC.md) | aturan lengkap bahasanya |
 | [Kosakata](docs/VOCABULARY.md) | arti dan sumber tiap kata |
 | [Arsitektur](docs/ARCHITECTURE.md) | cara kerja kode dan isi tiap folder |
