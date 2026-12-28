@@ -23,7 +23,7 @@ mdl examples/hello.mdlg
 | [Panen di saba](https://mandailang.pages.dev/editor/#contoh=rice-field) | rata-rata hasil panen | `tamba`, `karejo`, `mulak` | [rice-field.mdlg](rice-field.mdlg) |
 | [Marsialapari](https://mandailang.pages.dev/editor/#contoh=work-exchange) | hari kerja yang harus dibalas | list sejajar, `anggo` | [work-exchange.mdlg](work-exchange.mdlg) |
 | [Lubuk Larangan](https://mandailang.pages.dev/editor/#contoh=river-harvest) | jumlah ikan setelah setahun | `parbaeni`, sisa bagi `%` | [river-harvest.mdlg](river-harvest.mdlg) |
-| [Bagas Godang dan Sopo Godang](https://mandailang.pages.dev/editor/#contoh=village-map) | memilih bangunan adat dan membaca kegunaannya | `anggo` bertingkat, `angko` | [village-map.mdlg](village-map.mdlg) |
+| [Bagas Godang dan Sopo Godang](https://mandailang.pages.dev/editor/#contoh=village-map) | memilih bangunan adat dan membaca kegunaannya | `ligi`, `cocok`, `angko` | [village-map.mdlg](village-map.mdlg) |
 | [Tangga Bagas Godang](https://mandailang.pages.dev/editor/#contoh=house-stairs) | menggambar tujuh atau sembilan anak tangga | fungsi yang memanggil fungsi lain | [house-stairs.mdlg](house-stairs.mdlg) |
 | [Urutkan arga](https://mandailang.pages.dev/editor/#contoh=sort-prices) | mengurutkan harga dengan bubble sort | mengubah isi list, perulangan bertingkat | [sort-prices.mdlg](sort-prices.mdlg) |
 
@@ -35,7 +35,7 @@ mdl examples/hello.mdlg
 | [Dalihan Na Tolu](https://mandailang.pages.dev/editor/#contoh=dalihan-na-tolu) | tiga unsur kekerabatan Mandailing | `anggo`, `anggo inda` | [dalihan-na-tolu.mdlg](dalihan-na-tolu.mdlg) |
 | [Hata bulung-bulung](https://mandailang.pages.dev/editor/#contoh=leaf-language) | membaca pesan rahasia yang disusun dari daun | map, `satiop` | [leaf-language.mdlg](leaf-language.mdlg) |
 | [Tebak arti kata](https://mandailang.pages.dev/editor/#contoh=vocabulary-quiz) | kuis kosakata dengan nilai | perulangan yang bertanya | [vocabulary-quiz.mdlg](vocabulary-quiz.mdlg) |
-| [Tebak angka](https://mandailang.pages.dev/editor/#contoh=guess-number) | menebak angka rahasia | `parbaeni`, `salolot` tanpa jumlah pasti | [guess-number.mdlg](guess-number.mdlg) |
+| [Tebak angka](https://mandailang.pages.dev/editor/#contoh=guess-number) | menebak angka rahasia | `parbaeni`, `ulaki` tanpa jumlah pasti | [guess-number.mdlg](guess-number.mdlg) |
 
 ## Struktur data dan algoritma
 

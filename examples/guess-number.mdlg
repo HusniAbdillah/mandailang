@@ -1,9 +1,9 @@
 # title: Tebak angka
 # about: Komputer menyimpan angka rahasia. Tebak sampai benar.
 
-baen rahasia = parbaeni(1, 100)
+totop rahasia = parbaeni(1, 100)
 baen tebakan = 0
-salolot tebakan != rahasia
+ulaki
     tebakan = angko(sapai "Tebak angka: ")
     anggo tebakan < rahasia
         tuliskon "Terlalu kecil"
@@ -11,5 +11,5 @@ salolot tebakan != rahasia
     anggo tebakan > rahasia
         tuliskon "Terlalu besar"
     sidung
-sidung
+sidung salolot tebakan != rahasia
 tuliskon "Benar!"
