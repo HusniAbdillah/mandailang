@@ -1,4 +1,4 @@
-# Spesifikasi MandaiLang 0.1
+# Spesifikasi MandaiLang
 
 Dokumen ini menetapkan perilaku bahasa. Bila dokumen dan program berbeda, anggap itu bug dan laporkan. Arti dan sumber tiap kata ada di [VOCABULARY.md](VOCABULARY.md), sedangkan alasan di balik keputusan ada di [DECISIONS.md](DECISIONS.md).
 
@@ -184,6 +184,44 @@ Titik(x: 13, y: 4) botul
 ```
 
 Dua bontuk sama kalau jenis dan semua isinya sama. Urutannya mengikuti isi pertama, lalu kedua, dan seterusnya. Tanda titik juga membaca map dengan kunci teks: `m.nama` sama dengan `m["nama"]`.
+
+### Dari class ke bontuk
+
+MandaiLang tidak punya class. Yang biasa dikerjakan dengan class ditulis begini:
+
+| Dengan class | Di MandaiLang |
+|---|---|
+| class dan isinya | `bontuk Tabungan(nama, saldo)` |
+| constructor | `Tabungan("Nia", 0)`, atau fungsi yang mengisi nilai awalnya |
+| method | fungsi yang menerima nilainya di depan, dipanggil `t.simpan(5000)` |
+| inheritance | tidak ada. Simpan bontuk lain sebagai isi, misalnya `t.pemilik.nama` |
+| method yang berbeda di tiap jenis (polymorphism) | simpan fungsinya sebagai isi, lalu panggil `(b.luas)()` |
+| private | tidak ada. Semua isi bisa dibaca dan diubah |
+
+Nama fungsi hanya bisa dipakai sekali di seluruh program, jadi dua bontuk tidak bisa punya fungsi `luas` sendiri-sendiri. Kalau caranya harus berbeda, simpan fungsinya di dalam nilainya:
+
+```mandailang
+bontuk Bidang(nama, luas)
+
+karejo persegi(sisi)
+    mulak Bidang("persegi", karejo(): sisi * sisi)
+sidung
+
+karejo persegi_panjang(p, l)
+    mulak Bidang("persegi panjang", karejo(): p * l)
+sidung
+
+satiop b : [persegi(4), persegi_panjang(3, 5)]
+    tuliskon b.nama, (b.luas)()
+sidung
+```
+
+```hasil
+persegi 16
+persegi panjang 15
+```
+
+Tanda kurung di `(b.luas)()` perlu, karena `b.luas()` mencari fungsi yang bernama `luas`.
 
 ## List dan teks
 

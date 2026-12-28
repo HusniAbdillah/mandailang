@@ -59,7 +59,7 @@ fn every_lesson_shows_its_real_output() {
 
 #[test]
 fn every_rule_shows_its_real_output() {
-    assert_eq!(check_examples("docs/SPEC.md"), 6);
+    assert_eq!(check_examples("docs/SPEC.md"), 7);
 }
 
 #[test]

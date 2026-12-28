@@ -267,7 +267,7 @@ tuliskon s.pemilik, s.luas()
 Lokot 400
 ```
 
-`s.luas()` sama dengan `luas(s)`. Pilih yang lebih enak dibaca.
+`s.luas()` sama dengan `luas(s)`. Pilih yang lebih enak dibaca. Kalau pernah memakai class di bahasa lain, `bontuk` adalah datanya dan fungsi seperti `luas` adalah method-nya.
 
 ## 14. Fungsi sebagai nilai
 
