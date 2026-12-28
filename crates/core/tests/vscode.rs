@@ -45,7 +45,7 @@ fn snippets_are_valid_programs() {
         parse(&program).unwrap_or_else(|e| panic!("{program}\n{e}"));
         checked += 1;
     }
-    assert_eq!(checked, 11);
+    assert_eq!(checked, 14);
 }
 
 fn fill(line: &str) -> String {
