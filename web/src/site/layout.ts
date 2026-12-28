@@ -10,9 +10,19 @@ import { woven } from "../ornament/woven.ts";
 import { type IconName, iconMarkup } from "./icons.ts";
 import { type Page, PAGES } from "./pages.ts";
 import { plainText } from "./plain-text.ts";
-import { OWNERSHIP, REPOSITORY, SITE, structuredData } from "./search-engines.ts";
+import { MARKETPLACE, OWNERSHIP, REPOSITORY, SITE, structuredData } from "./search-engines.ts";
 
 const REPORT = `${REPOSITORY}/issues/new/choose`;
+
+const { version } = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as { version: string };
+
+/** What a page can name in braces, so that an address is written in one place. */
+const VALUES = {
+  version,
+  repository: REPOSITORY,
+  release: `${REPOSITORY}/releases/download/v${version}`,
+  marketplace: MARKETPLACE,
+};
 
 const CONTENT_SECURITY_POLICY = [
   "default-src 'none'",
@@ -70,6 +80,7 @@ export function layout(): Plugin {
           .replace("<!-- footer -->", page.app ? closing() : footer(root) + closing())
           .replace(/<!-- text (\w+) -->/, (_, name: string) => plainText(name))
           .replace(/<!-- woven (\w+) -->/g, (_, motif: string) => strip(motif))
+          .replace(/\{(version|repository|release|marketplace)\}/g, (_, name: keyof typeof VALUES) => VALUES[name])
           .replace(/\{icon (\w+)\}/g, (_, name: string) => iconMarkup(name as IconName));
       },
     },
@@ -169,6 +180,7 @@ function footer(root: string): string {
         </nav>
         <div class="site-footer-links">
           <a href="${REPOSITORY}" target="_blank" rel="noopener">GitHub</a>
+          <a href="${MARKETPLACE}" target="_blank" rel="noopener">Ekstensi VS Code</a>
           <a href="${REPORT}" target="_blank" rel="noopener">Laporkan masalah</a>
         </div>
       </div>

@@ -6,6 +6,7 @@ import { PAGES } from "./pages.ts";
 
 export const SITE = "https://mandailang.pages.dev/";
 export const REPOSITORY = "https://github.com/mandailang/mandailang";
+export const MARKETPLACE = "https://marketplace.visualstudio.com/items?itemName=husniabdillah.mandailang";
 
 /** Proves to Google Search Console who runs the site. It has to stay in place. */
 export const OWNERSHIP =
