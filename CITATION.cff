@@ -6,7 +6,7 @@ abstract: A programming language whose keywords are in Mandailing, a language of
 authors:
   - given-names: Husni
     family-names: Abdillah
-version: 1.0.0
+version: 1.1.0
 license: MIT
 url: https://mandailang.pages.dev
 repository-code: https://github.com/mandailang/mandailang

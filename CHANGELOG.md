@@ -2,7 +2,7 @@
 
 Perubahan penting di tiap versi MandaiLang. Formatnya mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/), dan nomor versinya mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
-## Belum dirilis
+## 1.1.0 (2026-12-28)
 
 - Keluar dari perulangan kini ditulis `saima`, dan langsung ke putaran berikutnya ditulis `patorus`. `honti` dan `torus` dari versi 1.0.0 masih diterima.
 - Nilai yang tidak bisa diganti dengan `totop`. Menggantinya ditolak sebelum program berjalan.
