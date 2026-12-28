@@ -22,7 +22,7 @@ Paket ini belum ditandatangani, jadi sistem operasi bisa memperingatkanmu saat p
 - **Windows**: pilih **More info**, lalu **Run anyway**.
 - **macOS**: jalankan `xattr -d com.apple.quarantine mdl` di folder itu.
 
-Untuk VS Code, buka panel Extensions, pilih **Install from VSIX...** di menu titik tiga, lalu pilih filenya.
+Untuk VS Code, pasang [MandaiLang dari Marketplace](https://marketplace.visualstudio.com/items?itemName=husniabdillah.mandailang). Tanpa internet, buka panel Extensions, pilih **Install from VSIX...** di menu titik tiga, lalu pilih file `.vsix`-nya.
 
 ## Memeriksa file
 
