@@ -95,7 +95,7 @@ Ada 25 program lain di [examples](examples/README.md), dari menyapa sampai Dijks
 | `anggo`, `anggo inda` | kalau, kalau tidak | jika, jika tidak | `anggo umur > 17` |
 | `salolot` | selama | mengulang selama syaratnya benar | `salolot i <= 9` |
 | `satiop` | setiap | mengulang untuk tiap isi | `satiop i : 1..=9` |
-| `honti`, `torus` | berhenti, terus | keluar, lanjut ke putaran berikutnya | `honti` |
+| `saima`, `patorus` | sudah cukup, teruskan | keluar, lanjut ke putaran berikutnya | `saima` |
 | `karejo` | kerja | membuat fungsi | `karejo dua_kali(n)` |
 | `mulak` | pulang, kembali | mengembalikan nilai | `mulak n * 2` |
 | `bontuk` | bentuk | membuat jenis nilai sendiri | `bontuk Titik(x, y)` |

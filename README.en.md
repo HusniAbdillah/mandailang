@@ -92,7 +92,7 @@ It says that the name "hutaa" does not exist, and asks whether you meant "huta".
 | `anggo`, `anggo inda` | if, if not | if, else |
 | `salolot` | as long as | while |
 | `satiop` | each | for each |
-| `honti`, `torus` | stop, go on | break, continue |
+| `saima`, `patorus` | that is enough, carry on | break, continue |
 | `karejo` | work | define a function |
 | `mulak` | go home, return | return a value |
 | `bontuk` | shape | define a record type |
