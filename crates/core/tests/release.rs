@@ -9,10 +9,6 @@ use mandailang_core::VERSION;
 fn every_package_has_the_same_version() {
     let places = [
         ("web/package.json", format!("\"version\": \"{VERSION}\"")),
-        (
-            "editors/vscode/package.json",
-            format!("\"version\": \"{VERSION}\""),
-        ),
         ("CITATION.cff", format!("\nversion: {VERSION}\n")),
         // The release workflow takes the notes from this section.
         ("CHANGELOG.md", format!("\n## {VERSION} (")),

@@ -7,7 +7,7 @@
 | macOS dengan Intel | `mandailang-VERSION-x86_64-apple-darwin.tar.gz` |
 | Linux | `mandailang-VERSION-x86_64-unknown-linux-musl.tar.gz` |
 | Linux ARM, misalnya Raspberry Pi 64-bit | `mandailang-VERSION-aarch64-unknown-linux-musl.tar.gz` |
-| VS Code | `mandailang-VERSION.vsix` |
+| VS Code | `mandailang-vscode.vsix` |
 
 Ekstrak filenya, buka terminal di folder `mandailang`, lalu jalankan contoh program:
 
