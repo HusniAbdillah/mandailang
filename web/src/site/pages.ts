@@ -71,7 +71,7 @@ export const PAGES: readonly Page[] = [
   {
     path: "culture/",
     title: "Budaya Mandailing: motif bolang, warna, dan ceritanya",
-    description: "Cerita di balik contoh program, serta arti warna dan motif bolang.",
+    description: "Arti motif dan warna bolang, hata bulung-bulung atau bahasa daun, tulila, pakkat, dan cerita Mandailing lainnya.",
     picture: ["Budaya", "Mandailing"],
     menu: "Budaya",
   },
