@@ -26,12 +26,20 @@ const RESERVED = new Set([
   "cubo",
   "pake",
   "kosong",
+  "totop",
+  "ligi",
+  "cocok",
+  "ulaki",
 ]);
 
 const TEXT_OR_COMMENT = /"(?:[^"\\\n]|\\.)*"?|#.*/g;
 const TEXT_COMMENT_OR_WORD = /"(?:[^"\\\n]|\\.)*"?|#.*|[\p{L}_][\p{L}\p{N}_]*/gu;
-const VARIABLE = /(?<![\p{L}\p{N}_])baen\s+([\p{L}_][\p{L}\p{N}_]*)/gu;
-const FUNCTION = /(?<![\p{L}\p{N}_])karejo\s+([\p{L}_][\p{L}\p{N}_]*)[ \t]*(?:\(([^)]*)\))?/gu;
+/** `baen a, b`, `satiop k, v`, or the error of `anggo sala e`. */
+const VARIABLES =
+  /(?<![\p{L}\p{N}_])(?:baen|totop|satiop|ganop|anggo[ \t]+(?:sala|gabus))[ \t]+([\p{L}_][\p{L}\p{N}_]*(?:[ \t]*,[ \t]*[\p{L}_][\p{L}\p{N}_]*)*)(?=[ \t]*(?:[=:]|$))/gmu;
+/** A function, with or without a name, or a shape, up to its parameters. */
+const WITH_PARAMETERS = /(?<![\p{L}\p{N}_])(karejo|bontuk)(?:[ \t]+([\p{L}_][\p{L}\p{N}_]*))?[ \t]*(\(?)/gu;
+const NAME = /^\s*([\p{L}_][\p{L}\p{N}_]*)/u;
 
 /**
  * Replaces words that no longer belong to the language. A program that already
@@ -42,11 +50,16 @@ export function upgrade(source: string): string {
   const code = source.replace(TEXT_OR_COMMENT, "");
   const functions = new Set<string>();
   const names = new Set<string>();
-  for (const [, name = ""] of code.matchAll(VARIABLE)) names.add(name);
-  for (const [, name = "", parameters = ""] of code.matchAll(FUNCTION)) {
-    functions.add(name);
-    names.add(name);
-    for (const parameter of parameters.split(",")) names.add(parameter.trim());
+  for (const [, list = ""] of code.matchAll(VARIABLES)) {
+    for (const name of list.split(",")) names.add(name.trim());
+  }
+  for (const match of code.matchAll(WITH_PARAMETERS)) {
+    const [head, , name, bracket] = match;
+    if (name) {
+      functions.add(name);
+      names.add(name);
+    }
+    if (bracket) for (const parameter of parameters(code, match.index + head.length)) names.add(parameter);
   }
 
   return source.replace(TEXT_COMMENT_OR_WORD, (piece, offset: number) => {
@@ -59,6 +72,19 @@ export function upgrade(source: string): string {
     if (builtin === undefined || functions.has(piece) || functions.has(builtin)) return piece;
     return /^[ \t]*\(/.test(source.slice(offset + piece.length, offset + piece.length + 80)) ? builtin : piece;
   });
+}
+
+/** The names between a bracket and the one that closes it, without their default values. */
+function parameters(code: string, start: number): string[] {
+  const pieces = [""];
+  let depth = 0;
+  for (const letter of code.slice(start)) {
+    if ("([{".includes(letter)) depth++;
+    if (")]}".includes(letter) && depth-- === 0) break;
+    if (letter === "," && depth === 0) pieces.push("");
+    else pieces[pieces.length - 1] += letter;
+  }
+  return pieces.flatMap((piece) => NAME.exec(piece)?.[1] ?? []);
 }
 
 function freeName(name: string, taken: ReadonlySet<string>): string {

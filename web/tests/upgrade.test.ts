@@ -43,6 +43,26 @@ test("names that new versions made keywords get another spelling", () => {
   assert.equal(upgrade("baen hasil = kosong"), "baen hasil = kosong");
 });
 
+test("the keywords of 1.1 were free names in 1.0", () => {
+  assert.equal(
+    upgrade("baen a, cocok = 1, sala\nanggo cocok\n    tuliskon a\nsidung"),
+    "baen a, cocok_ = 1, sala\nanggo cocok_\n    tuliskon a\nsidung",
+  );
+  assert.equal(upgrade("satiop ligi : 0..3\n    tuliskon ligi\nsidung"), "satiop ligi_ : 0..3\n    tuliskon ligi_\nsidung");
+  assert.equal(upgrade("tuliskon gonti(d, karejo(totop): totop * 2)"), "tuliskon gonti(d, karejo(totop_): totop_ * 2)");
+  assert.equal(upgrade("bontuk Tes(ulaki)\ntuliskon t.ulaki"), "bontuk Tes(ulaki_)\ntuliskon t.ulaki_");
+});
+
+test("default values are not taken for parameters", () => {
+  for (const source of [
+    "karejo f(a, b = [1, sala], c = g(2, kosong))\n    mulak kosong\nsidung",
+    "ligi x\ncocok 1, 2\n    tuliskon kosong,\nsidung",
+    "ulaki\n    x++\nsidung salolot x < 3 dohot botul",
+  ]) {
+    assert.equal(upgrade(source), source);
+  }
+});
+
 test("current programs stay exactly as they are", () => {
   let checked = 0;
   for (const directory of ["../../examples/", "../../tests/programs/"]) {
